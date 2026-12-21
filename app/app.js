@@ -1,7 +1,7 @@
 // Lubezone — müştəri tətbiqi (1-ci mərhələ: giriş, maşın tarixçəsi, məhsul kataloqu)
 import { firebaseConfig } from './config.js';
 
-const DEMO = new URLSearchParams(location.search).has('demo');
+const DEMO = new URLSearchParams(location.search).has('demo') || sessionStorage.getItem('demoMode') === '1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const m = n => (Math.round((+n || 0) * 100) / 100).toFixed(2) + ' ₼';
@@ -95,7 +95,7 @@ function demoApi() {
       return { items: L.map(([n, c, br, p, v]) => ({ n, c, br, p, v })) };
     },
     async shop() { return { ad: 'Lubezone', unvan: 'Ünvan burada yazılacaq', tel: '+994 50 000 00 00', saat: 'Hər gün 09:00–19:00', xerite: '' }; },
-    async signOut() { sessionStorage.removeItem('demoIn'); sessionStorage.removeItem('demoReq'); }
+    async signOut() { sessionStorage.removeItem('demoIn'); sessionStorage.removeItem('demoReq'); sessionStorage.removeItem('demoMode'); }
   };
 }
 
@@ -112,6 +112,7 @@ const ERR = {
 };
 const errTxt = e => ERR[e && e.code] || 'Xəta baş verdi. İnterneti yoxlayıb yenidən cəhd edin.';
 
+$('bDemo').onclick = () => { sessionStorage.setItem('demoMode', '1'); sessionStorage.setItem('demoIn', 1); location.reload(); };
 $('bGoogle').onclick = async () => {
   const b = $('bGoogle'), er = $('eLogin'); er.hidden = true; b.disabled = true;
   try { await api.signIn(); } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
