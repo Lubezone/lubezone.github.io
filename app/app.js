@@ -59,8 +59,9 @@ async function firebaseApi() {
       catch (e) { if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) await A.signInWithRedirect(auth, p); else throw e; }
     },
     watchMe(uid, cb) { return F.onSnapshot(F.doc(db, 'musteri', uid), d => cb(d.exists() ? d.data() : null), () => cb(undefined)); },
-    async request(u, ph) { await F.setDoc(F.doc(db, 'musteri', u.uid), { ph, email: u.email || '', ad: u.displayName || '', st: 'gozleyir', t: Date.now() }); },
+    async request(u, ph) { await F.setDoc(F.doc(db, 'musteri', u.uid), { ph, email: u.email || '', ad: u.displayName || '', st: 'gozleyir', t: Date.now(), pl: [] }); },
     async cars(uid) { const d = await F.getDoc(F.doc(db, 'mm', uid)); return d.exists() ? (d.data().cars || []) : []; },
+    async savePl(uid, pl) { await F.updateDoc(F.doc(db, 'musteri', uid), { pl }); },
     async carByPlate(pl) { try { const d = await F.getDoc(F.doc(db, 'masinlar', pl)); return d.exists() ? d.data() : null; } catch (e) { if (e && e.code === 'permission-denied') return null; throw e; } },
     async catalog() { const d = await F.getDoc(F.doc(db, 'katalog', 'hamisi')); return d.exists() ? d.data() : { items: [] }; },
     async shop() { const d = await F.getDoc(F.doc(db, 'dukan', 'info')); return d.exists() ? d.data() : {}; },
@@ -175,8 +176,9 @@ async function loadInfo() {
 
 /* ---------- başla ---------- */
 let USER = null, unMe = null, ME = null;
-const myPl = () => { try { return JSON.parse(localStorage.getItem('lzPl_' + USER.uid) || '[]'); } catch (e) { return []; } };
-const setPl = L => { try { localStorage.setItem('lzPl_' + USER.uid, JSON.stringify(L)); } catch (e) { } };
+const myPl = () => { let L = []; try { L = JSON.parse(localStorage.getItem('lzPl_' + USER.uid) || '[]'); } catch (e) { } return [...new Set([...(ME && ME.pl || []), ...L])]; };
+const setPl = L => { try { localStorage.setItem('lzPl_' + USER.uid, JSON.stringify(L)); } catch (e) { }
+  if (ME && JSON.stringify(ME.pl || []) !== JSON.stringify(L) && api.savePl) api.savePl(USER.uid, L).catch(() => { }); };
 async function loadAll() {
   const box = $('cars'); box.innerHTML = '<div class="empty">Yüklənir…</div>';
   let L = [];
