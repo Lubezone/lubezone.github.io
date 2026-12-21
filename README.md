@@ -1,5 +1,6 @@
 # Lubezone veb səhifələri
 
-Yalnız səhifələrin kodu. Heç bir müştəri və ya satış məlumatı bu depoya qoyulmur.
+Yalnız səhifələrin kodu. Heç bir müştəri və ya satış məlumatı bu depoya qoyulmur. Məlumatlar Firebase-dədir (lubezone-4aeb1) və yalnız sahibin Google hesabı ilə açılır.
 
-- `kocurme/` — ehtiyat nüsxədən Firebase-ə (lubezone-4aeb1) köçürmə aləti. Yalnız sahibin Google hesabı yaza bilər (Firestore qaydaları).
+- `satis/` — satış proqramının Firebase versiyası. Proqramın kodu Claude-dakı ilə eynidir; `satis/fb.js` onun bazaya müraciətlərini Firebase-ə yönləndirir.
+- `kocurme/` — ehtiyat nüsxədən Firebase-ə köçürmə aləti.
