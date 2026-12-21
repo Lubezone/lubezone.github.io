@@ -118,6 +118,7 @@ $('fReq').addEventListener('submit', async e => {
   const b = $('bReq'); b.disabled = true;
   try { await api.request(USER, p); } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
 });
+$('goShop').onclick = e => { e.preventDefault(); document.querySelector('.bar [data-t=tShop]').click(); };
 $('bOut').onclick = async () => { await api.signOut(); if (DEMO) location.reload(); };
 
 /* ---------- bölmələr ---------- */
