@@ -6,9 +6,22 @@
 <script src="fb.js?v=5"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lubezone satış proqramı</title>
-
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/inter-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-<style>@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Inter Tight';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-tight-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Inter Tight';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-tight-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}</style>
+<style>@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Inter';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}@font-face{font-family:'Inter Tight';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-tight-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:'Inter Tight';font-style:normal;font-weight:100 900;font-display:swap;src:url(fonts/inter-tight-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+/* Servis: çərçivələr — sütunlar və bölmələr ayrı görünsün */
+#sf .sg{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+#sf .svt{border-collapse:collapse;border:1.5px solid #b9c7c2}
+#sf .svt th,#sf .svt td{border:1px solid #d3ddd9}
+#sf .svt thead th{background:#e6efeb;font-weight:700;border-bottom:2px solid #b9c7c2}
+#sf .svt tr.cath td{border-top:2px solid #9fb3ac;background:#f1f6f4}
+#sf .svt tr.cath.has td{background:#dff0e7}
+#sf .svt tr.cath td:first-child{border-left:4px solid #9fb3ac}
+#sf .svt tr.cath.has td:first-child{border-left-color:var(--g)}
+#sf .svt tr.spr.on td{background:#fbfdfc}
+#sf .svt tr.lab td{border-top:2px solid #9fb3ac;background:#f1f6f4}
+#sf .vsum{border:1.5px solid #b9c7c2;border-radius:12px;padding:10px 14px;background:var(--card)}
+#sf .hist{border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+</style>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0b1714);--ink:light-dark(#10201c,#e7f1ec);--mut:light-dark(#5b6b66,#9db1aa);--line:light-dark(#dde5e2,#22352f);--card:light-dark(#f4f8f6,#12221e);--g:#00463c;--lime:#e6f5c8;--cor:#ff6f59}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -422,7 +435,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 21.12.2026 · 294 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 22.12.2026 · 295 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -545,8 +558,8 @@ tr.det td{padding:0 0 12px;background:var(--card)}
       <h3>İstifadə olunan məhsullar</h3>
       <div class="scroll"><table class="svt">
         <thead><tr><th style="width:44px"></th><th>Növ / məhsul (qalıska ilə seçin) və sayı</th><th class="num">Qiymət, 1 ədəd / qab (₼)</th><th class="num">Məbləğ</th><th></th></tr></thead>
-        <tbody id="ghRows"></tbody>
         <tbody id="sRows"></tbody>
+        <tbody id="ghRows"></tbody>
         <tbody id="xRows"></tbody>
         <tbody>
         <tr class="lab"><td><b>İşçilik</b></td><td></td><td class="num"><input id="vLab" type="number" min="0" step="0.01" value="0" aria-label="İşçilik qiyməti"></td><td class="num" id="vLabS">0,00 ₼</td><td></td></tr></tbody>
@@ -1320,7 +1333,7 @@ function sRowsUI(){
   $('sRows').innerHTML=SV.map(([k,t,c])=>{
     const mine=all.filter(([,p])=>svIs(c,p.c));if(mine.length)any=true;
     const ch=SL.map((l,i)=>[l,i]).filter(([l])=>l.k===k&&l.pid),chId=new Set(ch.map(([l])=>l.pid)),op=svOpen.has(k),f=(svF[k]||'').trim().toLowerCase();
-    const sum=ch.reduce((a,[l])=>a+(+l.q||0)*(+l.p||0),0),own=GH.map((g,j)=>[g,j]).filter(([g])=>g.own&&g.k===k),ft=(svF[k]||'').trim();
+    const gh=GH.map((g,j)=>[g,j]).filter(([g])=>!g.own&&g.k===k),sum=ch.reduce((a,[l])=>a+(+l.q||0)*(+l.p||0),0)+gh.reduce((a,[g])=>a+(+g.q||0)*(+g.p||0),0),own=GH.map((g,j)=>[g,j]).filter(([g])=>g.own&&g.k===k),ft=(svF[k]||'').trim();
     let list;
     const anM=op&&svAn&&svAn.k===k&&P[svAn.id];
     if(op){const hit=anM?[svAn.id,...analogs(svAn.id).map(([id])=>id)].filter(id=>!chId.has(id)):f?pLS(svF[k]||'',mine).map(([id])=>id).filter(id=>!chId.has(id)):[];list=[...ch.map(([l])=>l.pid).filter((x,j,a)=>a.indexOf(x)===j),...hit]}
@@ -1331,7 +1344,8 @@ function sRowsUI(){
     const ownA=op&&ft.startsWith('+')?`<tr class="spr"><td></td><td colspan="4"><button type="button" class="swb" data-ownadd="${k}">+ "${esc(ft)}" — müştəri özü gətirib, əlavə et</button> <small class="sp">və ya Enter basın</small></td></tr>`:'';
     const srch=ownA+(SW&&SW.k===k?swNote():'')+(anM?anNote('svanx',svAn.id):'')+(op&&mine.length&&!anM?`<tr class="spr"><td></td><td colspan="4"><input type="search" data-cf="${k}" value="${esc(svF[k]||'')}" style="width:100%;text-align:start" autocomplete="off"></td></tr>${!f?`<tr class="spr"><td></td><td colspan="4" class="note" style="margin:0">Məhsulu tapmaq üçün yuxarıda adını yazın (${mine.length} məhsul var). Müştəri özü gətiribsə, + yazıb Enter basın.</td></tr>`:list.length===ch.length&&!ft.startsWith('+')?`<tr class="spr"><td></td><td colspan="4" class="note" style="margin:0">Bu adla məhsul tapılmadı.</td></tr>`:''}`:'');
     const emp=op&&!mine.length?`<tr class="spr"><td></td><td colspan="4" class="note">Bu növdə məhsul yoxdur. Məhsullar bölməsində kateqoriyası "${esc(t)}" olan məhsul əlavə edin.</td></tr>`:'';
-    return `<tr class="cath ${op?'op':''} ${ch.length||own.length?'has':''}"><td colspan="3"><button type="button" class="catb" data-cat="${k}" aria-expanded="${op}"><b>${esc(t)}</b><span>${ch.length+own.length?(ch.length+own.length)+' məhsul seçilib':(op?'':'seçmək üçün basın')}</span><i>${op?'▴':'▾'}</i></button></td><td class="num ccs">${ch.length?m(sum):''}</td><td></td></tr>${srch}${ownR}${rows}${emp}`}).join('');
+    const ghR=gh.map(([g,j])=>ghRow(g,j,true)).join('');
+    return `<tr class="cath ${op?'op':''} ${ch.length||own.length||gh.length?'has':''}"><td colspan="3"><button type="button" class="catb" data-cat="${k}" aria-expanded="${op}"><b>${esc(t)}</b><span>${ch.length+own.length+gh.length?(ch.length+own.length+gh.length)+' məhsul seçilib':(op?'':'seçmək üçün basın')}</span><i>${op?'▴':'▾'}</i></button></td><td class="num ccs">${ch.length||gh.length?m(sum):''}</td><td></td></tr>${srch}${ownR}${rows}${ghR}${emp}`}).join('');
   $('vNoStock').hidden=any;
 }
 const svQty=pid=>SL.filter(x=>x.pid===pid).reduce((a,x)=>a+(+x.q||0),0)+ex.filter(x=>x.pid===pid).reduce((a,x)=>a+(+x.q||0),0);
@@ -1344,10 +1358,10 @@ $('sRows').addEventListener('change',e=>{const lt=e.target.closest('[data-lt]');
   if(cb.checked){SL.push({k,pid,q:1,p:p?p.p:0});delete svF[k]}
   else{const i=SL.findIndex(l=>l.k===k&&l.pid===pid);if(i>=0)SL.splice(i,1)}
   sRowsUI();svcTot();const n=$('sRows').querySelector(`tr[data-k="${k}"][data-pid="${CSS.escape(pid)}"] [data-ck]`);if(n)n.focus({preventScroll:true})});
-$('sRows').addEventListener('input',e=>{const el=e.target.closest('[data-sk=p]');if(el){const l=SL[+el.closest('tr').dataset.sl];if(l)l.p=el.value;svcTot();return}
+$('sRows').addEventListener('input',e=>{if(ghIn(e))return;const el=e.target.closest('[data-sk=p]');if(el){const l=SL[+el.closest('tr').dataset.sl];if(l)l.p=el.value;svcTot();return}
   const lv=e.target.closest('[data-sk=lit],[data-sk=vol]');if(lv){const l=SL[+lv.closest('tr').dataset.sl];if(l){l[lv.dataset.sk]=lv.value;litSync(l)}svcTot();return}
   const f=e.target.closest('[data-cf]');if(f){svAn=null;svF[f.dataset.cf]=f.value;const pos=f.selectionStart;sRowsUI();const g=$('sRows').querySelector(`[data-cf="${f.dataset.cf}"]`);if(g){g.focus();try{g.setSelectionRange(pos,pos)}catch(_){}}}});
-$('sRows').addEventListener('click',e=>{if(swClick(e))return;{const a=e.target.closest('[data-ownadd]');if(a){ownAdd(a.dataset.ownadd);return}const x=e.target.closest('[data-ownx]');if(x){GH.splice(+x.dataset.ownx,1);sRowsUI();ghUI();svcTot();return}}{const a=e.target.closest('[data-svan]');if(a){const [k,id]=a.dataset.svan.split('|');svAn={k,id};svOpen.add(k);sRowsUI();const h=$('sRows').querySelector('.ann');if(h)h.scrollIntoView({block:'center',behavior:'smooth'});return}if(e.target.closest('[data-svanx]')){svAn=null;sRowsUI();return}}const q=e.target.closest('[data-sq]'),cat=e.target.closest('[data-cat]'),nm=e.target.closest('.pnm');
+$('sRows').addEventListener('click',e=>{if(swClick(e))return;{const gx=e.target.closest('[data-ghx]');if(gx){GH.splice(+gx.dataset.ghx,1);ghUI();sRowsUI();svcTot();return}}{const a=e.target.closest('[data-ownadd]');if(a){ownAdd(a.dataset.ownadd);return}const x=e.target.closest('[data-ownx]');if(x){GH.splice(+x.dataset.ownx,1);sRowsUI();ghUI();svcTot();return}}{const a=e.target.closest('[data-svan]');if(a){const [k,id]=a.dataset.svan.split('|');svAn={k,id};svOpen.add(k);sRowsUI();const h=$('sRows').querySelector('.ann');if(h)h.scrollIntoView({block:'center',behavior:'smooth'});return}if(e.target.closest('[data-svanx]')){svAn=null;sRowsUI();return}}const q=e.target.closest('[data-sq]'),cat=e.target.closest('[data-cat]'),nm=e.target.closest('.pnm');
   if(nm){const cb=nm.closest('tr').querySelector('[data-ck]');if(cb&&!cb.disabled)cb.click();return}
   if(q){const l=SL[+q.dataset.sq];if(!l)return;const d=+q.dataset.dq,c=+l.q||1;l.q=Math.max(1,c%1?(d>0?Math.ceil(c):Math.floor(c)):c+d);sRowsUI();svcTot()}
   if(cat){const k=cat.dataset.cat;svOpen.has(k)?svOpen.delete(k):svOpen.add(k);sRowsUI();const b=svOpen.has(k)&&$('sRows').querySelector(`[data-cf="${k}"]`)||$('sRows').querySelector(`[data-cat="${k}"]`);if(b)b.focus({preventScroll:true})}});
@@ -1405,7 +1419,7 @@ function svcTot(){
   $('sRows').querySelectorAll('tr.spr.on').forEach(tr=>{const l=SL[+tr.dataset.sl];if(l)tr.querySelector('.st').textContent=m((+l.q||0)*(+l.p||0))});
   $('sRows').querySelectorAll('[data-cat]').forEach(b=>{const c=b.closest('tr').querySelector('.ccs');if(c)c.textContent=cs[b.dataset.cat]?m(cs[b.dataset.cat]):''});
   $('xRows').querySelectorAll('tr[data-x]').forEach(tr=>{const x=ex[+tr.dataset.x];if(!x)return;const v=x.pid?(+x.q||0)*(+x.p||0):0;tr.querySelector('.xs').textContent=m(v);t+=v});{const xs=$('xSum');if(xs){const v=ex.reduce((a,x)=>a+(x.pid?(+x.q||0)*(+x.p||0):0),0);xs.textContent=ex.length?m(v):''}}
-  $('ghRows').querySelectorAll('tr[data-gh]').forEach(tr=>{const g=GH[+tr.dataset.gh];if(!g)return;const v=(+g.q||0)*(+g.p||0);tr.querySelector('.ghs').textContent=m(v);t+=v});
+  document.querySelectorAll('#sf tr[data-gh]').forEach(tr=>{const g=GH[+tr.dataset.gh];if(!g)return;const v=(+g.q||0)*(+g.p||0);tr.querySelector('.ghs').textContent=m(v);t+=v});
   const l=+$('vLab').value||0;$('vLabS').textContent=m(l);t+=l;const d=Math.min(Math.max(0,+$('vDisc').value||0),t);$('vSub').textContent=m(t);$('vTot').textContent=m(r2(t-d));return r2(t-d);
 }
 /* --- marka / model siyahısı --- */
@@ -1669,9 +1683,10 @@ async function svcPay(type){
   if(old&&svSold(S[sid]))await svSell(sid,true);
   svcReset();svTab=old?svBack:'';svBack='';if(old){cvOpen=sid;tcOpen=sid}render();if(old)toast('Dəyişiklik yadda saxlandı');else showRc(sale);
 }
-$('ghRows').addEventListener('input',e=>{const a=e.target;let i;
+function ghIn(e){const a=e.target;let i;
   if((i=a.dataset.ghq)!=null)GH[+i].q=Math.max(0,+a.value||0);else if((i=a.dataset.ghp)!=null)GH[+i].p=Math.max(0,+a.value||0);
-  else if((i=a.dataset.ghl)!=null){const g=GH[+i];g.lit=Math.max(0,+a.value||0);g.q=+g.vol>0?Math.round(g.lit/g.vol*1e6)/1e6:0}else return;svcTot()});
+  else if((i=a.dataset.ghl)!=null){const g=GH[+i];g.lit=Math.max(0,+a.value||0);g.q=+g.vol>0?Math.round(g.lit/g.vol*1e6)/1e6:0}else return false;svcTot();return true}
+$('ghRows').addEventListener('input',ghIn);
 $('ghRows').addEventListener('click',e=>{if(swClick(e))return;const b=e.target.closest('[data-ghx]');if(!b)return;GH.splice(+b.dataset.ghx,1);ghUI();svcTot()});
 $('vLab').addEventListener('input',svcTot);$('vDisc').addEventListener('input',svcTot);
 $('xRows').addEventListener('click',e=>{const b=e.target.closest('[data-anx]');if(!b)return;const i=+b.dataset.anx,x=ex[i];
@@ -1799,8 +1814,11 @@ function svcMode(){const s=editSvc&&S[editSvc];$('sf').classList.toggle('editing
   if(s)$('vEdT').textContent='Düzəliş edilir: '+s.svc.plate+' · '+fmtT(s.t)+' · əvvəlki məbləğ '+m(s.total);}
 let cpSrc=null,GH=[];
 /* məhsul siyahıdan silinsə də köhnə qaimədəki sətir itməsin */
-function ghUI(){const lb=k=>(SV.find(x=>x[0]===k)||[,'Əlavə satış'])[1];
-  $('ghRows').innerHTML=GH.some(g=>!g.own)?`<tr class="sub"><td colspan="5">Əvvəlki qaimədən <span>(bu məhsullar siyahıda yoxdur, amma qaimədə saxlanılır)</span></td></tr>`+GH.map((g,i)=>g.own?'':`<tr data-gh="${i}"><td></td><td><b>${esc(lb(g.k))}</b><br>${esc(g.n)}<br>${g.lit!=null?`<span class="lit"><input data-ghl="${i}" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(g.lit)}" aria-label="Neçə litr" style="width:72px"><span>L (${fq(g.vol)} L-likdən)</span></span>`:`<span class="lit"><input data-ghq="${i}" type="number" min="0" step="1" inputmode="decimal" value="${esc(g.q)}" aria-label="Say" style="width:72px"><span>əd</span></span>`}</td><td class="num"><input data-ghp="${i}" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(g.p)}" aria-label="Qiymət" style="width:100px"></td><td class="num ghs">${m((+g.q||0)*(+g.p||0))}</td><td>${swB('gh',i)} <button type="button" class="dan" data-ghx="${i}" aria-label="Sil">✕</button></td></tr>`).join(''):''}
+const ghLb=k=>(SV.find(x=>x[0]===k)||[,'Əlavə satış'])[1];
+const ghRow=(g,i,inCat)=>`<tr data-gh="${i}" class="${inCat?'spr on':''}"><td></td><td>${inCat?`<span class="pnm"><span>${esc(g.n)}</span><small class="sp">əvvəlki qaimədən (siyahıda yoxdur)</small></span>`:`<b>${esc(ghLb(g.k))}</b><br>${esc(g.n)}`}<br>${g.lit!=null?`<span class="lit"><input data-ghl="${i}" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(g.lit)}" aria-label="Neçə litr" style="width:72px"><span>L (${fq(g.vol)} L-likdən)</span></span>`:`<span class="lit"><input data-ghq="${i}" type="number" min="0" step="1" inputmode="decimal" value="${esc(g.q)}" aria-label="Say" style="width:72px"><span>əd</span></span>`}</td><td class="num"><input data-ghp="${i}" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(g.p)}" aria-label="Qiymət" style="width:100px"></td><td class="num ghs">${m((+g.q||0)*(+g.p||0))}</td><td>${swB('gh',i)} <button type="button" class="dan" data-ghx="${i}" aria-label="Sil">✕</button></td></tr>`;
+function ghUI(){const lb=k=>(SV.find(x=>x[0]===k)||[,'Əlavə satış'])[1],inSV=g=>SV.some(([k])=>k===g.k),L=GH.map((g,i)=>[g,i]).filter(([g])=>!g.own&&!inSV(g));
+  $('ghRows').innerHTML=L.length?`<tr class="sub"><td colspan="5">Əvvəlki qaimədən <span>(bu məhsullar siyahıda yoxdur, amma qaimədə saxlanılır)</span></td></tr>`+L.map(([g,i])=>ghRow(g,i,false)).join(''):'';
+  if(GH.some(g=>!g.own&&inSV(g))||document.querySelector('#sRows tr[data-gh]'))sRowsUI()}
 /* məhsulu dəyişmək (köhnə qaimədən gələn məhsulun yerinə başqasını seçmək) */
 let SW=null;
 const swSrc=()=>!SW?null:SW.t==='sl'?SL[SW.i]:SW.t==='x'?ex[SW.i]:GH[SW.i];
