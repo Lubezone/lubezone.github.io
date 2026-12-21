@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="az"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Lubezone — məlumatların köçürülməsi</title>
+<style>
+:root{--g:#00463c;--y:#f4b400;--cor:#c0392b;--mut:#5b6b66;--line:#dde5e2;--card:#f4f8f6}
+*{box-sizing:border-box}body{margin:0;font:16px/1.5 system-ui,Segoe UI,sans-serif;color:#10201c;background:#fff}
+header{background:var(--g);color:#fff;padding:18px 20px}header h1{margin:0;font-size:22px}header b{color:var(--y)}
+main{max-width:820px;margin:0 auto;padding:20px}
+.st{border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}.st h2{margin:0 0 8px;font-size:18px}
+.st.off{opacity:.45;pointer-events:none}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--g);color:#fff;cursor:pointer}button:disabled{opacity:.4;cursor:default}
+.ok{color:#1d6b3a;font-weight:700}.bad{color:var(--cor);font-weight:700}.mut{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}td,th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:start}td.n,th.n{text-align:end}
+progress{width:100%;height:18px;margin-top:10px}#log{white-space:pre-wrap;font:13px ui-monospace,monospace;background:var(--card);padding:10px;border-radius:8px;max-height:220px;overflow:auto;margin-top:10px}
+</style></head><body>
+<header><h1><b>Lubezone</b> — məlumatların Firebase-ə köçürülməsi</h1></header>
+<main>
+<div class="st" id="s1"><h2>1. Sahib kimi giriş</h2>
+<p class="mut">Yalnız sahibin Google hesabı ilə bazaya yazmaq olar.</p>
+<button id="login">Google ilə daxil ol</button> <span id="who"></span></div>
+<div class="st off" id="s2"><h2>2. Ehtiyat nüsxəni seçin</h2>
+<p class="mut">Satış proqramından yüklənmiş "Lubezone-ehtiyat-….xlsx" faylı. Fayl kompüterinizdən çıxmır, yalnız bazaya yazılır.</p>
+<input type="file" id="file" accept=".xlsx"> <div id="info"></div></div>
+<div class="st off" id="s3"><h2>3. Köçür və yoxla</h2>
+<button id="go">Köçürməyə başla</button>
+<progress id="pg" value="0" max="1" hidden></progress><div id="res"></div><div id="log" hidden></div></div>
+</main>
+<script>
+const BKV='LUBEZONE-BERPA-1';
+async function bkUnzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf),dec=new TextDecoder();let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
+  const n=dv.getUint16(e+10,true);let o=dv.getUint32(e+16,true);const F={};
+  for(let k=0;k<n;k++){const m=dv.getUint16(o+10,true),cs=dv.getUint32(o+20,true),nl=dv.getUint16(o+28,true),xl=dv.getUint16(o+30,true),cl=dv.getUint16(o+32,true),lo=dv.getUint32(o+42,true),name=dec.decode(u.subarray(o+46,o+46+nl));
+    F[name]={m,cs,lo};o+=46+nl+xl+cl}
+  return async name=>{const f=F[name];if(!f)return null;const ln=dv.getUint16(f.lo+26,true),lx=dv.getUint16(f.lo+28,true),st=f.lo+30+ln+lx,raw=u.slice(st,st+f.cs);
+    if(f.m===0)return dec.decode(raw);if(f.m!==8)throw 0;const s=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return dec.decode(await new Response(s).arrayBuffer())}}
+async function bkRead(file){const get=await bkUnzip(await file.arrayBuffer()),P_=s=>new DOMParser().parseFromString(s,'application/xml');
+  const wb=P_(await get('xl/workbook.xml')),sh=[...wb.getElementsByTagName('sheet')].find(s=>s.getAttribute('name')==='_berpa');if(!sh)throw 0;
+  const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'),rl=P_(await get('xl/_rels/workbook.xml.rels'));
+  let tg=[...rl.getElementsByTagName('Relationship')].find(r=>r.getAttribute('Id')===rid).getAttribute('Target');tg=tg.startsWith('/')?tg.slice(1):'xl/'+tg;
+  const ssx=await get('xl/sharedStrings.xml'),SS=ssx?[...P_(ssx).getElementsByTagName('si')].map(x=>[...x.getElementsByTagName('t')].map(t=>t.textContent).join('')):[];
+  const ws=P_(await get(tg)),V={};[...ws.getElementsByTagName('c')].forEach(c=>{const r=c.getAttribute('r');if(!/^A\d+$/.test(r))return;const t=c.getAttribute('t');let v;
+    if(t==='s')v=SS[+c.getElementsByTagName('v')[0].textContent];else if(t==='inlineStr')v=[...c.getElementsByTagName('t')].map(x=>x.textContent).join('');else{const x=c.getElementsByTagName('v')[0];v=x?x.textContent:''}V[+r.slice(1)]=v});
+  if(V[1]!==BKV)throw 0;const n=+V[2];let js='';for(let i=0;i<n;i++){if(V[3+i]==null)throw 0;js+=V[3+i]}const o=JSON.parse(js);if(o.v!==BKV||!o.data)throw 0;return o}
+
+</script>
+<script type="module">
+import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js';
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js';
+import {getFirestore,writeBatch,doc,setDoc,collection,getCountFromServer,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js';
+const app=initializeApp({apiKey:"AIzaSyD_QzAItO-O6zAludXfAsSfINKRwwPXtKM",authDomain:"lubezone-4aeb1.firebaseapp.com",projectId:"lubezone-4aeb1",storageBucket:"lubezone-4aeb1.firebasestorage.app",messagingSenderId:"337262683354",appId:"1:337262683354:web:6dd8f051a5a3b2426d71e3"});
+const auth=getAuth(app),db=getFirestore(app);
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const LOG=t=>{const l=$('log');l.hidden=false;l.textContent+=t+'\n';l.scrollTop=1e9;console.log('[KOCURME] '+t)};
+const NAMES={products:'Məhsullar',sales:'Satış və servislər',suppliers:'Təchizatçılar',purchases:'Məhsul qəbulları',payments:'Ödənişlər',masters:'Ustalar',cats:'Kateqoriyalar',expenses:'Xərclər',cfg:'Ayarlar',nispay:'Nisyə ödənişləri',parks:'Parklar',parkcar:'Park maşınları',hist:'Köhnə Excel tarixçəsi (paketlər)'};
+let B=null,PLAN=null;
+$('login').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){$('who').innerHTML='<span class="bad">Giriş alınmadı: '+esc(e.code||e.message)+'</span>'}};
+onAuthStateChanged(auth,u=>{$('who').innerHTML=u?'<span class="ok">✓ '+esc(u.email)+'</span>':'';$('s2').classList.toggle('off',!u);LOG(u?'giriş: '+u.email:'giriş yoxdur')});
+/* Firestore-un qəbul etmədiyi quruluşlar (iç-içə massiv, undefined, NaN) JSON kimi saxlanılır: {_j:"..."} */
+function bad(v,inArr){if(v===undefined||(typeof v==='number'&&!isFinite(v))||typeof v==='function')return true;if(Array.isArray(v)){if(inArr)return true;return v.some(x=>bad(x,true))}if(v&&typeof v==='object'){for(const k in v){if(k===''||/^__.*__$/.test(k)||bad(v[k],false))return true}}return false}
+const enc=v=>(v===null||typeof v!=='object'||Array.isArray(v)||bad(v,false))?{_j:JSON.stringify(v)}:v;
+const okId=id=>id&&id!=='.'&&id!=='..'&&!id.includes('/')&&!/^__.*__$/.test(id)&&new Blob([id]).size<1400;
+const sid=id=>okId(id)?id:'_x_'+encodeURIComponent(id).replace(/\./g,'%2E');
+const pkey=()=>'lzk_'+(B&&B.t);
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;$('info').textContent='Oxunur…';
+  try{B=await bkRead(f)}catch(e){B=null;$('info').innerHTML='<span class="bad">Bu fayl Lubezone ehtiyat nüsxəsi deyil və ya zədələnib.</span>';return}
+  const D=B.data;PLAN=[];let rows='',tot=0,jc=0,xc=0;
+  for(const c of Object.keys(D)){const o=D[c]||{},ids=Object.keys(o);tot+=ids.length;
+    ids.forEach(id=>{const v=o[id],e=enc(v),s=sid(id);if(e._j!==undefined)jc++;if(s!==id)xc++;const d=s===id?e:{...e,_id:id};PLAN.push([c,s,d])});
+    rows+=`<tr><td>${esc(NAMES[c]||c)}</td><td class="mut">${esc(c)}</td><td class="n">${ids.length}</td></tr>`}
+  const done=+localStorage.getItem(pkey())||0;
+  $('info').innerHTML=`<p>Nüsxənin tarixi: <b>${new Date(B.t).toLocaleString('az-AZ')}</b></p><table><tr><th>Bölmə</th><th></th><th class="n">Qeyd sayı</th></tr>${rows}<tr><th>Cəmi</th><th></th><th class="n">${tot}</th></tr></table>`+
+   `<p class="mut">${jc?jc+' qeyd JSON kimi saxlanacaq (Firestore-un qəbul etmədiyi quruluş). ':''}${xc?xc+' qeydin ID-si kodlanacaq. ':''}${tot>18000?'<b class="bad">Pulsuz plan gündə 20 000 yazmaya icazə verir: bugün çatmayan hissə sabah eyni düymə ilə davam edəcək.</b>':''}${done?'<br>Əvvəlki cəhddən '+done+' qeyd artıq yazılıb, oradan davam ediləcək.':''}</p>`;
+  $('s3').classList.remove('off');LOG('fayl: '+tot+' qeyd, json '+jc+', id '+xc)};
+$('go').onclick=async()=>{if(!PLAN)return;$('go').disabled=true;const pg=$('pg');pg.hidden=false;pg.max=PLAN.length;let i=+localStorage.getItem(pkey())||0;pg.value=i;$('res').textContent='Yazılır…';
+  const big=[];
+  try{
+    while(i<PLAN.length){const b=writeBatch(db);let n=0,sz=0;
+      while(i+n<PLAN.length&&n<300){const [c,id,d]=PLAN[i+n];const s=new Blob([JSON.stringify(d)]).size;if(s>1000000){big.push(c+'/'+id+' ('+Math.round(s/1024)+' KB)');n++;continue}if(sz+s>8000000&&n)break;sz+=s;b.set(doc(db,c,id),d);n++}
+      await b.commit();i+=n;localStorage.setItem(pkey(),String(i));pg.value=i;$('res').textContent='Yazıldı: '+i+' / '+PLAN.length}
+    LOG('yazma bitdi');
+  }catch(e){LOG('XƏTA: '+(e.code||e.message));$('res').innerHTML='<p class="bad">Dayandı: '+esc(e.code||e.message)+'. '+(e.code==='resource-exhausted'?'Bugünkü pulsuz limit bitdi — sabah eyni faylı seçib yenidən basın, qaldığı yerdən davam edəcək.':'Yenidən "Köçürməyə başla" basın — qaldığı yerdən davam edəcək.')+'</p>';$('go').disabled=false;return}
+  $('res').textContent='Yoxlanır…';const exp={};PLAN.forEach(([c,id])=>exp[c]=(exp[c]||0)+1);big.forEach(x=>{const c=x.split('/')[0];exp[c]--});let rows='',all=true;
+  for(const c of Object.keys(exp)){let n='?';try{n=(await getCountFromServer(collection(db,c))).data().count}catch(e){n='xəta'}const ok=n===exp[c];all=all&&ok;rows+=`<tr><td>${esc(NAMES[c]||c)}</td><td class="n">${exp[c]}</td><td class="n">${n}</td><td>${ok?'<span class="ok">✓</span>':'<span class="bad">✗</span>'}</td></tr>`}
+  try{await setDoc(doc(db,'_kocurme','son'),{nusxe:B.t,at:serverTimestamp(),say:exp,boyuk:big})}catch(e){}
+  $('res').innerHTML=`<table><tr><th>Bölmə</th><th class="n">Nüsxədə</th><th class="n">Bazada</th><th></th></tr>${rows}</table>`+(big.length?`<p class="bad">1 MB-dan böyük ${big.length} qeyd yazılmadı: ${esc(big.join(', '))}</p>`:'')+(all&&!big.length?'<p class="ok">Hər şey köçürüldü və saylar tutuşur.</p>':'<p class="bad">Saylar tam tutuşmur — Claude-a bildirin.</p>');
+  LOG('yoxlama: '+(all?'OK':'FƏRQ VAR'));localStorage.removeItem(pkey());$('go').disabled=false};
+</script></body></html>
