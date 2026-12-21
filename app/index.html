@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#00463c">
+<title>Lubezone</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+  <!-- Giriş -->
+  <section id="vLogin" class="view" hidden>
+    <div class="brand">
+      <img class="logo" src="logo.svg" alt="" width="96" height="96">
+      <h1>Lubezone</h1>
+      <p>Yağ dəyişmə və avto-servis</p>
+    </div>
+    <form id="fPhone" class="card login" novalidate>
+      <h2>Daxil olun</h2>
+      <p class="mut">Telefon nömrənizi yazın. Nömrənizə SMS ilə kod göndərəcəyik.</p>
+      <label for="inPhone">Telefon nömrəsi</label>
+      <div class="phone"><span>+994</span><input id="inPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="50 123 45 67" maxlength="12"></div>
+      <p class="err" id="ePhone" hidden></p>
+      <button class="pri" id="bSend" type="submit">Kodu göndər</button>
+      <div id="recap"></div>
+    </form>
+    <form id="fCode" class="card login" novalidate hidden>
+      <h2>SMS kodu</h2>
+      <p class="mut" id="codeInfo"></p>
+      <label for="inCode">Kod</label>
+      <input id="inCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" class="code">
+      <p class="err" id="eCode" hidden></p>
+      <button class="pri" type="submit">Təsdiqlə</button>
+      <button class="lnk" type="button" id="bBack">Nömrəni dəyiş</button>
+    </form>
+    <p class="foot">Daxil olmaqla <a href="privacy.html">məxfilik qaydalarını</a> qəbul edirsiniz.</p>
+  </section>
+
+  <!-- Əsas -->
+  <section id="vMain" class="view" hidden>
+    <header class="top">
+      <div><b>Lubezone</b><small id="who"></small></div>
+      <button class="ghost" id="bOut" type="button">Çıxış</button>
+    </header>
+
+    <main>
+      <div id="tCars" class="tab">
+        <h2>Maşınlarım</h2>
+        <div id="cars"></div>
+      </div>
+
+      <div id="tShop" class="tab" hidden>
+        <h2>Məhsullar</h2>
+        <input id="q" type="search" placeholder="Axtar: ad, marka, özlülük (5W-30)…" autocomplete="off">
+        <div class="chips" id="cats"></div>
+        <div id="prods"></div>
+        <button class="ghost wide" id="more" type="button" hidden>Daha çox göstər</button>
+      </div>
+
+      <div id="tInfo" class="tab" hidden>
+        <h2>Əlaqə</h2>
+        <div class="card" id="shop"></div>
+      </div>
+    </main>
+
+    <nav class="bar" aria-label="Bölmələr">
+      <button type="button" data-t="tCars" class="on"><svg viewBox="0 0 24 24"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v7h-2v-2H7v2H5zm2.2-1h9.6l-1-3H8.2zM7.5 14a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4zm9 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg>Maşınlarım</button>
+      <button type="button" data-t="tShop"><svg viewBox="0 0 24 24"><path d="M9 3h6l1 3h3v2h-1l-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 8H5V6h3zm.6 3h4.8l-.4-1h-4zM8 8l1 12h6l1-12z"/></svg>Məhsullar</button>
+      <button type="button" data-t="tInfo"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4.5A2.5 2.5 0 1 0 12 11.5 2.5 2.5 0 0 0 12 6.5z"/></svg>Əlaqə</button>
+    </nav>
+  </section>
+
+  <div id="load" class="load"><div class="spin"></div></div>
+</div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

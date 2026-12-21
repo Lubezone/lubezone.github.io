@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0f7a62"/><stop offset="1" stop-color="#003b33"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#g)"/>
+<path d="M96 344 a160 160 0 0 1 320 0" fill="none" stroke="#ffffff30" stroke-width="26" stroke-linecap="round"/>
+<path d="M96 344 a160 160 0 0 1 228 -145" fill="none" stroke="#f4b400" stroke-width="26" stroke-linecap="round"/>
+<path d="M256 344 L330 214" stroke="#fff" stroke-width="16" stroke-linecap="round"/><circle cx="256" cy="344" r="24" fill="#fff"/>
+<path d="M256 58 C256 58 224 98 224 120 a32 32 0 0 0 64 0 C288 98 256 58 256 58z" fill="#f4b400"/>
+<text x="256" y="440" text-anchor="middle" font-family="Inter Tight,Arial Black,sans-serif" font-weight="800" font-size="50" fill="#fff" letter-spacing="1">LUBEZONE</text>
+</svg>

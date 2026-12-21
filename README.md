@@ -4,3 +4,4 @@ Yalnız səhifələrin kodu. Heç bir müştəri və ya satış məlumatı bu de
 
 - `satis/` — satış proqramının Firebase versiyası. Proqramın kodu Claude-dakı ilə eynidir; `satis/fb.js` onun bazaya müraciətlərini Firebase-ə yönləndirir.
 - `kocurme/` — ehtiyat nüsxədən Firebase-ə köçürmə aləti.
+- `app/` — müştəri tətbiqinin veb variantı (Android tətbiqi ilə eyni kod, lubezone-app/app/www). Sınaq: `app/?demo=1` (kod 123456).
