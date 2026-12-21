@@ -17,24 +17,12 @@
       <h1>Lubezone</h1>
       <p>Yağ dəyişmə və avto-servis</p>
     </div>
-    <form id="fPhone" class="card login" novalidate>
+    <div class="card login">
       <h2>Daxil olun</h2>
-      <p class="mut">Telefon nömrənizi yazın. Nömrənizə SMS ilə kod göndərəcəyik.</p>
-      <label for="inPhone">Telefon nömrəsi</label>
-      <div class="phone"><span>+994</span><input id="inPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="50 123 45 67" maxlength="12"></div>
-      <p class="err" id="ePhone" hidden></p>
-      <button class="pri" id="bSend" type="submit">Kodu göndər</button>
-      <div id="recap"></div>
-    </form>
-    <form id="fCode" class="card login" novalidate hidden>
-      <h2>SMS kodu</h2>
-      <p class="mut" id="codeInfo"></p>
-      <label for="inCode">Kod</label>
-      <input id="inCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" class="code">
-      <p class="err" id="eCode" hidden></p>
-      <button class="pri" type="submit">Təsdiqlə</button>
-      <button class="lnk" type="button" id="bBack">Nömrəni dəyiş</button>
-    </form>
+      <p class="mut">Google hesabınızla daxil olun. Sonra telefon nömrənizi yazın — dükan təsdiqləyəndən sonra maşınlarınızın servis tarixçəsi görünəcək.</p>
+      <button class="pri" id="bGoogle" type="button">Google ilə daxil ol</button>
+      <p class="err" id="eLogin" hidden></p>
+    </div>
     <p class="foot">Daxil olmaqla <a href="privacy.html">məxfilik qaydalarını</a> qəbul edirsiniz.</p>
   </section>
 
@@ -48,6 +36,14 @@
     <main>
       <div id="tCars" class="tab">
         <h2>Maşınlarım</h2>
+        <form id="fReq" class="card login" novalidate hidden>
+          <p class="mut">Servisdə yazdırdığınız telefon nömrəsini yazın. Dükan nömrəni təsdiqləyəndən sonra həmin nömrəyə bağlı maşınlar burada görünəcək.</p>
+          <label for="inPhone">Telefon nömrəsi</label>
+          <div class="phone"><span>+994</span><input id="inPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="50 123 45 67" maxlength="12"></div>
+          <p class="err" id="ePhone" hidden></p>
+          <button class="pri" id="bReq" type="submit">Göndər</button>
+        </form>
+        <div id="wait" class="card" hidden></div>
         <div id="cars"></div>
       </div>
 
@@ -74,6 +70,6 @@
 
   <div id="load" class="load"><div class="spin"></div></div>
 </div>
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js?v=2"></script>
 </body>
 </html>

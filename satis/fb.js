@@ -73,17 +73,21 @@
       c.ph=ph;c.pkN=PK[pk]?PK[pk].n:'';if(!ph.length)continue;c.visits.sort((x,y)=>y.t-x.t);
       out['masinlar/'+k]={plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,ph,visits:c.visits}}
     const items=Object.values(LZ.products||{}).filter(p=>p&&p.n&&+p.p>0).map(p=>({n:p.n,c:p.c||'',br:p.br||'',p:r2(p.p),v:+p.s>0})).sort((a,b)=>a.n.localeCompare(b.n,'az'));
+    for(const [uid,m] of Object.entries(LZ.musteri||{})){if(!m||m.st!=='tesdiq')continue;const ph=normPh(m.ph);if(!ph)continue;
+      const L=Object.keys(out).filter(p=>p.startsWith('masinlar/')&&out[p].ph.includes(ph)).map(p=>{const c=out[p];return {plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,visits:c.visits}});
+      out['mm/'+uid]={ph,cars:L}}
     out['katalog/hamisi']={items};return {out,cars}}
   const hsh=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
   function csKick(){clearTimeout(csT);csT=setTimeout(csRun,20000)}
-  async function csRun(){if(csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph'].every(c=>LZ[c]))return;csBusy=true;
+  async function csRun(){if(csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
     try{const {out}=csBuild();let H={};try{H=JSON.parse(localStorage.getItem('lz_cs')||'{}')}catch(e){}
       const ops=[];for(const [p,d] of Object.entries(out)){const h=hsh(d);if(H[p]!==h)ops.push([p,d,h])}
       for(const p of Object.keys(H))if(!(p in out))ops.push([p,null,null]);
       for(let i=0;i<ops.length;i+=300){const b=F.Fs.writeBatch(F.db);ops.slice(i,i+300).forEach(([p,d])=>{const [c,id]=p.split('/');const r=F.Fs.doc(F.db,c,id);d?b.set(r,d):b.delete(r)});await b.commit();
         ops.slice(i,i+300).forEach(([p,,h])=>{if(h)H[p]=h;else delete H[p]});localStorage.setItem('lz_cs',JSON.stringify(H))}
       if(ops.length)console.log('[fb] müştəri məlumatı yeniləndi: '+ops.length)}catch(e){console.error('[fb] müştəri sinxronu',e)}finally{csBusy=false}}
-  authed.then(f=>{f.Fs.onSnapshot(f.Fs.collection(f.db,'masinph'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.masinph=o;csKick()});
+  authed.then(f=>{f.Fs.onSnapshot(f.Fs.collection(f.db,'musteri'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.musteri=o;csKick();mtBadge();const w=document.getElementById('mtW');if(w&&w.style.display!=='none')mtReq()});
+    f.Fs.onSnapshot(f.Fs.collection(f.db,'masinph'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.masinph=o;csKick()});
     f.Fs.onSnapshot(f.Fs.doc(f.db,'dukan','info'),d=>{LZ.dukan=d.exists()?d.data():{}})});
 
   /* ---- "Müştəri tətbiqi" pəncərəsi (⋯ menyusunda) ---- */
@@ -92,7 +96,9 @@
     if(!w){w=document.createElement('div');w.id='mtW';w.style.cssText='position:fixed;inset:0;z-index:96;background:#0008;display:grid;place-items:center;padding:12px';
       w.innerHTML=`<div style="background:#fff;color:#10201c;border-radius:16px;padding:18px;width:min(640px,100%);max-height:90vh;overflow:auto;font:15px system-ui,sans-serif">
       <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📱 Müştəri tətbiqi</h3><button id="mtX" style="min-height:36px">Bağla</button></div>
-      <p style="color:#5b6b66;margin:6px 0 12px">Müştəri öz maşınlarını telefon nömrəsi ilə görür. Maşını yalnız sonuncu servisdə yazılan telefon və parkın sahibi görür. Maşın satılanda yeni sahibin nömrəsini burada yazın.</p>
+      <p style="color:#5b6b66;margin:6px 0 12px">Müştəri Google hesabı ilə girib telefon nömrəsini yazır. Siz təsdiqləyəndən sonra həmin nömrəyə bağlı maşınları görür. Maşını yalnız sonuncu servisdə yazılan telefon və parkın sahibi görür; maşın satılanda yeni sahibin nömrəsini aşağıda yazın.</p>
+      <div id="mtRq"></div>
+      <h4 style="margin:14px 0 6px">Maşının telefonunu dəyiş</h4>
       <input id="mtQ" type="search" placeholder="" aria-label="Maşının nömrəsi" style="width:100%;min-height:44px;font-size:17px;padding:0 12px;border:1px solid #ccc;border-radius:10px;text-transform:uppercase">
       <div id="mtR" style="margin-top:10px"></div>
       <h4 style="margin:18px 0 6px">Dükan məlumatı (tətbiqdə "Əlaqə")</h4>
@@ -100,18 +106,30 @@
       <button id="mtDk" style="min-height:44px;background:#00463c;color:#fff;border:0;border-radius:10px;font-weight:700">Dükan məlumatını saxla</button></div></div>`;
       document.body.appendChild(w);w.addEventListener('click',e=>{if(e.target===w)w.style.display='none'});w.querySelector('#mtX').onclick=()=>w.style.display='none';
       w.querySelector('#mtQ').oninput=mtList;
+      w.querySelector('#mtRq').addEventListener('click',async e=>{const b=e.target.closest('[data-rq]');if(!b)return;const f=await authed,[uid,st]=b.dataset.rq.split('|');b.disabled=true;await f.Fs.updateDoc(f.Fs.doc(f.db,'musteri',uid),{st,ok:Date.now()})});
       w.querySelector('#mtDk').onclick=async()=>{const f=await authed,o={};w.querySelectorAll('[data-dk]').forEach(i=>o[i.dataset.dk]=i.value.trim());await f.Fs.setDoc(f.Fs.doc(f.db,'dukan','info'),o);alert('Dükan məlumatı saxlanıldı')};
       w.querySelector('#mtR').addEventListener('click',async e=>{const b=e.target.closest('[data-mts]'),r=e.target.closest('[data-mtr]');const f=await authed;
         if(b){const pl=b.dataset.mts,inp=w.querySelector(`[data-mti="${pl}"]`),ph=inp.value.split(/[,;]/).map(normPh).filter(Boolean);if(inp.value.trim()&&!ph.length)return alert('Nömrə düzgün deyil. Məsələn: 50 123 45 67');
           await f.Fs.setDoc(f.Fs.doc(f.db,'masinph',pl),{ph,t:Date.now()});alert(ph.length?'Saxlanıldı. Maşını indi yalnız bu nömrə görür.':'Saxlanıldı. Maşın heç bir müştəriyə görünmür.')}
         if(r){await f.Fs.deleteDoc(f.Fs.doc(f.db,'masinph',r.dataset.mtr));alert('Avtomatik qaydaya qaytarıldı.')}})}
-    const D=LZ.dukan||{};w.querySelectorAll('[data-dk]').forEach(i=>i.value=D[i.dataset.dk]||'');w.style.display='grid';mtList();w.querySelector('#mtQ').focus()}
+    const D=LZ.dukan||{};w.querySelectorAll('[data-dk]').forEach(i=>i.value=D[i.dataset.dk]||'');w.style.display='grid';mtReq();mtList();w.querySelector('#mtQ').focus()}
+  function mtReq(){const w=document.getElementById('mtW');if(!w)return;const R=w.querySelector('#mtRq'),M=Object.entries(LZ.musteri||{}),{cars}=csBuild();
+    const nc=ph=>Object.values(cars).filter(c=>c.ph.includes(ph)).map(c=>c.plate);
+    const P=M.filter(([,m])=>m.st==='gozleyir').sort((a,b)=>(b[1].t||0)-(a[1].t||0)),A=M.filter(([,m])=>m.st==='tesdiq');
+    const row=([uid,m],btns)=>{const ph=normPh(m.ph),pl=nc(ph);return `<div style="border:1px solid #dde5e2;border-radius:10px;padding:10px;margin-bottom:8px"><b>${E(m.ad||m.email)}</b> <small style="color:#5b6b66">${E(m.email)}</small><br>Telefon: <b>${E(m.ph)}</b> — ${pl.length?'maşınlar: '+E(pl.join(', ')):'<span style="color:#b3261e">bu nömrə ilə maşın yoxdur</span>'}<div style="display:flex;gap:6px;margin-top:6px">${btns}</div></div>`};
+    R.innerHTML=`<h4 style="margin:6px 0">Yeni sorğular ${P.length?`<span style="background:#b3261e;color:#fff;border-radius:99px;padding:0 8px">${P.length}</span>`:''}</h4>`+(P.map(x=>row(x,`<button data-rq="${x[0]}|tesdiq" style="min-height:38px;background:#00463c;color:#fff;border:0;border-radius:8px;padding:0 14px">✓ Təsdiqlə</button><button data-rq="${x[0]}|redd" style="min-height:38px;border-radius:8px;padding:0 14px">Rədd et</button>`)).join('')||'<p style="color:#5b6b66">Yeni sorğu yoxdur.</p>')+
+      (A.length?`<details style="margin-top:6px"><summary style="cursor:pointer">Təsdiqlənmiş müştərilər (${A.length})</summary>${A.map(x=>row(x,`<button data-rq="${x[0]}|redd" style="min-height:34px;border-radius:8px;padding:0 12px">Girişi ləğv et</button>`)).join('')}</details>`:'')}
+  let mtSeen=-1;
+  function mtBadge(){const n=Object.values(LZ.musteri||{}).filter(m=>m.st==='gozleyir').length;const b=document.getElementById('mtB');if(b)b.textContent='📱 Müştəri tətbiqi'+(n?` (${n} yeni)`:'');
+    let p=document.getElementById('mtPill');if(!p&&document.body){p=document.createElement('button');p.id='mtPill';p.type='button';p.style.cssText='position:fixed;right:16px;bottom:16px;z-index:94;background:#b3261e;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:700 15px system-ui,sans-serif;box-shadow:0 6px 18px #0005;cursor:pointer';p.onclick=()=>mtOpen();document.body.appendChild(p)}
+    if(!p)return;p.textContent='📱 '+n+' yeni müştəri sorğusu — bax';p.style.display=n?'block':'none';
+    if(mtSeen>=0&&n>mtSeen){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.25)}catch(e){}}mtSeen=n}
   function mtList(){const w=document.getElementById('mtW'),q=normPl(w.querySelector('#mtQ').value),R=w.querySelector('#mtR');
     if(q.length<2){R.innerHTML='<p style="color:#5b6b66">Maşının nömrəsini yazın (ən azı 2 simvol).</p>';return}
     const {cars}=csBuild(),OV=LZ.masinph||{},L=Object.entries(cars).filter(([k])=>k.includes(q)).slice(0,15);
     R.innerHTML=L.map(([k,c])=>`<div style="border:1px solid #dde5e2;border-radius:10px;padding:10px;margin-bottom:8px"><b>${E(c.plate)}</b> ${E([c.mk,c.md].filter(Boolean).join(' '))}${c.pkN?` · park: ${E(c.pkN)}`:''}<br><small style="color:#5b6b66">${OV[k]?'Əllə təyin edilib':'Avtomatik (son servis + park)'} — görən nömrələr: ${c.ph.length?E(c.ph.join(', ')):'heç kim'}</small>
       <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input data-mti="${k}" value="${E(c.ph.join(', '))}" style="flex:1 1 220px;min-height:38px;font-size:16px;padding:0 8px;border:1px solid #ccc;border-radius:8px"><button data-mts="${k}" style="min-height:38px;background:#00463c;color:#fff;border:0;border-radius:8px;padding:0 12px">Saxla</button>${OV[k]?`<button data-mtr="${k}" style="min-height:38px;border-radius:8px;padding:0 12px">Avtomatik</button>`:''}</div></div>`).join('')||'<p style="color:#5b6b66">Bu nömrə ilə maşın tapılmadı.</p>'}
-  const mtBtn=()=>{const m=document.getElementById('moreM');if(!m||document.getElementById('mtB'))return;const b=document.createElement('button');b.id='mtB';b.type='button';b.setAttribute('role','menuitem');b.textContent='📱 Müştəri tətbiqi';b.onclick=()=>{m.hidden=true;mtOpen()};const v=m.querySelector('.ver');m.insertBefore(b,v)};
+  const mtBtn=()=>{const m=document.getElementById('moreM');if(!m||document.getElementById('mtB'))return;const b=document.createElement('button');b.id='mtB';b.type='button';b.setAttribute('role','menuitem');b.textContent='📱 Müştəri tətbiqi';b.onclick=()=>{m.hidden=true;mtOpen()};const v=m.querySelector('.ver');m.insertBefore(b,v);mtBadge()};
   authed.then(()=>{document.body?mtBtn():document.addEventListener('DOMContentLoaded',mtBtn)});
   const dbApi=f=>({
     collection:name=>({onSnapshot:(cb,err)=>f.Fs.onSnapshot(f.Fs.collection(f.db,name),{includeMetadataChanges:true},snap=>{

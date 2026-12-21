@@ -50,33 +50,17 @@ async function firebaseApi() {
   return {
     auth, A,
     onUser: cb => A.onAuthStateChanged(auth, cb),
-    async sendCode(phone) {
-      // Telefonda (Android) SMS-i telefonun öz Firebase hissəsi göndərir, brauzerdə isə reCAPTCHA ilə veb hissə
+    async signIn() {
+      // Telefonda (Android) Google girişi telefonun öz Google hissəsi ilə, brauzerdə pəncərə ilə
       const FA = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.FirebaseAuthentication;
-      if (FA) {
-        this.vid = null;
-        await FA.removeAllListeners();
-        const got = new Promise((ok, no) => {
-          FA.addListener('phoneCodeSent', e => { this.vid = e.verificationId; ok(); });
-          FA.addListener('phoneVerificationFailed', e => no({ code: 'auth/native', message: e.message }));
-          FA.addListener('phoneVerificationCompleted', async e => { // bəzi telefonlarda kod özü oxunur
-            const c = e?.verificationCode; if (c && this.vid) { try { await this.verify(c); } catch (x) { } } ok();
-          });
-        });
-        await FA.signInWithPhoneNumber({ phoneNumber: phone });
-        await got; return;
-      }
-      if (!this.rv) this.rv = new A.RecaptchaVerifier(auth, 'recap', { size: 'invisible' });
-      this.conf = await A.signInWithPhoneNumber(auth, phone, this.rv);
+      if (FA) { const r = await FA.signInWithGoogle(); const t = r?.credential?.idToken; if (!t) throw { code: 'auth/no-token' }; await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(t)); return; }
+      const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
+      try { await A.signInWithPopup(auth, p); }
+      catch (e) { if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) await A.signInWithRedirect(auth, p); else throw e; }
     },
-    async verify(code) {
-      if (this.vid) { await A.signInWithCredential(auth, A.PhoneAuthProvider.credential(this.vid, code)); return; }
-      await this.conf.confirm(code);
-    },
-    async cars(phone) {
-      const s = await F.getDocs(F.query(F.collection(db, 'masinlar'), F.where('ph', 'array-contains', phone)));
-      return s.docs.map(d => ({ id: d.id, ...d.data() }));
-    },
+    watchMe(uid, cb) { return F.onSnapshot(F.doc(db, 'musteri', uid), d => cb(d.exists() ? d.data() : null), () => cb(undefined)); },
+    async request(u, ph) { await F.setDoc(F.doc(db, 'musteri', u.uid), { ph, email: u.email || '', ad: u.displayName || '', st: 'gozleyir', t: Date.now() }); },
+    async cars(uid) { const d = await F.getDoc(F.doc(db, 'mm', uid)); return d.exists() ? (d.data().cars || []) : []; },
     async catalog() { const d = await F.getDoc(F.doc(db, 'katalog', 'hamisi')); return d.exists() ? d.data() : { items: [] }; },
     async shop() { const d = await F.getDoc(F.doc(db, 'dukan', 'info')); return d.exists() ? d.data() : {}; },
     signOut: async () => { try { await window.Capacitor?.Plugins?.FirebaseAuthentication?.signOut?.(); } catch (x) { } await A.signOut(auth); }
@@ -86,9 +70,10 @@ async function firebaseApi() {
 function demoApi() {
   const day = 864e5, now = Date.now();
   return {
-    onUser: cb => cb(sessionStorage.getItem('demoIn') ? { phoneNumber: '+994501234567' } : null),
-    async sendCode() { },
-    async verify(code) { if (code !== '123456') throw { code: 'auth/invalid-verification-code' }; sessionStorage.setItem('demoIn', 1); },
+    onUser: cb => cb(sessionStorage.getItem('demoIn') ? { uid: 'demo', email: 'musteri@gmail.com', displayName: 'Sınaq Müştəri' } : null),
+    async signIn() { sessionStorage.setItem('demoIn', 1); location.reload(); },
+    watchMe(uid, cb) { const v = sessionStorage.getItem('demoReq'); cb(v ? { ph: v, st: 'tesdiq' } : null); return () => { }; },
+    async request(u, ph) { sessionStorage.setItem('demoReq', ph); location.reload(); },
     async cars() {
       return [
         { id: '10-AA-001', plate: '10-AA-001', mk: 'Toyota', md: 'Camry', yr: 2018, visits: [
@@ -107,7 +92,7 @@ function demoApi() {
       return { items: L.map(([n, c, br, p, v]) => ({ n, c, br, p, v })) };
     },
     async shop() { return { ad: 'Lubezone', unvan: 'Ünvan burada yazılacaq', tel: '+994 50 000 00 00', saat: 'Hər gün 09:00–19:00', xerite: '' }; },
-    async signOut() { sessionStorage.removeItem('demoIn'); }
+    async signOut() { sessionStorage.removeItem('demoIn'); sessionStorage.removeItem('demoReq'); }
   };
 }
 
@@ -116,31 +101,23 @@ let phone = '';
 const normPhone = v => { let d = String(v).replace(/\D/g, ''); if (d.startsWith('994')) d = d.slice(3); if (d.startsWith('0')) d = d.slice(1); return d.length === 9 ? '+994' + d : ''; };
 const nice = p => p.replace(/^\+994(\d{2})(\d{3})(\d{2})(\d{2})$/, '+994 $1 $2 $3 $4');
 const ERR = {
-  'auth/invalid-phone-number': 'Nömrə düzgün deyil. Məsələn: 50 123 45 67',
-  'auth/too-many-requests': 'Çox cəhd edildi. Bir az sonra yenidən yoxlayın.',
-  'auth/invalid-verification-code': 'Kod səhvdir. Yenidən yoxlayın.',
-  'auth/code-expired': 'Kodun vaxtı bitib. Nömrəni yenidən yazıb kod alın.',
-  'auth/quota-exceeded': 'Bu gün üçün SMS limiti bitib. Sabah yoxlayın və ya dükana zəng edin.'
+  'auth/popup-closed-by-user': 'Giriş pəncərəsi bağlandı. Yenidən basın.',
+  'auth/cancelled-popup-request': 'Giriş pəncərəsi bağlandı. Yenidən basın.',
+  'auth/network-request-failed': 'İnternet yoxdur. Yoxlayıb yenidən cəhd edin.',
+  'auth/too-many-requests': 'Çox cəhd edildi. Bir az sonra yenidən yoxlayın.'
 };
 const errTxt = e => ERR[e && e.code] || 'Xəta baş verdi. İnterneti yoxlayıb yenidən cəhd edin.';
 
-$('fPhone').addEventListener('submit', async e => {
-  e.preventDefault(); const p = normPhone($('inPhone').value), er = $('ePhone');
-  er.hidden = true;
+$('bGoogle').onclick = async () => {
+  const b = $('bGoogle'), er = $('eLogin'); er.hidden = true; b.disabled = true;
+  try { await api.signIn(); } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
+};
+$('fReq').addEventListener('submit', async e => {
+  e.preventDefault(); const p = normPhone($('inPhone').value), er = $('ePhone'); er.hidden = true;
   if (!p) { er.textContent = 'Nömrəni 9 rəqəmlə yazın. Məsələn: 50 123 45 67'; er.hidden = false; return; }
-  const b = $('bSend'); b.disabled = true; b.textContent = 'Göndərilir…';
-  try { await api.sendCode(p); phone = p; $('codeInfo').textContent = nice(p) + ' nömrəsinə SMS ilə 6 rəqəmli kod göndərildi.' + (DEMO ? ' (Sınaq: 123456)' : ''); $('fPhone').hidden = true; $('fCode').hidden = false; $('inCode').value = ''; $('inCode').focus(); }
-  catch (x) { er.textContent = errTxt(x); er.hidden = false; }
-  finally { b.disabled = false; b.textContent = 'Kodu göndər'; }
+  const b = $('bReq'); b.disabled = true;
+  try { await api.request(USER, p); } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
 });
-$('fCode').addEventListener('submit', async e => {
-  e.preventDefault(); const c = $('inCode').value.replace(/\D/g, ''), er = $('eCode'); er.hidden = true;
-  if (c.length !== 6) { er.textContent = 'Kod 6 rəqəmdir.'; er.hidden = false; return; }
-  try { await api.verify(c); if (DEMO) start({ phoneNumber: phone }); }
-  catch (x) { er.textContent = errTxt(x); er.hidden = false; }
-});
-$('inCode').addEventListener('input', e => { if (e.target.value.replace(/\D/g, '').length === 6) $('fCode').requestSubmit(); });
-$('bBack').onclick = () => { $('fCode').hidden = true; $('fPhone').hidden = false; $('inPhone').focus(); };
 $('bOut').onclick = async () => { await api.signOut(); if (DEMO) location.reload(); };
 
 /* ---------- bölmələr ---------- */
@@ -154,11 +131,11 @@ document.querySelector('.bar').addEventListener('click', e => {
 });
 
 /* maşınlar */
-async function loadCars(ph) {
+async function loadCars(uid) {
   const box = $('cars'); box.innerHTML = '<div class="empty">Yüklənir…</div>';
   let L = [];
-  try { L = await api.cars(ph); } catch (x) { box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
-  if (!L.length) { box.innerHTML = '<div class="card empty">Sizin nömrənizə bağlı maşın yoxdur.<br>Servisimizə gəlin — ilk xidmətdən sonra maşınınızın tarixçəsi burada görünəcək.</div>'; return; }
+  try { L = await api.cars(uid); } catch (x) { box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
+  if (!L.length) { box.innerHTML = '<div class="card empty">Sizin nömrənizə bağlı maşın hələ yoxdur.<br>Servisimizə gəlin — ilk xidmətdən sonra maşınınızın tarixçəsi burada görünəcək (bir neçə dəqiqə çəkə bilər).</div>'; return; }
   box.innerHTML = L.map(c => {
     const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0];
     return `<div class="card car"><div class="hd"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}${c.yr ? '<br>' + esc(c.yr) : ''}</span></div>
@@ -195,9 +172,22 @@ async function loadInfo() {
 }
 
 /* ---------- başla ---------- */
+let USER = null, unMe = null;
 function start(u) {
-  $('who').textContent = nice(u.phoneNumber || '');
-  show('vMain'); loadCars(u.phoneNumber);
+  USER = u; $('who').textContent = u.email || u.displayName || '';
+  show('vMain'); if (unMe) unMe();
+  unMe = api.watchMe(u.uid, me => {
+    const req = $('fReq'), w = $('wait'), box = $('cars');
+    if (me === undefined) { req.hidden = true; w.hidden = true; box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
+    if (!me || me.st === 'redd') {
+      box.innerHTML = ''; w.hidden = !me; if (me) w.innerHTML = '<p class="err">' + esc(nice(me.ph)) + ' nömrəsi təsdiqlənmədi. Düzgün nömrəni yazın və ya dükana zəng edin.</p>';
+      req.hidden = false; return;
+    }
+    req.hidden = true;
+    if (me.st !== 'tesdiq') { box.innerHTML = ''; w.hidden = false; w.innerHTML = '<p><b>Sorğunuz dükana göndərildi.</b></p><p class="mut">Nömrə: ' + esc(nice(me.ph)) + '. Dükan təsdiqləyəndən sonra maşınlarınız burada görünəcək.</p><button class="lnk" type="button" id="bChg">Nömrəni dəyiş</button>'; $('bChg').onclick = () => { w.hidden = true; req.hidden = false; $('inPhone').focus(); }; return; }
+    w.hidden = false; w.innerHTML = '<p class="mut">Nömrə: <b>' + esc(nice(me.ph)) + '</b> <button class="lnk" type="button" id="bChg">dəyiş</button></p>'; $('bChg').onclick = () => { req.hidden = false; $('inPhone').focus(); };
+    loadCars(u.uid);
+  });
 }
 (async () => {
   try { api = DEMO ? demoApi() : await firebaseApi(); }
