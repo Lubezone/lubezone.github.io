@@ -55,5 +55,8 @@
     if(k==='user'){const f=await authed;return {isOwner:async()=>!!(f.auth.currentUser&&f.auth.currentUser.email===OWNER)}}
     return null; /* 'sample' (şəkildən VIN oxuma) bu versiyada yoxdur; ştrix-kod skaneri işləyir */
   }};
+  /* keçidə qədər: sınaq versiyası xəbərdarlığı */
+  const TEST=true;
+  if(TEST){const tb=()=>{if(document.getElementById('fbTest'))return;const b=document.createElement('div');b.id='fbTest';b.textContent='SINAQ VERSİYASI — real satışları hələ köhnə proqramda yazın. Buradakı dəyişikliklər keçid günü silinəcək.';b.style.cssText='position:sticky;top:0;z-index:95;background:#b3261e;color:#fff;text-align:center;font:700 14px system-ui,sans-serif;padding:6px 10px';document.body.prepend(b)};document.body?tb():document.addEventListener('DOMContentLoaded',tb)}
   window.lzSignOut=async()=>{const f=await ready;await f.Au.signOut(f.auth);location.reload()};
 })();
