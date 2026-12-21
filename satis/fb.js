@@ -42,9 +42,80 @@
   /* yazma: serverin cavabını 1.5 san gözləyir, internet yoxdursa növbəyə qalır və sonra özü göndərilir */
   let pend=0;const bar=()=>{let b=document.getElementById('fbSync');if(!b){b=document.createElement('div');b.id='fbSync';b.style.cssText='position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:90;background:#b45309;color:#fff;padding:6px 14px;border-radius:999px;font:600 13px system-ui,sans-serif;display:none';document.body.appendChild(b)}b.textContent='⏳ '+pend+' dəyişiklik internet gələndə göndəriləcək';b.style.display=pend?'block':'none'};
   const wr=p=>{pend++;let late=false;const t=setTimeout(()=>{late=true;bar()},1500);p.then(()=>{},e=>{console.error('[fb]',e);alert('Bazaya yazılmadı: '+(e.code||e.message))}).finally(()=>{clearTimeout(t);pend--;if(late)bar()});return Promise.race([p,new Promise(r=>setTimeout(r,1500))])};
+
+  /* ---- Müştəri tətbiqi üçün məlumat: masinlar/{nömrə}, katalog/hamisi ----
+     Maşını yalnız SONUNCU servisdə yazılan telefon və parkın sahibi görür; sahib "Müştəri tətbiqi" pəncərəsində telefonu əllə dəyişə bilər (masinph/{nömrə}).
+     Müştəriyə maya, ustaya verilən pul, usta adı, ödəniş növü, qeyd GETMİR. */
+  const LZ={};let csT=0,csBusy=false;
+  const normPl=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+  const prettyPl=x=>{const n=normPl(x),m=n.match(/^(\d{2})([A-Z]{2})(\d{3})$/);return m?`${m[1]}-${m[2]}-${m[3]}`:String(x||'').trim().toUpperCase()};
+  const normPh=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('994'))d=d.slice(3);if(d.startsWith('0'))d=d.slice(1);return /^\d{9}$/.test(d)?'+994'+d:''};
+  const r2=x=>Math.round((+x||0)*100)/100,LIQ=new Set(['oil','afr','gbo','bf']);
+  const isLab=i=>!i.id&&/i̇?şçilik|iscilik/i.test(String(i.n||'').replace(/İ/g,'i'));
+  const itemRow=i=>{const n=String(i.n||'').trim();if(!n||isLab(i))return null;
+    if(!i.id&&(i.own||/^\+/.test(n))){const L={oil:'Mühərrik yağı',of:'Yağ filtri',af:'Hava filtri',cf:'Salon filtri',ff:'Yanacaq filtri'};return {n:n==='+'?(L[i.k]||'Məhsul'):n.replace(/^\+\s*/,''),x:'özünüz gətirmisiniz'}}
+    const lit=i.lit!=null?+i.lit:null,q=+i.q||1,o={n,s:r2((+i.p||0)*q)};if(lit&&(LIQ.has(i.k)||/\d\s*(l|lt|ml)\b/i.test(n)))o.x=lit+' L';else if(q!==1)o.x=q+' əd';return o};
+  function allSvc(){const o={};for(const d of Object.values(LZ.hist||{})){let L;try{L=JSON.parse(d.d||'[]')}catch(e){continue}
+      for(const [no,t,pl,car,km,,tot,,dm,it] of L)o['ax'+no]={t,items:(it||[]).map(([k,n,p,lit])=>({k,n,p:+p||0,q:1,lit})),dm:+dm||0,total:tot,svc:{plate:pl,car:car||'',km}}}
+    const del=new Set((LZ.cfg&&LZ.cfg.hdel&&LZ.cfg.hdel.ids)||[]);for(const [id,s] of Object.entries(LZ.sales||{}))o[id]=s;for(const id of del)delete o[id];return o}
+  function csBuild(){const cars={};
+    for(const s of Object.values(allSvc())){if(!s||!s.svc||!s.svc.plate)continue;const k=normPl(s.svc.plate);if(!k)continue;
+      const c=cars[k]=cars[k]||{plate:prettyPl(s.svc.plate),mk:'',md:'',yr:null,visits:[],lt:0,pt:0,ph:'',pk:'',pkt:0};const v=s.svc,ph=normPh(v.ph);
+      if(ph&&s.t>=c.pt){c.pt=s.t;c.ph=ph}
+      if('park' in v&&s.t>=c.pkt){c.pkt=s.t;c.pk=v.park||''}
+      if(s.t>=c.lt){c.lt=s.t;if(v.mk||v.md){c.mk=v.mk||'';c.md=v.md||''}else if(v.car&&!c.mk)c.mk=v.car;if(v.yr)c.yr=v.yr}
+      const its=s.items||[],lab=r2(its.filter(isLab).reduce((a,i)=>a+(+i.p||0)*(+i.q||1),0)),vis={t:s.t,items:its.map(itemRow).filter(Boolean)};
+      if(lab>0)vis.lab=lab;if(+s.dm>0)vis.dm=r2(s.dm);if(s.total!=null)vis.tot=r2(s.total);if(v.km!=null&&v.km!=='')vis.km=+v.km;if(v.next!=null&&v.next!=='')vis.nx=+v.next;
+      if(v.ku==='mi')vis.ku='mi';{const nu=('nu' in v)?v.nu:v.ku;if(nu==='mi')vis.nu='mi'}c.visits.push(vis)}
+    const out={},PC=LZ.parkcar||{},PK=LZ.parks||{},OV=LZ.masinph||{};
+    for(const [k,c] of Object.entries(cars)){const a=PC[k];const pk=a&&a.t>=c.pkt?a.pk:c.pk;const pph=PK[pk]?normPh(PK[pk].ph):'';
+      let ph=OV[k]&&Array.isArray(OV[k].ph)?OV[k].ph.map(normPh).filter(Boolean):[c.ph,pph].filter(Boolean);ph=[...new Set(ph)].sort();
+      c.ph=ph;c.pkN=PK[pk]?PK[pk].n:'';if(!ph.length)continue;c.visits.sort((x,y)=>y.t-x.t);
+      out['masinlar/'+k]={plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,ph,visits:c.visits}}
+    const items=Object.values(LZ.products||{}).filter(p=>p&&p.n&&+p.p>0).map(p=>({n:p.n,c:p.c||'',br:p.br||'',p:r2(p.p),v:+p.s>0})).sort((a,b)=>a.n.localeCompare(b.n,'az'));
+    out['katalog/hamisi']={items};return {out,cars}}
+  const hsh=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
+  function csKick(){clearTimeout(csT);csT=setTimeout(csRun,20000)}
+  async function csRun(){if(csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph'].every(c=>LZ[c]))return;csBusy=true;
+    try{const {out}=csBuild();let H={};try{H=JSON.parse(localStorage.getItem('lz_cs')||'{}')}catch(e){}
+      const ops=[];for(const [p,d] of Object.entries(out)){const h=hsh(d);if(H[p]!==h)ops.push([p,d,h])}
+      for(const p of Object.keys(H))if(!(p in out))ops.push([p,null,null]);
+      for(let i=0;i<ops.length;i+=300){const b=F.Fs.writeBatch(F.db);ops.slice(i,i+300).forEach(([p,d])=>{const [c,id]=p.split('/');const r=F.Fs.doc(F.db,c,id);d?b.set(r,d):b.delete(r)});await b.commit();
+        ops.slice(i,i+300).forEach(([p,,h])=>{if(h)H[p]=h;else delete H[p]});localStorage.setItem('lz_cs',JSON.stringify(H))}
+      if(ops.length)console.log('[fb] müştəri məlumatı yeniləndi: '+ops.length)}catch(e){console.error('[fb] müştəri sinxronu',e)}finally{csBusy=false}}
+  authed.then(f=>{f.Fs.onSnapshot(f.Fs.collection(f.db,'masinph'),s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.masinph=o;csKick()});
+    f.Fs.onSnapshot(f.Fs.doc(f.db,'dukan','info'),d=>{LZ.dukan=d.exists()?d.data():{}})});
+
+  /* ---- "Müştəri tətbiqi" pəncərəsi (⋯ menyusunda) ---- */
+  const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  function mtOpen(){let w=document.getElementById('mtW');
+    if(!w){w=document.createElement('div');w.id='mtW';w.style.cssText='position:fixed;inset:0;z-index:96;background:#0008;display:grid;place-items:center;padding:12px';
+      w.innerHTML=`<div style="background:#fff;color:#10201c;border-radius:16px;padding:18px;width:min(640px,100%);max-height:90vh;overflow:auto;font:15px system-ui,sans-serif">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">📱 Müştəri tətbiqi</h3><button id="mtX" style="min-height:36px">Bağla</button></div>
+      <p style="color:#5b6b66;margin:6px 0 12px">Müştəri öz maşınlarını telefon nömrəsi ilə görür. Maşını yalnız sonuncu servisdə yazılan telefon və parkın sahibi görür. Maşın satılanda yeni sahibin nömrəsini burada yazın.</p>
+      <input id="mtQ" type="search" placeholder="" aria-label="Maşının nömrəsi" style="width:100%;min-height:44px;font-size:17px;padding:0 12px;border:1px solid #ccc;border-radius:10px;text-transform:uppercase">
+      <div id="mtR" style="margin-top:10px"></div>
+      <h4 style="margin:18px 0 6px">Dükan məlumatı (tətbiqdə "Əlaqə")</h4>
+      <div style="display:grid;gap:8px">${['ad:Ad','unvan:Ünvan','tel:Telefon','saat:İş saatları','xerite:Xəritə linki'].map(x=>{const [k,l]=x.split(':');return `<label style="display:grid;gap:4px;font-size:13px;color:#5b6b66">${l}<input data-dk="${k}" style="min-height:40px;font-size:16px;padding:0 10px;border:1px solid #ccc;border-radius:8px"></label>`}).join('')}
+      <button id="mtDk" style="min-height:44px;background:#00463c;color:#fff;border:0;border-radius:10px;font-weight:700">Dükan məlumatını saxla</button></div></div>`;
+      document.body.appendChild(w);w.addEventListener('click',e=>{if(e.target===w)w.style.display='none'});w.querySelector('#mtX').onclick=()=>w.style.display='none';
+      w.querySelector('#mtQ').oninput=mtList;
+      w.querySelector('#mtDk').onclick=async()=>{const f=await authed,o={};w.querySelectorAll('[data-dk]').forEach(i=>o[i.dataset.dk]=i.value.trim());await f.Fs.setDoc(f.Fs.doc(f.db,'dukan','info'),o);alert('Dükan məlumatı saxlanıldı')};
+      w.querySelector('#mtR').addEventListener('click',async e=>{const b=e.target.closest('[data-mts]'),r=e.target.closest('[data-mtr]');const f=await authed;
+        if(b){const pl=b.dataset.mts,inp=w.querySelector(`[data-mti="${pl}"]`),ph=inp.value.split(/[,;]/).map(normPh).filter(Boolean);if(inp.value.trim()&&!ph.length)return alert('Nömrə düzgün deyil. Məsələn: 50 123 45 67');
+          await f.Fs.setDoc(f.Fs.doc(f.db,'masinph',pl),{ph,t:Date.now()});alert(ph.length?'Saxlanıldı. Maşını indi yalnız bu nömrə görür.':'Saxlanıldı. Maşın heç bir müştəriyə görünmür.')}
+        if(r){await f.Fs.deleteDoc(f.Fs.doc(f.db,'masinph',r.dataset.mtr));alert('Avtomatik qaydaya qaytarıldı.')}})}
+    const D=LZ.dukan||{};w.querySelectorAll('[data-dk]').forEach(i=>i.value=D[i.dataset.dk]||'');w.style.display='grid';mtList();w.querySelector('#mtQ').focus()}
+  function mtList(){const w=document.getElementById('mtW'),q=normPl(w.querySelector('#mtQ').value),R=w.querySelector('#mtR');
+    if(q.length<2){R.innerHTML='<p style="color:#5b6b66">Maşının nömrəsini yazın (ən azı 2 simvol).</p>';return}
+    const {cars}=csBuild(),OV=LZ.masinph||{},L=Object.entries(cars).filter(([k])=>k.includes(q)).slice(0,15);
+    R.innerHTML=L.map(([k,c])=>`<div style="border:1px solid #dde5e2;border-radius:10px;padding:10px;margin-bottom:8px"><b>${E(c.plate)}</b> ${E([c.mk,c.md].filter(Boolean).join(' '))}${c.pkN?` · park: ${E(c.pkN)}`:''}<br><small style="color:#5b6b66">${OV[k]?'Əllə təyin edilib':'Avtomatik (son servis + park)'} — görən nömrələr: ${c.ph.length?E(c.ph.join(', ')):'heç kim'}</small>
+      <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input data-mti="${k}" value="${E(c.ph.join(', '))}" style="flex:1 1 220px;min-height:38px;font-size:16px;padding:0 8px;border:1px solid #ccc;border-radius:8px"><button data-mts="${k}" style="min-height:38px;background:#00463c;color:#fff;border:0;border-radius:8px;padding:0 12px">Saxla</button>${OV[k]?`<button data-mtr="${k}" style="min-height:38px;border-radius:8px;padding:0 12px">Avtomatik</button>`:''}</div></div>`).join('')||'<p style="color:#5b6b66">Bu nömrə ilə maşın tapılmadı.</p>'}
+  const mtBtn=()=>{const m=document.getElementById('moreM');if(!m||document.getElementById('mtB'))return;const b=document.createElement('button');b.id='mtB';b.type='button';b.setAttribute('role','menuitem');b.textContent='📱 Müştəri tətbiqi';b.onclick=()=>{m.hidden=true;mtOpen()};const v=m.querySelector('.ver');m.insertBefore(b,v)};
+  authed.then(()=>{document.body?mtBtn():document.addEventListener('DOMContentLoaded',mtBtn)});
   const dbApi=f=>({
     collection:name=>({onSnapshot:(cb,err)=>f.Fs.onSnapshot(f.Fs.collection(f.db,name),snap=>{
-      cb({metadata:{fromCache:snap.metadata.fromCache},docs:snap.docs.map(x=>{const [id,v]=dec(x.id,x.data());return {id,data:()=>v}})})},e=>{console.error('[fb]',name,e);err&&err(e)})}),
+      const docs=snap.docs.map(x=>{const [id,v]=dec(x.id,x.data());return {id,data:()=>v}});if(!snap.metadata.fromCache){const o={};docs.forEach(d=>o[d.id]=d.data());LZ[name]=o;csKick()}cb({metadata:{fromCache:snap.metadata.fromCache},docs})},e=>{console.error('[fb]',name,e);err&&err(e)})}),
     doc:path=>{const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1),s=sid(id),ref=f.Fs.doc(f.db,c,s);
       return {set:o=>{let d=enc(o);if(s!==id)d={...d,_id:id};return wr(f.Fs.setDoc(ref,d))},delete:()=>wr(f.Fs.deleteDoc(ref))}}
   });
