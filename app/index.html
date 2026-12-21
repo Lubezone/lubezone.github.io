@@ -37,7 +37,7 @@
       <div id="tCars" class="tab">
         <h2>Maşınlarım</h2>
         <form id="fReq" class="card login" novalidate hidden>
-          <p class="mut">Servisdə yazdırdığınız telefon nömrəsini yazın. Dükan nömrəni təsdiqləyəndən sonra həmin nömrəyə bağlı maşınlar burada görünəcək.</p>
+          <p class="mut">Servisdə yazdırdığınız telefon nömrəsini yazın. Sonra maşınınızın nömrə nişanını yazın — nömrə və nişan servis qeydimizlə üst-üstə düşsə, tarixçə dərhal görünəcək.</p>
           <label for="inPhone">Telefon nömrəsi</label>
           <div class="phone"><span>+994</span><input id="inPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="50 123 45 67" maxlength="12"></div>
           <p class="err" id="ePhone" hidden></p>
@@ -45,6 +45,12 @@
           <p class="mut" style="margin-top:10px">Hələ servisimizdə olmamısınız? Nömrə yazmadan da <a href="#" id="goShop">məhsullara və qiymətlərə baxa bilərsiniz</a>.</p>
         </form>
         <div id="wait" class="card" hidden></div>
+        <form id="fPl" class="card login" novalidate hidden>
+          <label for="inPl">Maşınınızın nömrə nişanı</label>
+          <input id="inPl" type="text" autocomplete="off" autocapitalize="characters" placeholder="10-AA-123" maxlength="12">
+          <p class="err" id="ePl" hidden></p>
+          <button class="pri" id="bPl" type="submit">Maşını göstər</button>
+        </form>
         <div id="cars"></div>
       </div>
 
@@ -71,6 +77,6 @@
 
   <div id="load" class="load"><div class="spin"></div></div>
 </div>
-<script type="module" src="app.js?v=3"></script>
+<script type="module" src="app.js?v=4"></script>
 </body>
 </html>

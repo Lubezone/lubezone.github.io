@@ -61,6 +61,7 @@ async function firebaseApi() {
     watchMe(uid, cb) { return F.onSnapshot(F.doc(db, 'musteri', uid), d => cb(d.exists() ? d.data() : null), () => cb(undefined)); },
     async request(u, ph) { await F.setDoc(F.doc(db, 'musteri', u.uid), { ph, email: u.email || '', ad: u.displayName || '', st: 'gozleyir', t: Date.now() }); },
     async cars(uid) { const d = await F.getDoc(F.doc(db, 'mm', uid)); return d.exists() ? (d.data().cars || []) : []; },
+    async carByPlate(pl) { try { const d = await F.getDoc(F.doc(db, 'masinlar', pl)); return d.exists() ? d.data() : null; } catch (e) { if (e && e.code === 'permission-denied') return null; throw e; } },
     async catalog() { const d = await F.getDoc(F.doc(db, 'katalog', 'hamisi')); return d.exists() ? d.data() : { items: [] }; },
     async shop() { const d = await F.getDoc(F.doc(db, 'dukan', 'info')); return d.exists() ? d.data() : {}; },
     signOut: async () => { try { await window.Capacitor?.Plugins?.FirebaseAuthentication?.signOut?.(); } catch (x) { } await A.signOut(auth); }
@@ -72,7 +73,8 @@ function demoApi() {
   return {
     onUser: cb => cb(sessionStorage.getItem('demoIn') ? { uid: 'demo', email: 'musteri@gmail.com', displayName: 'Sınaq Müştəri' } : null),
     async signIn() { sessionStorage.setItem('demoIn', 1); location.reload(); },
-    watchMe(uid, cb) { const v = sessionStorage.getItem('demoReq'); cb(v ? { ph: v, st: 'tesdiq' } : null); return () => { }; },
+    watchMe(uid, cb) { const v = sessionStorage.getItem('demoReq'); cb(v ? { ph: v, st: 'gozleyir' } : null); return () => { }; },
+    async carByPlate(pl) { const c = (await this.cars()).find(x => normPl(x.plate) === pl); return c || null; },
     async request(u, ph) { sessionStorage.setItem('demoReq', ph); location.reload(); },
     async cars() {
       return [
@@ -99,6 +101,7 @@ function demoApi() {
 /* ---------- giriş ---------- */
 let phone = '';
 const normPhone = v => { let d = String(v).replace(/\D/g, ''); if (d.startsWith('994')) d = d.slice(3); if (d.startsWith('0')) d = d.slice(1); return d.length === 9 ? '+994' + d : ''; };
+const normPl = x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const nice = p => p.replace(/^\+994(\d{2})(\d{3})(\d{2})(\d{2})$/, '+994 $1 $2 $3 $4');
 const ERR = {
   'auth/popup-closed-by-user': 'Giriş pəncərəsi bağlandı. Yenidən basın.',
@@ -132,11 +135,9 @@ document.querySelector('.bar').addEventListener('click', e => {
 });
 
 /* maşınlar */
-async function loadCars(uid) {
-  const box = $('cars'); box.innerHTML = '<div class="empty">Yüklənir…</div>';
-  let L = [];
-  try { L = await api.cars(uid); } catch (x) { box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
-  if (!L.length) { box.innerHTML = '<div class="card empty">Sizin nömrənizə bağlı maşın hələ yoxdur.<br>Servisimizə gəlin — ilk xidmətdən sonra maşınınızın tarixçəsi burada görünəcək (bir neçə dəqiqə çəkə bilər).</div>'; return; }
+function drawCars(L) {
+  const box = $('cars');
+  if (!L.length) { box.innerHTML = '<div class="card empty">Sizin nömrənizə bağlı maşın hələ yoxdur.<br>Yuxarıda maşınınızın nömrə nişanını yazın. Hələ servisimizdə olmamısınızsa, ilk xidmətdən sonra tarixçə burada görünəcək.</div>'; return; }
   box.innerHTML = L.map(c => {
     const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0];
     return `<div class="card car"><div class="hd"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}${c.yr ? '<br>' + esc(c.yr) : ''}</span></div>
@@ -173,23 +174,47 @@ async function loadInfo() {
 }
 
 /* ---------- başla ---------- */
-let USER = null, unMe = null;
+let USER = null, unMe = null, ME = null;
+const myPl = () => { try { return JSON.parse(localStorage.getItem('lzPl_' + USER.uid) || '[]'); } catch (e) { return []; } };
+const setPl = L => { try { localStorage.setItem('lzPl_' + USER.uid, JSON.stringify(L)); } catch (e) { } };
+async function loadAll() {
+  const box = $('cars'); box.innerHTML = '<div class="empty">Yüklənir…</div>';
+  let L = [];
+  try {
+    if (ME.st === 'tesdiq') L = await api.cars(USER.uid);
+    const have = new Set(L.map(c => normPl(c.plate))), keep = [];
+    for (const pl of myPl()) { if (have.has(pl)) { keep.push(pl); continue; } const c = await api.carByPlate(pl); if (c) { L.push(c); have.add(pl); keep.push(pl); } }
+    setPl(keep);
+  } catch (x) { box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
+  drawCars(L);
+}
 function start(u) {
   USER = u; $('who').textContent = u.email || u.displayName || '';
   show('vMain'); if (unMe) unMe();
   unMe = api.watchMe(u.uid, me => {
-    const req = $('fReq'), w = $('wait'), box = $('cars');
-    if (me === undefined) { req.hidden = true; w.hidden = true; box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
+    const req = $('fReq'), w = $('wait'), box = $('cars'), add = $('fPl');
+    if (me === undefined) { req.hidden = true; w.hidden = true; add.hidden = true; box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
+    ME = me;
     if (!me || me.st === 'redd') {
-      box.innerHTML = ''; w.hidden = !me; if (me) w.innerHTML = '<p class="err">' + esc(nice(me.ph)) + ' nömrəsi təsdiqlənmədi. Düzgün nömrəni yazın və ya dükana zəng edin.</p>';
+      box.innerHTML = ''; add.hidden = true; w.hidden = !me; if (me) w.innerHTML = '<p class="err">' + esc(nice(me.ph)) + ' nömrəsi təsdiqlənmədi. Düzgün nömrəni yazın və ya dükana zəng edin.</p>';
       req.hidden = false; return;
     }
-    req.hidden = true;
-    if (me.st !== 'tesdiq') { box.innerHTML = ''; w.hidden = false; w.innerHTML = '<p><b>Sorğunuz dükana göndərildi.</b></p><p class="mut">Nömrə: ' + esc(nice(me.ph)) + '. Dükan təsdiqləyəndən sonra maşınlarınız burada görünəcək.</p><button class="lnk" type="button" id="bChg">Nömrəni dəyiş</button>'; $('bChg').onclick = () => { w.hidden = true; req.hidden = false; $('inPhone').focus(); }; return; }
-    w.hidden = false; w.innerHTML = '<p class="mut">Nömrə: <b>' + esc(nice(me.ph)) + '</b> <button class="lnk" type="button" id="bChg">dəyiş</button></p>'; $('bChg').onclick = () => { req.hidden = false; $('inPhone').focus(); };
-    loadCars(u.uid);
+    req.hidden = true; add.hidden = false; w.hidden = false;
+    w.innerHTML = '<p class="mut">Nömrə: <b>' + esc(nice(me.ph)) + '</b> <button class="lnk" type="button" id="bChg">dəyiş</button></p>';
+    $('bChg').onclick = () => { req.hidden = false; $('inPhone').focus(); };
+    loadAll();
   });
 }
+$('fPl').addEventListener('submit', async e => {
+  e.preventDefault(); const pl = normPl($('inPl').value), er = $('ePl'); er.hidden = true;
+  if (pl.length < 4) { er.textContent = 'Nömrə nişanını yazın. Məsələn: 10-AA-123'; er.hidden = false; return; }
+  const b = $('bPl'); b.disabled = true;
+  try {
+    const c = await api.carByPlate(pl);
+    if (!c) { er.textContent = 'Bu nişanlı maşın ' + nice(ME.ph) + ' nömrəsi ilə tapılmadı. Servisdə yazdırdığınız nömrəni yoxlayın.'; er.hidden = false; return; }
+    const L = myPl(); if (!L.includes(pl)) L.push(pl); setPl(L); $('inPl').value = ''; loadAll();
+  } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
+});
 (async () => {
   try { api = DEMO ? demoApi() : await firebaseApi(); }
   catch (x) { $('load').innerHTML = '<div class="empty">Tətbiq açılmadı. İnterneti yoxlayıb yenidən açın.</div>'; return; }
