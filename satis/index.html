@@ -446,7 +446,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 22.12.2026 · 301 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 22.12.2026 · 302 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -915,13 +915,18 @@ const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMont
 const fmtT=t=>new Date(t).toLocaleString('az-AZ',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 
 let P={},S={},cart=[],cat='Hamısı',editId=null,db=null;
+/* maşın nömrəsi tiresiz göstərilir (10AA123); bazadakı köhnə yazı dəyişmir, oxuyanda düzəlir */
+const plN=p=>{const x=String(p||'').replace(/\s*[-–—]+\s*/g,'').trim();return /^\d{2}\s*[a-z]{2}\s*\d{3}$/i.test(x)?x.replace(/\s/g,'').toUpperCase():x};
+const plS=s=>{if(!s||typeof s!=='object')return s;const o={...s};if(o.svc)o.svc={...o.svc,plate:plN(o.svc.plate)};if(o.cust&&o.cust.plate)o.cust={...o.cust,plate:plN(o.cust.plate)};
+  if(/^Servis · /.test(o.nm||'')){const a=o.nm.split(' · ');a[1]=plN(a[1]);o.nm=a.join(' · ')}return o};
+const plA=o=>{for(const k in o)o[k]=plS(o[k]);return o};
 /* köhnə Excel tarixçəsi: 'hist' kolleksiyasında paketlər, S-ə qatılır */
 let H={},HR={},HRok=false;
 const hDel=()=>new Set((X.cfg&&X.cfg.hdel&&X.cfg.hdel.ids)||[]);
 function hMerge(){const dl=hDel();for(const id in H){if(dl.has(id))delete S[id];else S[id]=H[id]}}
 function hBuild(docs){const o={};docs.forEach(d=>{let L;try{L=JSON.parse(d.d||'[]')}catch(e){return}
   L.forEach(([no,t,pl,car,km,us,tot,note,dm,it])=>{const items=it.map(([k,n,p,lit])=>{const i={id:null,n,p:+p||0,q:1};if(k)i.k=k;if(lit){i.lit=lit;i.vol=lit}return i}),sub=Math.round(items.reduce((a,i)=>a+i.p,0)*100)/100;
-    o['ax'+no]={t,items,sub,d:0,dm:dm||0,total:tot,pay:'cash',ns:true,imp:true,svc:{plate:pl,car:car||'',mk:'',md:'',yr:null,vin:'',km:km,next:null,cn:'',ph:'',usta:null,ustaN:us||'',note:note||''}}})});
+    o['ax'+no]={t,items,sub,d:0,dm:dm||0,total:tot,pay:'cash',ns:true,imp:true,svc:{plate:plN(pl),car:car||'',mk:'',md:'',yr:null,vin:'',km:km,next:null,cn:'',ph:'',usta:null,ustaN:us||'',note:note||''}}})});
   H=o;hMerge()}
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),1800)};
 
@@ -929,7 +934,7 @@ const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTi
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 const LSK={products:'pos_p',sales:'pos_s',suppliers:'pos_su',purchases:'pos_pu',payments:'pos_pa',masters:'pos_ms',cats:'pos_ct',expenses:'pos_ex',cfg:'pos_cfg',nispay:'pos_np',parks:'pos_pk',parkcar:'pos_pkc'};
 const X={suppliers:LS.get('pos_su'),purchases:LS.get('pos_pu'),payments:LS.get('pos_pa'),masters:LS.get('pos_ms'),cats:LS.get('pos_ct'),expenses:LS.get('pos_ex'),cfg:LS.get('pos_cfg'),nispay:LS.get('pos_np'),parks:LS.get('pos_pk'),parkcar:LS.get('pos_pkc')};
-P=LS.get('pos_p');S=LS.get('pos_s');
+P=LS.get('pos_p');S=plA(LS.get('pos_s'));
 const getC=c=>c==='products'?P:c==='sales'?S:X[c];
 const save=async(col,id,obj)=>{
   getC(col)[id]=obj;if(col==='products'){AX=null;PLK=null}
@@ -1673,7 +1678,7 @@ function svcHist(){
 }
 function svcReset(){SW=null;svAn=null;xAn=null;editSvc=null;cpSrc=null;svcMode();$('sf').reset();usNUI();delete $('vPk').dataset.ed;delete $('vNu').dataset.ed;ex=[];xF='';xOpen=false;xUI();GH=[];ghUI();SL=slInit();svOpen.clear();Object.keys(svF).forEach(k=>delete svF[k]);sRowsUI();$('vLab').value=0;delete $('vNx').dataset.ed;$('vHist').hidden=true;svcTot()}
 async function svcPay(type){
-  const plate=$('vPl').value.trim().toUpperCase();if(!plate){$('vPl').focus();return toast('Maşının nömrəsini yazın')}
+  const plate=plN($('vPl').value).toUpperCase();if(!plate){$('vPl').focus();return toast('Maşının nömrəsini yazın')}
   const old=editSvc&&S[editSvc],oq={};if(old)old.items.forEach(i=>{if(i.id)oq[i.id]=(oq[i.id]||0)+(+i.q||0)});
   const items=[],fc=id=>{const p=P[id];return p&&p.cost!=null?+p.cost:null};
   for(const l of SL){const id=l.pid;if(!id)continue;const p=P[id];if(!p)continue;
@@ -1729,7 +1734,7 @@ $('msf').addEventListener('submit',async e=>{e.preventDefault();const n=$('msN')
 $('mtb').addEventListener('click',async e=>{const b=e.target.closest('[data-msx]');if(!b)return;
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Əminsiniz?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Sil'}},3000);return}
   await del('masters',b.dataset.msx);render();toast('Usta silindi (köhnə servis qeydlərində adı qalır)')});
-$('vPl').addEventListener('input',svcHist);
+$('vPl').addEventListener('input',svcHist);$('vPl').addEventListener('change',()=>{$('vPl').value=plN($('vPl').value)});
 $('vVin').addEventListener('input',vinChk);
 /* VIN-i kamera ilə skan: əvvəl ştrix-kod, olmasa Claude şəkildən oxuyur */
 const vinPick=t=>{const u=String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,' ');const m1=u.replace(/\s/g,'').match(/[A-HJ-NPR-Z0-9]{17}/);const w=u.split(/\s+/).find(x=>/^[A-HJ-NPR-Z0-9]{17}$/.test(x));return w||(m1?m1[0]:'')};
@@ -2893,7 +2898,7 @@ render();
     const sub=(col,k)=>d.collection(col).onSnapshot(snap=>{
       if(snap.metadata&&snap.metadata.fromCache&&!snap.docs.length)return;
       const o={};snap.docs.forEach(x=>o[x.id]=x.data());
-      if(col==='products')P=o;else if(col==='sales'){S=o;hMerge()}else X[col]=o;if(col==='cfg')hMerge();if(!(snap.metadata&&snap.metadata.fromCache)){LD[col]=1;if(LD.products&&LD.sales&&LD.cfg&&window.__hStart)setTimeout(window.__hStart,300)}
+      if(col==='products')P=o;else if(col==='sales'){S=plA(o);hMerge()}else X[col]=o;if(col==='cfg')hMerge();if(!(snap.metadata&&snap.metadata.fromCache)){LD[col]=1;if(LD.products&&LD.sales&&LD.cfg&&window.__hStart)setTimeout(window.__hStart,300)}
       cart=cart.filter(l=>l.ext||P[l.id]);clearTimeout(snR);snR=setTimeout(render,60);
       if(col==='cfg'&&!lkReady){lkReady=true}lockChk();
       if(col==='cats'&&!catDone&&!(snap.metadata&&snap.metadata.fromCache)){catDone=true;ensureCats()}
