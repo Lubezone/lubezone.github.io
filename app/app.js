@@ -141,18 +141,34 @@ document.querySelector('.bar').addEventListener('click', e => {
 });
 
 /* maşınlar */
+let CARS = [];
 function drawCars(L) {
+  CARS = L;
   const box = $('cars');
   if (!L.length) { box.innerHTML = '<div class="card empty">Sizin nömrənizə bağlı maşın hələ yoxdur.<br>Yuxarıda maşınınızın nömrə nişanını yazın. Hələ servisimizdə olmamısınızsa, ilk xidmətdən sonra tarixçə burada görünəcək.</div>'; return; }
-  box.innerHTML = L.map(c => {
+  box.innerHTML = L.map((c, ci) => {
     const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0];
-    return `<div class="card car"><div class="hd"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}${c.yr ? '<br>' + esc(c.yr) : ''}</span></div>
+    return `<div class="card car"><button type="button" class="hd" data-car="${ci}" aria-label="Maşının bütün məlumatları"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}${c.yr ? '<br>' + esc(c.yr) : ''}<small>Məlumatlara bax ›</small></span></button>
       ${c.vin ? `<div class="vin"><span>VIN kodu</span><b>${esc(c.vin)}</b></div>` : ''}
       ${last && last.nx ? `<div class="nx">Növbəti yağ dəyişmə: <b>${fmtKm(last.nx, last.nu)}</b>${last.km ? `<br><small class="mut">Son dəyişmə ${fmtD(last.t)} — ${fmtKm(last.km, last.ku)}</small>` : ''}</div>` : ''}
       ${V.length ? `<div class="vh"><b>Servis tarixçəsi</b><small>${V.length} gəliş</small></div><div class="vl">${V.map(v => `<details class="vis"><summary><span class="vs"><span class="d">${fmtD(v.t)}</span>${v.km ? `<span class="km">${fmtKm(v.km, v.ku)}</span>` : ''}</span>${v.tot != null ? `<span class="am">${m(v.tot)}</span>` : ''}</summary>${visBody(v)}</details>`).join('')}</div>` : '<div class="empty">Hələ xidmət yoxdur</div>'}
     </div>`;
   }).join('');
 }
+
+/* maşının pəncərəsi: bütün məlumatlar */
+let cOpen = false;
+function openCar(c) {
+  const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0], k = V.find(v => v.km), n = V.find(v => v.nx), sum = V.reduce((a, v) => a + (+v.tot || 0), 0);
+  const row = (l, v, w) => `<div class="${w ? 'w' : ''}"><span>${l}</span>${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`;
+  $('cBody').innerHTML = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><h3>Maşın məlumatı</h3><div class="cg">${row('Marka', c.mk)}${row('Model', c.md)}${row('VIN kodu', c.vin, 1)}${row('Buraxılış ili', c.yr)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '')}</div>
+    <h3>Servis</h3><div class="cg">${row('Son yürüş', k ? fmtKm(k.km, k.ku) : '')}${row('Növbəti yağ dəyişmə', n ? fmtKm(n.nx, n.nu) : '')}${row('Son gəliş', last ? fmtD(last.t) : '')}${row('İlk gəliş', last ? fmtD(V[V.length - 1].t) : '')}${row('Gəliş sayı', V.length ? V.length + ' dəfə' : '')}${row('Ümumi xərc', sum ? m(sum) : '')}</div>`;
+  cOpen = true; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
+}
+const hideCar = () => { cOpen = false; $('cD').hidden = true; document.body.style.overflow = ''; };
+const closeCar = () => { if (cOpen) history.back(); };
+$('cars').addEventListener('click', e => { const b = e.target.closest('[data-car]'); if (b) openCar(CARS[+b.dataset.car]); });
+$('cX').onclick = closeCar; $('cD').addEventListener('click', e => { if (e.target.id === 'cD') closeCar(); });
 
 /* kataloq */
 let CAT = null, cat = 'Hamısı', N = 40, PH = {}, SHOWN = [];
@@ -188,10 +204,10 @@ async function openP(p) {
 }
 const hideP = () => { pOpen = null; $('pD').hidden = true; document.body.style.overflow = ''; };
 const closeP = () => { if (pOpen) history.back(); };
-window.addEventListener('popstate', () => { if (pOpen) hideP(); });
+window.addEventListener('popstate', () => { if (pOpen) hideP(); if (cOpen) hideCar(); });
 $('prods').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) openP(SHOWN[+b.dataset.p]); });
 $('pX').onclick = closeP; $('pD').addEventListener('click', e => { if (e.target.id === 'pD') closeP(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeP(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeP(); closeCar(); } });
 
 /* əlaqə */
 async function loadInfo() {

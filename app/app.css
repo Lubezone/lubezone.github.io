@@ -49,7 +49,9 @@ main{padding:16px 16px calc(96px + env(safe-area-inset-bottom));max-width:720px;
 .car{margin-bottom:14px;padding:0;overflow:hidden}
 .car>.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 16px;background:var(--g2);color:#fff}
 .plate{font:800 20px/1 ui-monospace,Menlo,monospace;background:#fff;color:#111;border:2px solid #111;border-radius:6px;padding:5px 8px;letter-spacing:.04em;white-space:nowrap}
-.car .md{text-align:right;font-size:14px}
+.car>.hd{width:100%;border-radius:0;text-align:left}.car .md{text-align:right;font-size:14px}.car .md small{display:block;opacity:.85;font-size:12px;margin-top:2px}
+.cplate{padding:6px 56px 0 0}.cplate .plate{display:inline-block;font-size:26px;padding:8px 12px}#cD h3{font-size:16px;margin:18px 0 8px}
+.cg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cg .w{grid-column:1/-1}.cg div{border:1px solid var(--line);border-radius:12px;padding:9px 12px;background:var(--bg)}.cg span{display:block;font-size:12.5px;color:var(--mut)}.cg b{font-size:17px;overflow-wrap:anywhere}.cg i{font-style:normal;color:var(--mut);font-size:15px}
 .nx{margin:12px 16px 4px;padding:10px 12px;border-radius:12px;background:#f4b40022;border:1px solid #f4b40066}
 .nx b{font-size:18px}
 .vin{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:2px 10px;padding:10px 16px;border-bottom:1px solid var(--line);font-size:14px}.vin span{color:var(--mut)}.vin b{font:700 15px ui-monospace,Menlo,monospace;letter-spacing:.03em;overflow-wrap:anywhere}
