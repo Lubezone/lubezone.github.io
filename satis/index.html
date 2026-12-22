@@ -230,6 +230,7 @@ nav button[aria-selected=true] .nvi{stroke:var(--g)}
 .cinf{border:1.5px solid light-dark(#9fc4b8,#2f5a4d);border-radius:12px;background:light-dark(#f1f8f5,#12241f);padding:12px 14px;margin:0 0 12px}.cinfh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.cinfh b{font-size:15px}
 .cinfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.cinfg div{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 10px}.cinfg .w{grid-column:span 2}.cinfg span{display:block;font-size:12px;color:var(--mut)}.cinfg b{font-size:16px;overflow-wrap:anywhere}.cinfg .no{color:var(--mut);font-weight:400;font-size:14px}@media(max-width:480px){.cinfg{grid-template-columns:1fr 1fr}}
 .cied{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.cied .w{grid-column:1/-1}.cied label{position:relative}#ciVin{text-transform:uppercase;letter-spacing:.5px}
+#ptb .pdet .pdx{position:sticky;top:8px;z-index:3;float:right;display:grid;place-items:center;width:44px;height:44px;min-height:44px;padding:0;margin:0 0 8px 12px;border-radius:50%;background:#b3261e;color:#fff;font-size:20px;font-weight:700;line-height:1}
 /*x*/.pleg{display:inline-flex;gap:12px;font-size:13px;color:var(--mut);margin-left:auto;align-items:center}.pleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 #rc{white-space:normal;font:inherit;font-size:14px;background:#fff;color:#111;max-width:380px;margin:12px auto;padding:18px 18px 14px;box-shadow:0 4px 18px #0002}#rc .rch .lg{color:#00463c}#rc .rci span,#rc .rch small,#rc .rcf,#rc .rct small,#rc .rct .g td{color:#666}#rc .rcn{background:#fff8e1}
 .rch{text-align:center;border-bottom:2px dashed var(--line);padding-bottom:10px;margin-bottom:10px}
@@ -445,7 +446,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 22.12.2026 · 299 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 22.12.2026 · 300 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -1148,7 +1149,7 @@ function prodUI(){
     const row=`<tr data-pr="${esc(id)}" class="${sel?'sel':''}${id===pAn?' anm':''}"><td class="pnmc"><b>${esc(p.n)}</b></td><td class="num">${m(p.p)}</td><td class="num">${p.cost!=null?m(p.cost):'—'}</td><td class="num">${r2(o.recv)}</td><td class="num">${r2(o.sold)}</td><td class="num" style="${p.s<=5?'color:var(--cor);font-weight:600':''}">${p.s}</td><td>${esc(p.c||'—')}</td><td>${esc(p.am||'—')}</td><td>${esc(sups.join(', ')||'—')}</td><td class="num" style="white-space:nowrap"><button type="button" class="an" data-an="${esc(id)}" ${an?'':'disabled title="Bu məhsulun oxşar malı yoxdur"'}>Oxşar mal (${an})</button> <button data-e="${esc(id)}">Düzəlt</button> <button class="dan" data-x="${esc(id)}">Sil</button></td></tr>`;
     if(!sel)return row;
     const pr=p.cost!=null?r2(p.p-p.cost):null;
-    return row+`<tr class="det"><td colspan="10" data-l=""><div class="pdet">
+    return row+`<tr class="det"><td colspan="10" data-l=""><div class="pdet"><button type="button" class="pdx" data-pdx aria-label="Bağla" title="Bağla">✕</button>
       <div class="pdh"><h3>${esc(p.n)}</h3><button type="button" class="an" data-an="${esc(id)}" style="display:inline-flex">Oxşar mal${an?' ('+an+')':''}</button></div>
       <div class="pdg">
         <div><span>Brend</span><b>${esc(p.br||'—')}</b></div>
@@ -1833,6 +1834,7 @@ document.addEventListener('click',e=>{if(!e.target.isConnected){dimUpd();return}
   if(cvOpen&&!e.target.closest('#cres')){cvOpen=null;carUI()}
   if(tcOpen&&!e.target.closest('#tcL')){tcOpen=null;tcUI()}
   if(tdOpen&&!e.target.closest('#tdL')){tdOpen=null;todayUI()}
+  if(e.target.closest('[data-pdx]')){selP=null;prodUI()}
   if(e.target.id==='cvBk'){if(selP){selP=null;prodUI()}if(rlOpen){rlOpen=null;rlUI()}if(selQ){selQ=null;slUI()}}
   dimUpd()});
 $('cres').addEventListener('click',e=>{
@@ -1943,7 +1945,7 @@ async function svSell(sid,quiet){const s=S[sid];if(!s||!s.svc)return;
   await save('sales',id,sale);
   for(const [pid,dd] of Object.entries(dq)){const p=P[pid];if(p&&dd)await save('products',pid,{...p,s:Math.round(((+p.s||0)+dd)*1000)/1000})}
   if(s.sold!==id)await save('sales',sid,{...S[sid],sold:id});
-  if(!quiet){render();toast('Satışa vuruldu: № '+sale.no+' · '+m(total))}
+  if(!quiet){if([cvOpen,tcOpen,tdOpen].includes(sid))closeCards();render();toast('Satışa vuruldu: № '+sale.no+' · '+m(total))}
 }
 async function svUnsell(sid,quiet){const s=S[sid],ls=svSold(s);
   if(ls){for(const i of ls.items){const p=i.id&&P[i.id];if(p)await save('products',i.id,{...p,s:Math.round(((+p.s||0)+(+i.q||0))*1000)/1000})}await del('sales',s.sold)}
