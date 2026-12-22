@@ -110,7 +110,7 @@ const ERR = {
   'auth/network-request-failed': 'İnternet yoxdur. Yoxlayıb yenidən cəhd edin.',
   'auth/too-many-requests': 'Çox cəhd edildi. Bir az sonra yenidən yoxlayın.'
 };
-const errTxt = e => ERR[e && e.code] || 'Xəta baş verdi. İnterneti yoxlayıb yenidən cəhd edin.';
+const errTxt = e => ERR[e && e.code] || ('Xəta baş verdi. İnterneti yoxlayıb yenidən cəhd edin.' + (e && (e.code || e.message) ? ' [' + String(e.code || '') + ' ' + String(e.message || e.errorMessage || '').slice(0, 140) + ']' : ''));
 
 $('bDemo').onclick = () => { sessionStorage.setItem('demoMode', '1'); sessionStorage.setItem('demoIn', 1); location.reload(); };
 $('bGoogle').onclick = async () => {
