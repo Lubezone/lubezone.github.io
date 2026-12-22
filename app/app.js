@@ -64,6 +64,8 @@ async function firebaseApi() {
     async savePl(uid, pl) { await F.updateDoc(F.doc(db, 'musteri', uid), { pl }); },
     async carByPlate(pl) { try { const d = await F.getDoc(F.doc(db, 'masinlar', pl)); return d.exists() ? d.data() : null; } catch (e) { if (e && e.code === 'permission-denied') return null; throw e; } },
     async catalog() { const d = await F.getDoc(F.doc(db, 'katalog', 'hamisi')); return d.exists() ? d.data() : { items: [] }; },
+    async photos() { try { const d = await F.getDoc(F.doc(db, 'katalog', 'sekiller')); return d.exists() ? (d.data().ids || {}) : {}; } catch (e) { return {}; } },
+    async photo(id) { const d = await F.getDoc(F.doc(db, 'katalog', 's_' + id)); return d.exists() ? (d.data().d || '') : ''; },
     async shop() { const d = await F.getDoc(F.doc(db, 'dukan', 'info')); return d.exists() ? d.data() : {}; },
     signOut: async () => { try { await window.Capacitor?.Plugins?.FirebaseAuthentication?.signOut?.(); } catch (x) { } await A.signOut(auth); }
   };
@@ -79,7 +81,7 @@ function demoApi() {
     async request(u, ph) { sessionStorage.setItem('demoReq', ph); location.reload(); },
     async cars() {
       return [
-        { id: '10-AA-001', plate: '10-AA-001', mk: 'Toyota', md: 'Camry', yr: 2018, visits: [
+        { id: '10-AA-001', plate: '10-AA-001', mk: 'Toyota', md: 'Camry', yr: 2018, vin: 'NUMUNE00000000001', visits: [
           { t: now - 20 * day, km: 128400, nx: 138400, items: [{ n: 'Mühərrik yağı 5W-30', x: '4.5 L', s: 83 }, { n: 'Yağ filtri', s: 15 }, { n: 'Hava filtri', s: 20 }], lab: 10, dm: 8, tot: 120 },
           { t: now - 190 * day, km: 118650, nx: 128650, items: ['Mühərrik yağı 5W-30 — 4.5 L', 'Yağ filtri', 'Salon filtri'] },
           { t: now - 380 * day, km: 108900, nx: 118900, items: ['Mühərrik yağı 5W-30 — 4.5 L', 'Yağ filtri'] }] },
@@ -94,6 +96,8 @@ function demoApi() {
         ['BOSCH F 026 400 220', 'Hava filtri', 'BOSCH', 22, 0], ['MANN CUK 2939', 'Salon filtri', 'MANN', 28, 1]];
       return { items: L.map(([n, c, br, p, v]) => ({ n, c, br, p, v })) };
     },
+    async photos() { return {}; },
+    async photo() { return ''; },
     async shop() { return { ad: 'Lubezone', unvan: 'Ünvan burada yazılacaq', tel: '+994 50 000 00 00', saat: 'Hər gün 09:00–19:00', xerite: '' }; },
     async signOut() { sessionStorage.removeItem('demoIn'); sessionStorage.removeItem('demoReq'); sessionStorage.removeItem('demoMode'); }
   };
@@ -143,17 +147,18 @@ function drawCars(L) {
   box.innerHTML = L.map(c => {
     const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0];
     return `<div class="card car"><div class="hd"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}${c.yr ? '<br>' + esc(c.yr) : ''}</span></div>
+      ${c.vin ? `<div class="vin"><span>VIN kodu</span><b>${esc(c.vin)}</b></div>` : ''}
       ${last && last.nx ? `<div class="nx">Növbəti yağ dəyişmə: <b>${fmtKm(last.nx, last.nu)}</b>${last.km ? `<br><small class="mut">Son dəyişmə ${fmtD(last.t)} — ${fmtKm(last.km, last.ku)}</small>` : ''}</div>` : ''}
-      ${V.map((v, i) => `<details class="vis" ${i === 0 ? 'open' : ''}><summary><span><span class="d">${fmtD(v.t)}</span> <span class="km">${fmtKm(v.km, v.ku)}</span></span></summary>${visBody(v)}</details>`).join('') || '<div class="empty">Hələ xidmət yoxdur</div>'}
+      ${V.length ? `<div class="vh"><b>Servis tarixçəsi</b><small>${V.length} gəliş</small></div><div class="vl">${V.map(v => `<details class="vis"><summary><span class="vs"><span class="d">${fmtD(v.t)}</span>${v.km ? `<span class="km">${fmtKm(v.km, v.ku)}</span>` : ''}</span>${v.tot != null ? `<span class="am">${m(v.tot)}</span>` : ''}</summary>${visBody(v)}</details>`).join('')}</div>` : '<div class="empty">Hələ xidmət yoxdur</div>'}
     </div>`;
   }).join('');
 }
 
 /* kataloq */
-let CAT = null, cat = 'Hamısı', N = 40;
+let CAT = null, cat = 'Hamısı', N = 40, PH = {}, SHOWN = [];
 async function loadShop() {
   $('prods').innerHTML = '<div class="empty">Yüklənir…</div>';
-  try { CAT = (await api.catalog()).items || []; } catch (x) { $('prods').innerHTML = '<div class="empty">Məlumat yüklənmədi.</div>'; CAT = null; return; }
+  try { const [k, ph] = await Promise.all([api.catalog(), api.photos()]); CAT = k.items || []; PH = ph; } catch (x) { $('prods').innerHTML = '<div class="empty">Məlumat yüklənmədi.</div>'; CAT = null; return; }
   const cs = ['Hamısı', ...[...new Set(CAT.map(p => p.c).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'az'))];
   $('cats').innerHTML = cs.map(c => `<button type="button" data-c="${esc(c)}" class="${c === cat ? 'on' : ''}">${esc(c)}</button>`).join('');
   drawShop();
@@ -161,12 +166,32 @@ async function loadShop() {
 function drawShop() {
   const q = $('q').value, base = CAT.filter(p => cat === 'Hamısı' || p.c === cat);
   const L = q.trim() ? search(q, base) : [...base].sort(pCmp);
-  $('prods').innerHTML = L.slice(0, N).map(p => `<div class="pr"><div><div class="n">${esc(p.n)}</div><small>${esc(p.c || '')}</small></div><div class="r"><div class="p">${m(p.p)}</div><div class="st ${p.v ? 'ok' : 'no'}">${p.v ? 'Stokda var' : 'Stokda yoxdur'}</div></div></div>`).join('') || '<div class="empty">Heç nə tapılmadı</div>';
+  SHOWN = L.slice(0, N);
+  $('prods').innerHTML = SHOWN.map((p, i) => `<button type="button" class="pr" data-p="${i}"><div><div class="n">${esc(p.n)}</div><small>${esc(p.c || '')}${p.i && PH[p.i] ? ' · 📷 şəkil' : ''}</small></div><div class="r"><div class="p">${m(p.p)}</div><div class="st ${p.v ? 'ok' : 'no'}">${p.v ? 'Stokda var' : 'Stokda yoxdur'}</div></div></button>`).join('') || '<div class="empty">Heç nə tapılmadı</div>';
   $('more').hidden = L.length <= N;
 }
 let qT = 0; $('q').addEventListener('input', () => { N = 40; clearTimeout(qT); qT = setTimeout(drawShop, 120); });
 $('cats').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; N = 40; [...$('cats').children].forEach(x => x.classList.toggle('on', x === b)); drawShop(); });
 $('more').onclick = () => { N += 40; drawShop(); };
+
+/* məhsulun pəncərəsi: şəkil, ad, satış qiyməti */
+const PIC = {}; let pOpen = null;
+const noPic = '<div class="nopic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v3h-1v2l3 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10l3-3V5H9zm3 9c-1.4 1.9-2 2.9-2 3.9a2 2 0 0 0 4 0c0-1-.6-2-2-3.9z"/></svg><span>Şəkil hələ yoxdur</span></div>';
+async function openP(p) {
+  pOpen = p; $('pName').textContent = p.n; $('pPrice').textContent = m(p.p); const b = $('pPic'); $('pD').hidden = false; document.body.style.overflow = 'hidden'; $('pX').focus();
+  history.pushState({ p: 1 }, '');
+  if (!p.i || !PH[p.i]) { b.innerHTML = noPic; return; }
+  b.innerHTML = '<div class="spin"></div>';
+  try { const d = PIC[p.i] || (PIC[p.i] = await api.photo(p.i)); if (pOpen !== p) return;
+    if (/^data:image\/(jpeg|png|webp);base64,/.test(d)) { const im = new Image(); im.alt = p.n; im.src = d; b.replaceChildren(im); } else b.innerHTML = noPic;
+  } catch (x) { if (pOpen === p) b.innerHTML = noPic; }
+}
+const hideP = () => { pOpen = null; $('pD').hidden = true; document.body.style.overflow = ''; };
+const closeP = () => { if (pOpen) history.back(); };
+window.addEventListener('popstate', () => { if (pOpen) hideP(); });
+$('prods').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) openP(SHOWN[+b.dataset.p]); });
+$('pX').onclick = closeP; $('pD').addEventListener('click', e => { if (e.target.id === 'pD') closeP(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeP(); });
 
 /* əlaqə */
 async function loadInfo() {

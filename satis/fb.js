@@ -64,17 +64,19 @@
       if(ph&&s.t>=c.pt){c.pt=s.t;c.ph=ph}
       if('park' in v&&s.t>=c.pkt){c.pkt=s.t;c.pk=v.park||''}
       if(s.t>=c.lt){c.lt=s.t;if(v.mk||v.md){c.mk=v.mk||'';c.md=v.md||''}else if(v.car&&!c.mk)c.mk=v.car;if(v.yr)c.yr=v.yr}
+      if(v.vin&&s.t>=(c.vt||0)){c.vt=s.t;c.vin=v.vin}
       const its=s.items||[],lab=r2(its.filter(isLab).reduce((a,i)=>a+(+i.p||0)*(+i.q||1),0)),vis={t:s.t,items:its.map(itemRow).filter(Boolean)};
       if(lab>0)vis.lab=lab;if(+s.dm>0)vis.dm=r2(s.dm);if(s.total!=null)vis.tot=r2(s.total);if(v.km!=null&&v.km!=='')vis.km=+v.km;if(v.next!=null&&v.next!=='')vis.nx=+v.next;
       if(v.ku==='mi')vis.ku='mi';{const nu=('nu' in v)?v.nu:v.ku;if(nu==='mi')vis.nu='mi'}c.visits.push(vis)}
+    for(const [k,c] of Object.entries(cars)){const o=(LZ.cfg||{})['car_'+k];if(!o)continue;if((o.mk||o.md)&&o.t>=c.lt){c.mk=o.mk||'';c.md=o.md||''}else if(!c.mk){c.mk=o.mk||'';c.md=o.md||''}if(o.yr&&(o.t>=c.lt||!c.yr))c.yr=o.yr;if(o.vin&&o.t>=(c.vt||0))c.vin=o.vin;const p=normPh(o.ph);if(p&&o.t>=c.pt)c.ph=p}
     const out={},PC=LZ.parkcar||{},PK=LZ.parks||{},OV=LZ.masinph||{};
     for(const [k,c] of Object.entries(cars)){const a=PC[k];const pk=a&&a.t>=c.pkt?a.pk:c.pk;const pph=PK[pk]?normPh(PK[pk].ph):'';
       let ph=OV[k]&&Array.isArray(OV[k].ph)?OV[k].ph.map(normPh).filter(Boolean):[c.ph,pph].filter(Boolean);ph=[...new Set(ph)].sort();
       c.ph=ph;c.pkN=PK[pk]?PK[pk].n:'';if(!ph.length)continue;c.visits.sort((x,y)=>y.t-x.t);
-      out['masinlar/'+k]={plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,ph,visits:c.visits}}
-    const items=Object.values(LZ.products||{}).filter(p=>p&&p.n&&+p.p>0).map(p=>({n:p.n,c:p.c||'',br:p.br||'',p:r2(p.p),v:+p.s>0})).sort((a,b)=>a.n.localeCompare(b.n,'az'));
+      out['masinlar/'+k]={plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,vin:c.vin||'',ph,visits:c.visits}}
+    const items=Object.entries(LZ.products||{}).filter(([,p])=>p&&p.n&&+p.p>0).map(([i,p])=>({i,n:p.n,c:p.c||'',br:p.br||'',p:r2(p.p),v:+p.s>0})).sort((a,b)=>a.n.localeCompare(b.n,'az'));
     for(const [uid,m] of Object.entries(LZ.musteri||{})){if(!m||m.st!=='tesdiq')continue;const ph=normPh(m.ph);if(!ph)continue;
-      const L=Object.keys(out).filter(p=>p.startsWith('masinlar/')&&out[p].ph.includes(ph)).map(p=>{const c=out[p];return {plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,visits:c.visits}});
+      const L=Object.keys(out).filter(p=>p.startsWith('masinlar/')&&out[p].ph.includes(ph)).map(p=>{const c=out[p];return {plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,vin:c.vin||'',visits:c.visits}});
       out['mm/'+uid]={ph,cars:L}}
     out['katalog/hamisi']={items};return {out,cars}}
   const hsh=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
@@ -88,6 +90,7 @@
       if(ops.length)console.log('[fb] müştəri məlumatı yeniləndi: '+ops.length)}catch(e){console.error('[fb] müştəri sinxronu',e)}finally{csBusy=false}}
   authed.then(f=>{f.Fs.onSnapshot(f.Fs.collection(f.db,'musteri'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.musteri=o;csKick();mtBadge();const w=document.getElementById('mtW');if(w&&w.style.display!=='none')mtReq()});
     f.Fs.onSnapshot(f.Fs.collection(f.db,'masinph'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.masinph=o;csKick()});
+    f.Fs.onSnapshot(f.Fs.doc(f.db,'katalog','sekiller'),d=>{LZ.pics=d.exists()?(d.data().ids||{}):{};mtPics()});
     f.Fs.onSnapshot(f.Fs.doc(f.db,'dukan','info'),d=>{LZ.dukan=d.exists()?d.data():{}})});
 
   /* ---- "Müştəri tətbiqi" pəncərəsi (⋯ menyusunda) ---- */
@@ -101,18 +104,35 @@
       <h4 style="margin:14px 0 6px">Maşının telefonunu dəyiş</h4>
       <input id="mtQ" type="search" placeholder="" aria-label="Maşının nömrəsi" style="width:100%;min-height:44px;font-size:17px;padding:0 12px;border:1px solid #ccc;border-radius:10px;text-transform:uppercase">
       <div id="mtR" style="margin-top:10px"></div>
+      <h4 style="margin:18px 0 6px">Məhsul şəkilləri</h4>
+      <input id="mtPq" type="search" placeholder="Məhsulun adı" aria-label="Məhsulun adı" style="width:100%;min-height:44px;font-size:17px;padding:0 12px;border:1px solid #ccc;border-radius:10px">
+      <div id="mtPr" style="margin-top:10px"></div><input type="file" id="mtPf" accept="image/*" hidden>
       <h4 style="margin:18px 0 6px">Dükan məlumatı (tətbiqdə "Əlaqə")</h4>
       <div style="display:grid;gap:8px">${['ad:Ad','unvan:Ünvan','tel:Telefon','saat:İş saatları','xerite:Xəritə linki'].map(x=>{const [k,l]=x.split(':');return `<label style="display:grid;gap:4px;font-size:13px;color:#5b6b66">${l}<input data-dk="${k}" style="min-height:40px;font-size:16px;padding:0 10px;border:1px solid #ccc;border-radius:8px"></label>`}).join('')}
       <button id="mtDk" style="min-height:44px;background:#00463c;color:#fff;border:0;border-radius:10px;font-weight:700">Dükan məlumatını saxla</button></div></div>`;
       document.body.appendChild(w);w.addEventListener('click',e=>{if(e.target===w)w.style.display='none'});w.querySelector('#mtX').onclick=()=>w.style.display='none';
       w.querySelector('#mtQ').oninput=mtList;
+      w.querySelector('#mtPq').oninput=mtPics;const pf=w.querySelector('#mtPf');let pfId='';
+      w.querySelector('#mtPr').addEventListener('click',async e=>{const a=e.target.closest('[data-pf]'),x=e.target.closest('[data-px]');
+        if(a){pfId=a.dataset.pf;pf.value='';pf.click()}
+        if(x&&confirm('Şəkil silinsin?')){try{await picDel(x.dataset.px)}catch(er){alert('Silinmədi: '+(er.code||er.message))}mtPics()}});
+      pf.onchange=async()=>{const fl=pf.files[0],id=pfId;if(!fl||!id)return;const b=w.querySelector(`[data-pf="${CSS.escape(id)}"]`);if(b){b.disabled=true;b.textContent='Yüklənir…'}
+        try{await picSave(id,await picShrink(fl))}catch(er){alert('Şəkil saxlanmadı: '+(er.code||er.message||'fayl oxunmadı'))}mtPics()};
       w.querySelector('#mtRq').addEventListener('click',async e=>{const b=e.target.closest('[data-rq]');if(!b)return;const f=await authed,[uid,st]=b.dataset.rq.split('|');b.disabled=true;await f.Fs.updateDoc(f.Fs.doc(f.db,'musteri',uid),{st,ok:Date.now()})});
       w.querySelector('#mtDk').onclick=async()=>{const f=await authed,o={};w.querySelectorAll('[data-dk]').forEach(i=>o[i.dataset.dk]=i.value.trim());await f.Fs.setDoc(f.Fs.doc(f.db,'dukan','info'),o);alert('Dükan məlumatı saxlanıldı')};
       w.querySelector('#mtR').addEventListener('click',async e=>{const b=e.target.closest('[data-mts]'),r=e.target.closest('[data-mtr]');const f=await authed;
         if(b){const pl=b.dataset.mts,inp=w.querySelector(`[data-mti="${pl}"]`),ph=inp.value.split(/[,;]/).map(normPh).filter(Boolean);if(inp.value.trim()&&!ph.length)return alert('Nömrə düzgün deyil. Məsələn: 50 123 45 67');
           await f.Fs.setDoc(f.Fs.doc(f.db,'masinph',pl),{ph,t:Date.now()});alert(ph.length?'Saxlanıldı. Maşını indi yalnız bu nömrə görür.':'Saxlanıldı. Maşın heç bir müştəriyə görünmür.')}
         if(r){await f.Fs.deleteDoc(f.Fs.doc(f.db,'masinph',r.dataset.mtr));alert('Avtomatik qaydaya qaytarıldı.')}})}
-    const D=LZ.dukan||{};w.querySelectorAll('[data-dk]').forEach(i=>i.value=D[i.dataset.dk]||'');w.style.display='grid';mtReq();mtList();w.querySelector('#mtQ').focus()}
+    const D=LZ.dukan||{};w.querySelectorAll('[data-dk]').forEach(i=>i.value=D[i.dataset.dk]||'');w.style.display='grid';mtReq();mtList();mtPics();w.querySelector('#mtQ').focus()}
+  /* məhsul şəkilləri: katalog/s_{məhsul id} (JPEG, kiçildilmiş), siyahısı katalog/sekiller */
+  async function picShrink(file){const im=await createImageBitmap(file),k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);let q=.82,d;do{d=c.toDataURL('image/jpeg',q);q-=.12}while(d.length>400000&&q>.3);return d}
+  async function picSave(id,d){const f=await authed,b=f.Fs.writeBatch(f.db),t=Date.now();b.set(f.Fs.doc(f.db,'katalog','s_'+id),{d,t});b.set(f.Fs.doc(f.db,'katalog','sekiller'),{ids:{[id]:t}},{merge:true});await b.commit()}
+  async function picDel(id){const f=await authed,b=f.Fs.writeBatch(f.db);b.delete(f.Fs.doc(f.db,'katalog','s_'+id));b.set(f.Fs.doc(f.db,'katalog','sekiller'),{ids:{[id]:f.Fs.deleteField()}},{merge:true});await b.commit()}
+  function mtPics(){const w=document.getElementById('mtW');if(!w)return;const R=w.querySelector('#mtPr'),q=w.querySelector('#mtPq').value.toLocaleLowerCase('az').trim().split(/\s+/).filter(Boolean),I=LZ.pics||{},A=Object.entries(LZ.products||{}).filter(([,p])=>p&&p.n&&+p.p>0),n=A.filter(([i])=>I[i]).length;
+    const L=q.length?A.filter(([,p])=>q.every(x=>String(p.n).toLocaleLowerCase('az').includes(x))).slice(0,20):[];
+    R.innerHTML=`<p style="color:#5b6b66;margin:0 0 8px">Şəkli olan: ${n} / ${A.length}. Məhsulun adını yazın, sonra şəkil seçin və ya çəkin.</p>`+L.map(([i,p])=>`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #dde5e2;border-radius:10px;padding:8px 10px;margin-bottom:6px"><b style="flex:1 1 200px">${E(p.n)}</b><button data-pf="${E(i)}" style="min-height:38px;background:#00463c;color:#fff;border:0;border-radius:8px;padding:0 12px">${I[i]?'📷 Dəyiş':'📷 Şəkil əlavə et'}</button>${I[i]?`<button data-px="${E(i)}" style="min-height:38px;border-radius:8px;padding:0 12px">Sil</button>`:''}</div>`).join('')}
   function mtReq(){const w=document.getElementById('mtW');if(!w)return;const R=w.querySelector('#mtRq'),M=Object.entries(LZ.musteri||{}),{cars}=csBuild();
     const nc=ph=>Object.values(cars).filter(c=>c.ph.includes(ph)).map(c=>c.plate);
     const P=M.filter(([,m])=>m.st==='gozleyir').sort((a,b)=>(b[1].t||0)-(a[1].t||0)),A=M.filter(([,m])=>m.st==='tesdiq');

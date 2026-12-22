@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
-<script src="fb.js?v=5"></script>
+<script src="fb.js?v=6"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lubezone satış proqramı</title>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/inter-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -227,6 +227,9 @@ nav button{display:inline-flex;align-items:center;gap:7px}
 nav button[aria-selected=true] .nvi{stroke:var(--g)}
 .qm.pay-cash,.qm.sel.pay-cash{border-left:6px solid #1f9d55}.qm.pay-card,.qm.sel.pay-card{border-left:6px solid #2f6fd6}.qm.pay-nisye,.qm.sel.pay-nisye{border-left:6px solid #d6332c}
 #v-sale .pay #cash{background:#1f9d55;border-color:#1f9d55;color:#fff}#v-sale .pay #card{background:#2f6fd6;border-color:#2f6fd6;color:#fff}#v-sale .pay #nis{background:#d6332c;border-color:#d6332c;color:#fff}#v-sale .pay button:hover{filter:brightness(1.08)}
+.cinf{border:1.5px solid light-dark(#9fc4b8,#2f5a4d);border-radius:12px;background:light-dark(#f1f8f5,#12241f);padding:12px 14px;margin:0 0 12px}.cinfh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}.cinfh b{font-size:15px}
+.cinfg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.cinfg div{background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:7px 10px}.cinfg .w{grid-column:span 2}.cinfg span{display:block;font-size:12px;color:var(--mut)}.cinfg b{font-size:16px;overflow-wrap:anywhere}.cinfg .no{color:var(--mut);font-weight:400;font-size:14px}@media(max-width:480px){.cinfg{grid-template-columns:1fr 1fr}}
+.cied{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}.cied .w{grid-column:1/-1}.cied label{position:relative}#ciVin{text-transform:uppercase;letter-spacing:.5px}
 /*x*/.pleg{display:inline-flex;gap:12px;font-size:13px;color:var(--mut);margin-left:auto;align-items:center}.pleg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-1px}
 #rc{white-space:normal;font:inherit;font-size:14px;background:#fff;color:#111;max-width:380px;margin:12px auto;padding:18px 18px 14px;box-shadow:0 4px 18px #0002}#rc .rch .lg{color:#00463c}#rc .rci span,#rc .rch small,#rc .rcf,#rc .rct small,#rc .rct .g td{color:#666}#rc .rcn{background:#fff8e1}
 .rch{text-align:center;border-bottom:2px dashed var(--line);padding-bottom:10px;margin-bottom:10px}
@@ -442,7 +445,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 22.12.2026 · 298 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 22.12.2026 · 299 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -872,6 +875,15 @@ tr.det td{padding:0 0 12px;background:var(--card)}
   <h3 id="secH" style="margin-top:0">🛡️ Təhlükəsizlik</h3><p class="note" id="secT"></p>
   <div style="display:grid;gap:8px;margin-top:8px"><button type="button" class="pri" id="bkB">💾 Ehtiyat nüsxə yüklə</button><button type="button" id="bkR">♻️ Nüsxədən bərpa et</button><button type="button" id="spwB">🔒 Təhlükəsizlik parolu</button><button type="button" id="pwB">🔒 Giriş parolu</button><button type="button" id="rpwB">🔒 Hesabat parolu</button></div>
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" id="secX">Bağla</button></div>
+</div></div>
+<div class="dlg" id="ciD" role="dialog" aria-modal="true" aria-labelledby="ciH"><div class="box" style="width:min(520px,100%)">
+  <h3 id="ciH" style="margin:0">Maşın məlumatı</h3>
+  <form id="ciF" autocomplete="off"><div class="cied">
+    <label>Marka<input id="ciMk" autocomplete="off"></label><label>Model<input id="ciMd" autocomplete="off"></label>
+    <label class="w">VIN kodu<input id="ciVin" maxlength="17" autocomplete="off" spellcheck="false"><small id="ciVH" class="note" style="margin:0"></small></label>
+    <label>Buraxılış ili<input id="ciYr" type="number" min="1950" max="2100" inputmode="numeric"></label><label>Müştərinin adı<input id="ciCn" autocomplete="off"></label>
+    <label class="w">Telefon<input id="ciPh" type="tel" autocomplete="off"></label></div>
+    <div class="row" style="gap:8px;margin-top:14px"><button class="pri" type="submit" style="flex:1">Yadda saxla</button><button type="button" id="ciX">Bağla</button></div></form>
 </div></div>
 <div class="dlg" id="vcD" role="dialog" aria-modal="true" aria-labelledby="vcH"><div class="box" style="width:min(560px,100%)">
   <h3 id="vcH" style="margin-top:0">VIN skaneri</h3>
@@ -1654,10 +1666,9 @@ function svcHist(){
   $('vHist').hidden=!last;
   if(last&&!editSvc&&!$('vKm').value){$('vKu').value=last.svc.ku==='mi'?'mi':'km';$('vNu').value=nuOf(last.svc)==='mi'?'mi':'km';if($('vNu').value!==$('vKu').value)$('vNu').dataset.ed=1;else delete $('vNu').dataset.ed}
   if(last){$('vHist').textContent='Son servis: '+fmtT(last.t)+(last.svc.km?' · '+last.svc.km+' '+kuL(last.svc.ku):'')+(last.svc.next?' · növbəti '+last.svc.next+' '+kuL(nuOf(last.svc)):'')+' · '+svOrd(last.items).filter(i=>!isLab(i)).map(i=>i.n).join(', ');
-    if(!getCar()&&last.svc.car)setCar(last.svc);
-    const L2=Object.values(S).filter(s=>s.svc&&normPl(s.svc.plate)===pl).sort((a,b)=>b.t-a.t),yr=(L2.find(s=>s.svc.yr)||{svc:{}}).svc.yr,vin=(L2.find(s=>s.svc.vin)||{svc:{}}).svc.vin;
+    const {mk,md,yr,vin,cn,ph}=carInf(pl,carVis(pl));if(!getCar()&&(mk||md))setCar({mk,md});
     if(!$('vYr').value&&yr)$('vYr').value=yr;if(!$('vVin').value&&vin){$('vVin').value=vin;vinChk()}
-    const cn=(L2.find(s=>s.svc.cn)||{svc:{}}).svc.cn,ph=(L2.find(s=>s.svc.ph)||{svc:{}}).svc.ph;if(!$('vCn').value&&cn)$('vCn').value=cn;if(!$('vPh').value&&ph)$('vPh').value=ph}
+    if(!$('vCn').value&&cn)$('vCn').value=cn;if(!$('vPh').value&&ph)$('vPh').value=ph}
 }
 function svcReset(){SW=null;svAn=null;xAn=null;editSvc=null;cpSrc=null;svcMode();$('sf').reset();usNUI();delete $('vPk').dataset.ed;delete $('vNu').dataset.ed;ex=[];xF='';xOpen=false;xUI();GH=[];ghUI();SL=slInit();svOpen.clear();Object.keys(svF).forEach(k=>delete svF[k]);sRowsUI();$('vLab').value=0;delete $('vNx').dataset.ed;$('vHist').hidden=true;svcTot()}
 async function svcPay(type){
@@ -1773,6 +1784,24 @@ const ord=n=>n+'-'+(n%10?['','ci','ci','cü','cü','ci','cı','ci','ci','cu'][n%
 const kuL=u=>u==='mi'?'mil':'km';
 const nuOf=v=>v&&('nu' in v)?v.nu:(v&&v.ku);
 const km=(n,u)=>n==null||n===''?'—':Number(n).toLocaleString('az-AZ')+' '+kuL(u);
+/* maşın məlumatı: cfg/car_NÖMRƏ (əllə yazılan) + servis qeydləri; hər sahədə ən son yazılan dolu dəyər */
+const carO=pl=>(X.cfg&&X.cfg['car_'+pl])||null;
+function carInf(pl,L){const o=carO(pl),A=L.map(s=>{const v=s.svc,[mk,md]=v.mk||v.md?[v.mk||'',v.md||'']:splitCar(v.car);return{t:s.t,mk:mkAl(mk),md,yr:v.yr,vin:v.vin,cn:v.cn,ph:v.ph}});if(o)A.push(o);
+  A.sort((a,b)=>b.t-a.t);const f=k=>(A.find(x=>x[k])||{})[k]||'',c=A.find(x=>x.mk||x.md)||{};return{mk:c.mk||'',md:c.md||'',yr:f('yr'),vin:f('vin'),cn:f('cn'),ph:f('ph')}}
+const carNm=pl=>{const o=carO(normPl(pl));return o?[o.mk,o.md].filter(Boolean).join(' '):''};
+const carVis=pl=>Object.values(S).filter(s=>s.svc&&normPl(s.svc.plate)===pl);
+function carCard(pl,c){const it=(l,v,w)=>`<div class="${w?'w':''}"><span>${l}</span>${v?`<b>${esc(v)}</b>`:'<b class="no">yazılmayıb</b>'}</div>`;
+  return `<div class="cinf"><div class="cinfh"><b>🚗 Maşın məlumatı</b><button type="button" data-ci="${esc(pl)}">✎ Yaz / dəyiş</button></div><div class="cinfg">${it('Marka',c.mk)}${it('Model',c.md)}${it('VIN kodu',c.vin,1)}${it('Buraxılış ili',c.yr)}${it('Müştərinin adı',c.cn)}${it('Telefon',c.ph)}</div></div>`}
+let ciPl=null;
+const ciVU=()=>{const v=vinN($('ciVin').value);$('ciVH').textContent=!v?'':v.length!==17?v.length+'/17 simvol':/[IOQ]/.test(v)?'VIN-də I, O, Q hərfləri olmur':'✓ 17 simvol'};
+function ciOpen(pl){ciPl=pl;const L=carVis(pl),c=carInf(pl,L);$('ciH').textContent='Maşın məlumatı · '+((L[0]&&L[0].svc.plate)||pl);$('ciMk').value=c.mk;$('ciMd').value=c.md;$('ciVin').value=c.vin;$('ciYr').value=c.yr;$('ciCn').value=c.cn;$('ciPh').value=c.ph;ciVU();$('ciD').classList.add('on')}
+const ciClose=()=>{$('ciD').classList.remove('on');ciPl=null};
+combo($('ciMk'),brandList,()=>$('ciMd').focus());
+combo($('ciMd'),()=>{const b=brandOf($('ciMk').value)||$('ciMk').value.trim(),M=carMem();return [...new Set([...(CARS[b]||[]),...(M[b]||[])])].sort((a,c)=>a.localeCompare(c,'az',{numeric:true}))},()=>$('ciVin').focus());
+$('ciVin').addEventListener('input',ciVU);$('ciX').onclick=ciClose;$('ciD').addEventListener('click',e=>{if(e.target.id==='ciD')ciClose()});$('ciD').addEventListener('keydown',e=>{if(e.key==='Escape')ciClose()});
+$('ciF').addEventListener('submit',async e=>{e.preventDefault();if(!ciPl)return;const pl=ciPl;
+  await save('cfg','car_'+pl,{t:Date.now(),mk:mkAl($('ciMk').value.trim()),md:$('ciMd').value.trim(),yr:$('ciYr').value?+$('ciYr').value:null,vin:vinN($('ciVin').value),cn:$('ciCn').value.trim(),ph:$('ciPh').value.trim()});
+  ciClose();carUI();toast('Maşın məlumatı saxlandı')});
 let cvOpen=null;
 function dimUpd(){const k=$('cvBk');if(k)k.hidden=![...document.querySelectorAll('#cres .tc.open,#tcL .tc.open,#tdL .tc.open,#ptb .pdet,#rlb .rlbox,#slb .qm.sel')].some(e=>e.offsetParent!==null)}
 ['ptb','rlb','slb'].forEach(id=>new MutationObserver(dimUpd).observe($(id),{childList:true,subtree:true,attributes:true,attributeFilter:['class']}));
@@ -1782,19 +1811,20 @@ function carUI0(){
   const q=normPl($('cq').value);
   if(!q){$('cres').innerHTML='<p class="note">Dövlət nömrəsini və ya VIN kodunu yazın (VIN-in bir hissəsi də olar, ən azı 4 simvol): maşının neçə dəfə gəldiyi, hansı tarixlərdə gəldiyi və hər dəfə nələrin dəyişildiyi burada görünəcək.</p>';return}
   if(carUI0.S!==S){const G={};Object.entries(S).forEach(([id,s])=>{if(s.svc){const k=normPl(s.svc.plate);(G[k]=G[k]||[]).push([id,s])}});carUI0.S=S;carUI0.g=G}const g=carUI0.g;
-  const qd=q.replace(/\D/g,'');let keys=g[q]?[q]:Object.keys(g).filter(k=>k.includes(q)||(q.length>=4&&g[k].some(([,s])=>vinN(s.svc.vin).includes(q)))||(q.length>=3&&g[k].some(([,s])=>normPl(s.svc.cn||'').includes(q)))||(qd.length>=4&&g[k].some(([,s])=>String(s.svc.ph||'').replace(/\D/g,'').includes(qd))));
+  const qd=q.replace(/\D/g,'');const oH=k=>{const o=carO(k);return o&&((q.length>=4&&(o.vin||'').includes(q))||(q.length>=3&&normPl(o.cn||'').includes(q))||(qd.length>=4&&String(o.ph||'').replace(/\D/g,'').includes(qd)))};let keys=g[q]?[q]:Object.keys(g).filter(k=>k.includes(q)||oH(k)||(q.length>=4&&g[k].some(([,s])=>vinN(s.svc.vin).includes(q)))||(q.length>=3&&g[k].some(([,s])=>normPl(s.svc.cn||'').includes(q)))||(qd.length>=4&&g[k].some(([,s])=>String(s.svc.ph||'').replace(/\D/g,'').includes(qd))));
   if(!keys.length){$('cres').innerHTML='<p class="note">Bu nömrə və ya VIN kodu ilə servis qeydi tapılmadı.</p>';return}
   if(keys.length>1){const A0=keys.flatMap(k=>g[k]).sort((a,b)=>b[1].t-a[1].t),tot=A0.reduce((a,[,s])=>a+(+s.total||0),0),A=A0.slice(0,carN);
-    $('cres').innerHTML=`<div class="row" style="margin:14px 0 0;flex-wrap:wrap"><h3 style="margin:0">Tapılan maşınlar: ${keys.length} · gəliş: ${A.length}</h3><span class="tds">cəmi: <b>${m(tot)}</b></span></div><p class="note" style="margin:4px 0 0">Maşının üzərinə basın: görülən bütün işlər və qiymətlər açılacaq.</p><div class="tcl">`+A.map(([id,s])=>{const op=id===cvOpen;return `<div class="tc ${op?'open':''}" data-cv="${esc(id)}"><button type="button" aria-expanded="${op}"><span class="pl">${esc(s.svc.plate)}</span><span class="cr">${esc(s.svc.car||'— marka yazılmayıb —')}</span><span class="tm">${fmtD(s.t)} · ${new Date(s.t).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'})}</span><span class="sm">${m(s.total)}</span></button>
+    $('cres').innerHTML=`<div class="row" style="margin:14px 0 0;flex-wrap:wrap"><h3 style="margin:0">Tapılan maşınlar: ${keys.length} · gəliş: ${A.length}</h3><span class="tds">cəmi: <b>${m(tot)}</b></span></div><p class="note" style="margin:4px 0 0">Maşının üzərinə basın: görülən bütün işlər və qiymətlər açılacaq.</p><div class="tcl">`+A.map(([id,s])=>{const op=id===cvOpen;return `<div class="tc ${op?'open':''}" data-cv="${esc(id)}"><button type="button" aria-expanded="${op}"><span class="pl">${esc(s.svc.plate)}</span><span class="cr">${esc(s.svc.car||carNm(s.svc.plate)||'— marka yazılmayıb —')}</span><span class="tm">${fmtD(s.t)} · ${new Date(s.t).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'})}</span><span class="sm">${m(s.total)}</span></button>
     ${op?`<div class="tcb">${svQm(s)}${svInf(s)}${svActs(id)}<div class="acts"><button type="button" data-pl="${esc(s.svc.plate)}">📋 Bu maşının bütün tarixçəsi</button></div></div>`:''}</div>`}).join('')+'</div>'+(A0.length>A.length?`<p class="note">Göstərilir: ${A.length} / ${A0.length}. Daha dəqiq axtarış üçün nömrənin daha çox hissəsini yazın.</p><button type="button" id="carMore">Daha çox göstər</button>`:'');return}
-  const L=g[keys[0]].sort((a,b)=>a[1].t-b[1].t),last=L[L.length-1][1],car=[...L].reverse().map(x=>x[1].svc.car).find(Boolean)||'',cYr=[...L].reverse().map(x=>x[1].svc.yr).find(Boolean)||'',cVin=[...L].reverse().map(x=>x[1].svc.vin).find(Boolean)||'';
-  const spent=L.reduce((a,[,s])=>a+s.total,0);
+  const L=g[keys[0]].sort((a,b)=>a[1].t-b[1].t),last=L[L.length-1][1];
+  const spent=L.reduce((a,[,s])=>a+s.total,0),ci=carInf(keys[0],L.map(x=>x[1])),car=[ci.mk,ci.md].filter(Boolean).join(' ');
   const kp=[['Gəliş sayı',L.length+' dəfə'],['İlk gəliş',fmtD(L[0][1].t)],['Son gəliş',fmtD(last.t)],['Son yürüş',((last.svc.ko==='hev'&&last.svc.km!=null&&last.svc.km!=='')?'HEV ':'')+km(last.svc.km,last.svc.ku)],['Növbəti dəyişmə',((last.svc.nko==='hev'&&last.svc.next)?'HEV ':'')+km(last.svc.next,nuOf(last.svc))],['Ümumi xərc',m(spent)]];
   const vis=L.map(([id,s],i)=>{
     const prev=i&&(L[i-1][1].svc.ku||'km')===(s.svc.ku||'km')?L[i-1][1].svc.km:null,diff=(s.svc.km&&prev)?s.svc.km-prev:null,op=id===cvOpen;
     return `<div class="tc ${op?'open':''}" data-cv="${esc(id)}"><button type="button" aria-expanded="${op}"><span class="pl" style="font-size:18px">${ord(i+1)} gəliş</span><span class="cr">${fmtD(s.t)} · ${new Date(s.t).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'})}<small style="display:block;color:var(--mut);font-weight:400;font-size:14px">${s.svc.km?((s.svc.ko==='hev'&&s.svc.km!=null&&s.svc.km!=='')?'HEV ':'')+km(s.svc.km,s.svc.ku)+(diff!=null?' (əvvəlkindən +'+diff.toLocaleString('az-AZ')+' '+kuL(s.svc.ku)+')':'')+' · ':''}${esc(svGroups(s).map(g=>g[0]).join(', ')||'işçilik')}</small></span><span class="tm">${s.edited?'dəyişdirilib':''}</span><span class="sm">${m(s.total)}</span></button>
     ${op?`<div class="tcb">${svQm(s)}${svInf(s)}${svActs(id)}</div>`:''}</div>`}).reverse().join('');
-  $('cres').innerHTML=`<div class="row" style="margin:14px 0 10px;flex-wrap:wrap"><h3 style="margin:0">${esc(last.svc.plate)}${car?' · '+esc(car):''}${cYr?' · '+esc(cYr):''}${cVin?'<small style="display:block;font-weight:500;color:var(--mut);font-size:14px">VIN: '+esc(cVin)+'</small>':''}</h3><button type="button" class="pri" data-new="${esc(last.svc.plate)}" data-car="${esc(car)}">+ Əlavə et (yeni qəbul)</button></div>
+  $('cres').innerHTML=`<div class="row" style="margin:14px 0 10px;flex-wrap:wrap"><h3 style="margin:0">${esc(last.svc.plate)}${car?' · '+esc(car):''}</h3><button type="button" class="pri" data-new="${esc(last.svc.plate)}" data-car="${esc(car)}">+ Əlavə et (yeni qəbul)</button></div>
+  ${carCard(keys[0],ci)}
   <div class="kpi">${kp.map(([a,b])=>`<div><span>${a}</span><b style="font-size:22px">${b}</b></div>`).join('')}</div><p class="note" style="margin:12px 0 0">Gəlişin üzərinə basın: istifadə olunan məhsullar, qiymətlər və düymələr açılacaq.</p><div class="tcl">${vis}</div>`;
 }
 document.body.insertAdjacentHTML('beforeend','<div id="cvBk" hidden></div>');
@@ -1806,6 +1836,7 @@ document.addEventListener('click',e=>{if(!e.target.isConnected){dimUpd();return}
   if(e.target.id==='cvBk'){if(selP){selP=null;prodUI()}if(rlOpen){rlOpen=null;rlUI()}if(selQ){selQ=null;slUI()}}
   dimUpd()});
 $('cres').addEventListener('click',e=>{
+  const cie=e.target.closest('[data-ci]');if(cie)return ciOpen(cie.dataset.ci);
   const c=e.target.closest('[data-pl]'),r=e.target.closest('[data-r]'),n=e.target.closest('[data-new]');
   if(c){$('cq').value=c.dataset.pl;carUI()}
   if(r)return showRc(S[r.dataset.r]);

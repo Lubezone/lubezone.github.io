@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#00463c">
 <title>Lubezone</title>
-<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app.css?v=9">
 </head>
 <body>
 <div id="app">
@@ -76,8 +76,13 @@
     </nav>
   </section>
 
+  <div class="pd" id="pD" role="dialog" aria-modal="true" aria-labelledby="pName" hidden><div class="pb">
+    <button class="px" id="pX" type="button" aria-label="Bağla">✕</button>
+    <div class="pic" id="pPic"></div><h3 id="pName"></h3><div class="pp" id="pPrice"></div>
+  </div></div>
+
   <div id="load" class="load"><div class="spin"></div></div>
 </div>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>
