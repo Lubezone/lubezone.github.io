@@ -435,7 +435,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 22.12.2026 · 295 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 22.12.2026 · 296 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -1847,13 +1847,23 @@ $('sRows').addEventListener('keydown',e=>{const f=e.target.closest('[data-cf]');
 function ghTake(i){const g={...i};if(g.q==null)g.q=1;if(isOwn(g)&&SV.some(([k])=>k===g.k))g.own=true;GH.push(g)}
 /* redaktə/kopya açılanda açıq kartları bağla — arxa fondakı kölgə formanın üstündə qalmasın */
 function closeCards(){if(cvOpen){cvOpen=null;carUI()}if(tcOpen){tcOpen=null;tcUI()}if(tdOpen){tdOpen=null;todayUI()}if(selQ){selQ=null;slUI()}if(rlOpen){rlOpen=null;rlUI()}if(selP){selP=null;prodUI()}dimUpd()}
+/* köhnə (Excel) qaimədə adla yazılmış məhsulu stokdakı məhsulla tutuşdur: eyni ad və ya eyni kod (OEM) */
+const pmN=x=>String(x||'').toLowerCase().replace(/[^0-9a-zа-яəğıöşüç]/gi,'');
+function pMatch(i){if(!i||i.id||!i.n||i.n==='İşçilik')return null;const ids=Object.keys(P);if(!ids.length)return null;
+  const n=pmN(i.n);if(n.length<3)return null;let L=ids.filter(id=>pmN(P[id].n)===n);
+  if(!L.length){const codes=(String(i.n).match(/[0-9a-z]{2,}(?:[-./\s][0-9a-z]{2,})*/gi)||[]).map(pmN).filter(c=>c.length>=6&&(c.match(/[0-9]/g)||[]).length>=5);
+    for(const c of codes){const M=ids.filter(id=>pmN((P[id].n||'')+' '+(P[id].o||'')+' '+(P[id].oem||'')).includes(c));if(M.length){L=M;break}}}
+  if(L.length>1&&i.k){const K=L.filter(id=>itK({id})===i.k);if(K.length)L=K}
+  if(L.length>1){const st=L.filter(id=>+P[id].s>0);if(st.length===1)L=st}
+  return L.length===1?L[0]:null}
 function svcCopy(id){
   const s=S[id];if(!s||!s.svc)return;
   closeCards();
   if(editSale)saleReset();svcReset();svcOpts();cpSrc=id;
   $('vPl').value=s.svc.plate||'';setCar(s.svc);$('vKm').value=s.svc.km??'';$('vKu').value=s.svc.ku==='mi'?'mi':'km';$('vNu').value=nuOf(s.svc)==='mi'?'mi':'km';$('vNu').dataset.ed=1;$('vNx').value=s.svc.next??'';if(s.svc.next)$('vNx').dataset.ed=1;usLoad(s);$('vNote').value=s.svc.note||'';$('vCn').value=s.svc.cn||'';$('vPh').value=s.svc.ph||'';pkOpts();$('vPk').value=carPark(normPl(s.svc.plate));
   const miss=[],low=[];let lab=0;const rest=[],need={};
-  s.items.forEach(i=>{if(!i.id){if(i.n==='İşçilik')lab+=i.p*i.q;else if(i.n)ghTake(i);return}
+  s.items.forEach(i=>{if(!i.id){if(i.n==='İşçilik'){lab+=i.p*i.q;return}const mid=pMatch(i);if(!mid){if(i.n)ghTake(i);return}
+      const pv=+P[mid].vol||0;i={...i,id:mid};if(i.lit!=null){if(pv>0){i.p=r2((+i.p||0)*pv/(+i.lit||pv));i.q=r2(+i.lit/pv);i.vol=pv}else{delete i.lit;delete i.vol;i.q=1}}}
     const p=P[i.id];if(!p){ghTake(i);return}
     const q=+i.q||1;
     const ik=itK(i),slot=SV.find(([k])=>k===ik);
@@ -1882,7 +1892,7 @@ function svcEdit(id){
 const svSold=s=>s&&s.sold&&S[s.sold]?S[s.sold]:null;
 async function svSell(sid,quiet){const s=S[sid];if(!s||!s.svc)return;
   const old=svSold(s),oq={};if(old)old.items.forEach(i=>{if(i.id)oq[i.id]=(oq[i.id]||0)+(+i.q||0)});
-  const u={},items=svOrd(s.items).filter(i=>!isLab(i)&&!isOwn(i)&&+i.q>0).map(i=>{const q=+i.q,p=+i.p||0;
+  const u={},items=svOrd(s.items).filter(i=>!isLab(i)&&!isOwn(i)&&+i.q>0).map(i0=>{let i=i0;if(!i.id){const mid=pMatch(i);if(mid){i={...i,id:mid};const pv=+P[mid].vol||0;if(i.lit!=null){if(pv>0){i.p=r2((+i.p||0)*(+i.q||1)*pv/(+i.lit||pv));i.q=r2(+i.lit/pv);i.vol=pv}else{i.p=r2((+i.p||0)*(+i.q||1));i.q=1;delete i.lit;delete i.vol}}}}const q=+i.q,p=+i.p||0;
     if(i.id&&P[i.id]){let c=editCost(i.id,q,true,qq=>fifoCost(i.id,qq,(u[i.id]||0)-(oq[i.id]||0)));if(!(+c>0)&&+i.c>0)c=+i.c;u[i.id]=(u[i.id]||0)+q;const o={id:i.id,n:i.n||P[i.id].n,p,q,c};if(i.lit!=null){o.lit=+i.lit;o.vol=+i.vol}return o}
     const oc=+i.c>0?+i.c:((old&&old.items.find(x=>!x.id&&x.n===i.n&&+x.c>0))||{}).c;const o={id:null,ext:true,n:i.n,p,q,c:r2(+oc||0)};if(i.lit!=null){o.lit=+i.lit;o.vol=+i.vol}return o});
   if(!items.length){if(old)await svUnsell(sid,true);if(!quiet)toast('Bu servisdə satılacaq məhsul yoxdur (işçilik satışa düşmür)');return}
