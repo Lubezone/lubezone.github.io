@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#00463c">
 <title>Lubezone</title>
-<link rel="stylesheet" href="app.css?v=40">
+<link rel="stylesheet" href="app.css?v=41">
 </head>
 <body>
 <div id="app">
@@ -44,8 +44,6 @@
       <div class="acts"><button class="kb" id="bKmp" type="button" aria-label="Kampaniyalar" hidden>🎉</button><div class="mw"><button class="dots" id="bMenu" type="button" aria-label="Menyu" aria-haspopup="menu" aria-expanded="false"><i></i><i></i><i></i></button>
         <div class="mn" id="menu" role="menu" hidden>
           <button type="button" role="menuitem" data-m="prof">Profilim</button>
-          <button type="button" role="menuitem" data-m="phone">Nömrəni dəyiş</button>
-          <button type="button" role="menuitem" data-m="cars">Maşınlarımı dəyiş</button>
           <button type="button" role="menuitem" data-m="kmp" id="mKmp" hidden>Kampaniyalar</button>
           <button type="button" role="menuitem" data-m="rem" id="mRem" hidden>Bildirişlər</button>
           <button type="button" role="menuitem" data-m="pin">PIN və barmaq izi</button>
@@ -84,6 +82,11 @@
         <button class="ghost wide" id="more" type="button" hidden>Daha çox göstər</button>
       </div>
 
+      <div id="tXid" class="tab" hidden>
+        <h2>Xidmətlərimiz</h2>
+        <div id="xid"></div>
+      </div>
+
       <div id="tInfo" class="tab" hidden>
         <h2>Əlaqə</h2>
         <div class="card" id="shop"></div>
@@ -93,6 +96,7 @@
     <nav class="bar" aria-label="Bölmələr">
       <button type="button" data-t="tCars" class="on"><svg viewBox="0 0 24 24"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v7h-2v-2H7v2H5zm2.2-1h9.6l-1-3H8.2zM7.5 14a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4zm9 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg>Maşınlarım</button>
       <button type="button" data-t="tShop"><svg viewBox="0 0 24 24"><path d="M9 3h6l1 3h3v2h-1l-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 8H5V6h3zm.6 3h4.8l-.4-1h-4zM8 8l1 12h6l1-12z"/></svg>Məhsullar</button>
+      <button type="button" data-t="tXid"><svg viewBox="0 0 24 24"><path d="M21.700 18.600l-8.500-8.500a6 6 0 0 0-7.700-7.200l3.600 3.600-2.600 2.600-3.600-3.600a6 6 0 0 0 7.200 7.700l8.500 8.500a1.500 1.500 0 0 0 2.100 0l1-1a1.500 1.500 0 0 0 0-2.100z"/></svg>Xidmətlər</button>
       <button type="button" data-t="tInfo"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4.5A2.5 2.5 0 1 0 12 11.5 2.5 2.5 0 0 0 12 6.5z"/></svg>Əlaqə</button>
     </nav>
   </section>
@@ -122,6 +126,6 @@
 
   <div id="load" class="load"><div class="spin"></div></div>
 </div>
-<script type="module" src="app.js?v=40"></script>
+<script type="module" src="app.js?v=41"></script>
 </body>
 </html>
