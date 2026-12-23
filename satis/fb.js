@@ -111,8 +111,31 @@
     f.Fs.onSnapshot(f.Fs.collection(f.db,'masinph'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.masinph=o;csKick()});
     f.Fs.onSnapshot(f.Fs.doc(f.db,'katalog','sekiller'),d=>{LZ.pics=d.exists()?(d.data().ids||{}):{};mtPics()});
     f.Fs.onSnapshot(f.Fs.doc(f.db,'dukan','info'),d=>{LZ.dukan=d.exists()?d.data():{}});
+    const q=c=>f.Fs.query(f.Fs.collection(f.db,c),f.Fs.where('t','>=',Date.now()-864e5));
+    f.Fs.onSnapshot(q('yazilma'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;YZ=s.docs.map(d=>d.data()).sort((a,b)=>a.t-b.t);yzUI()},e=>console.warn('[fb] yazılma',e.code));
+    f.Fs.onSnapshot(q('yz_dolu'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;YB=new Map(s.docs.map(d=>[d.data().t,!!d.data().b]));yzUI()},()=>{});
+    f.Fs.onSnapshot(f.Fs.doc(f.db,'dukan','yazilma'),d=>{YON=!d.exists()||d.data().on!==false;yzUI()});
     f.Fs.onSnapshot(f.Fs.doc(f.db,'dukan','bonus'),d=>{setBon(d.exists()?d.data():null)})});
 
+  /* ---- onlayn yazılanlar (Servis → 📅 Yazılanlar) ---- */
+  let YZ=[],YB=new Map(),YON=true,yzDay=0;const BK=144e5,HF=18e5,DY=864e5,GN=['Bazar','Bazar ertəsi','Çərşənbə axşamı','Çərşənbə','Cümə axşamı','Cümə','Şənbə'],p2=n=>String(n).padStart(2,'0');
+  const yh=t=>{const d=new Date(t+BK);return p2(d.getUTCHours())+':'+p2(d.getUTCMinutes())},yd=t=>{const d=new Date(t+BK);return GN[d.getUTCDay()]+', '+p2(d.getUTCDate())+'.'+p2(d.getUTCMonth()+1)};
+  const yzSeen=()=>{try{return +localStorage.getItem('lz_yzs')||0}catch(e){return 0}};
+  function yzUI(){const el=document.getElementById('sp-yz'),nb=document.getElementById('yzN');if(!el||!nb)return;const now=Date.now(),L=YZ.filter(x=>x.t>now-36e5),seen=yzSeen(),nw=L.filter(x=>x.c>seen);
+    nb.hidden=!L.length;nb.textContent=L.length;let p=document.getElementById('yzPill');
+    if(nw.length&&el.hidden){if(!p){p=document.createElement('button');p.id='yzPill';p.type='button';p.style.cssText='position:fixed;left:16px;bottom:16px;z-index:94;background:#0a7a45;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:700 15px system-ui,sans-serif;box-shadow:0 6px 18px #0005;cursor:pointer';p.onclick=()=>window.lzYzOpen&&window.lzYzOpen();document.body.appendChild(p)}const x=nw[nw.length-1];p.textContent='📅 Yeni yazılma: '+yd(x.t)+' '+yh(x.t)+(nw.length>1?' (+'+(nw.length-1)+')':'')}else if(p)p.remove();
+    if(el.hidden)return;if(L.length)try{localStorage.setItem('lz_yzs',String(Math.max(seen,...L.map(x=>x.c||0))))}catch(e){}
+    let last='';const d0=Math.floor((now+BK)/DY)*DY-BK+yzDay*DY;
+    el.innerHTML=`<label style="display:flex;gap:8px;align-items:center;min-height:40px"><input type="checkbox" id="yzO" ${YON?'checked':''} style="width:20px;height:20px">Müştərilər tətbiqdən yazıla bilsin</label>`+(L.map(x=>{const g=yd(x.t),h=g!==last?`<h3 class="yzh">${g}</h3>`:'';last=g;const w=String(x.ph||'').replace(/\D/g,''),tx='Salam'+(x.ad?', '+x.ad:'')+'! Lubezone-dan yazırıq. Servisə yazılmanız: '+g+', saat '+yh(x.t)+'.';
+      return h+`<div class="yzr"><span class="h">${yh(x.t)}</span><span><b>${E(x.pl)}</b> · ${E(x.is)}<small>${E([x.ad,x.ph].filter(Boolean).join(' · '))}</small></span><span class="a"><button type="button" class="pri" data-yzq="${x.t}">Qəbul aç</button><a class="wa" href="https://wa.me/${w}?text=${encodeURIComponent(tx)}" target="_blank" rel="noopener">WhatsApp</a><button type="button" class="dan" data-yzd="${x.t}">Ləğv et</button></span></div>`}).join('')||'<p class="note">Hələ yazılan yoxdur.</p>')+
+      `<h3 class="yzh">Saatı bağla</h3><p class="note" style="margin:4px 0 8px">Məşğul olduğunuz saata basın, müştəri onu seçə bilməyəcək. Bir də bassanız, açılır.</p><select id="yzG" style="width:auto">${Array.from({length:14},(_,i)=>`<option value="${i}" ${i===yzDay?'selected':''}>${yd(d0+(i-yzDay)*DY+HF*18)}</option>`).join('')}</select>
+      <div class="yzg">${Array.from({length:18},(_,i)=>d0+(i+18)*HF).map(t=>{const m=YZ.some(x=>x.t===t),b=YB.has(t);return `<button type="button" data-yzb="${t}" class="${b&&!m?'off':''}" ${m||t<now?'disabled':''}>${yh(t)}${m?' 🚗':b?' ✕':''}</button>`}).join('')}</div>`}
+  document.addEventListener('lzyz',yzUI);
+  document.addEventListener('change',async e=>{if(e.target.id==='yzG'){yzDay=+e.target.value;yzUI()}if(e.target.id==='yzO'){const f=await authed;f.Fs.setDoc(f.Fs.doc(f.db,'dukan','yazilma'),{on:e.target.checked}).catch(er=>alert('Saxlanmadı: '+er.code))}});
+  document.addEventListener('click',async e=>{const q=s=>e.target.closest&&e.target.closest(s);let b;
+    if((b=q('[data-yzq]'))){const x=YZ.find(y=>y.t===+b.dataset.yzq);if(x&&window.lzYzNew)window.lzYzNew(x)}
+    else if((b=q('[data-yzd]'))){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Əminsiniz?';return}const f=await authed,w=f.Fs.writeBatch(f.db),t=b.dataset.yzd;w.delete(f.Fs.doc(f.db,'yazilma',t));w.delete(f.Fs.doc(f.db,'yz_dolu',t));w.commit().catch(er=>alert('Ləğv olunmadı: '+er.code))}
+    else if((b=q('[data-yzb]'))){const f=await authed,t=+b.dataset.yzb,r=f.Fs.doc(f.db,'yz_dolu',String(t));b.disabled=true;(YB.has(t)?f.Fs.deleteDoc(r):f.Fs.setDoc(r,{t,b:1})).catch(er=>alert('Alınmadı: '+er.code))}});
   const BON0={on:true,n:3,t:'10% endirim',pc:10,from:new Date(2026,11,23).getTime()};let BON=BON0;
   function setBon(b){BON=b||BON0;window.lzBonus=BON;document.dispatchEvent(new Event('lzbonus'))}window.lzBonus=BON;
   const isoL=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
