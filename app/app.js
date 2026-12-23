@@ -86,6 +86,9 @@ async function firebaseApi() {
     yzWatch(t, cb) { return F.onSnapshot(F.doc(db, 'yazilma', String(t)), { includeMetadataChanges: true }, d => { if (!d.metadata.fromCache && !d.metadata.hasPendingWrites) cb(d.exists() ? d.data() : { t, off: 1 }); }, e => { if (e && e.code === 'permission-denied') cb({ t, off: 1 }); }); },
     async yzBook(o) { const b = F.writeBatch(db), id = String(o.t); b.set(F.doc(db, 'yazilma', id), o); b.set(F.doc(db, 'yz_dolu', id), { t: o.t }); b.set(F.doc(db, 'yz_me', o.uid), { t: o.t }); await b.commit(); },
     async yzCancel(uid, t) { const b = F.writeBatch(db); if (t) { b.delete(F.doc(db, 'yazilma', String(t))); b.delete(F.doc(db, 'yz_dolu', String(t))); } b.set(F.doc(db, 'yz_me', uid), { t: 0 }); await b.commit(); },
+    // telefon bildirişləri: sahib cihaz_s/{cihaz}, müştəri cihaz/{uid}
+    async tokSave(own, tk) { await F.setDoc(own ? F.doc(db, 'cihaz_s', tk.slice(-60)) : F.doc(db, 'cihaz', auth.currentUser.uid), own ? { k: tk, e: auth.currentUser.email, c: Date.now() } : { k: tk, c: Date.now() }); },
+    async tokDel(own, tk) { await F.deleteDoc(own ? F.doc(db, 'cihaz_s', tk.slice(-60)) : F.doc(db, 'cihaz', auth.currentUser.uid)); },
     async bonus() { const d = await F.getDoc(F.doc(db, 'dukan', 'bonus')); return d.exists() ? d.data() : null; },
     async shop() { const d = await F.getDoc(F.doc(db, 'dukan', 'info')); return d.exists() ? d.data() : {}; },
     signOut: async () => { try { await window.Capacitor?.Plugins?.FirebaseAuthentication?.signOut?.(); } catch (x) { } await A.signOut(auth); }
@@ -120,7 +123,7 @@ function demoApi() {
     async photos() { return {}; },
     async isOwner() { return sessionStorage.getItem('demoOwner') === '1'; },
     async photo() { return ''; },
-    async yzOn() { return true; }, async yzBusy() { return (window.demoBusy || []).concat(this._b ? [this._b.t] : []); }, async yzMine() { return this._b || null; }, yzWatch(t, cb) { window.demoYz = cb; return () => { }; }, async yzBook(o) { if (window.demoTaken) throw { code: 'permission-denied' }; this._b = o; }, async yzCancel() { this._b = null; },
+    async tokSave(own, tk) { window.demoTok = [own, tk]; }, async tokDel() { window.demoTok = null; }, async yzOn() { return true; }, async yzBusy() { return (window.demoBusy || []).concat(this._b ? [this._b.t] : []); }, async yzMine() { return this._b || null; }, yzWatch(t, cb) { window.demoYz = cb; return () => { }; }, async yzBook(o) { if (window.demoTaken) throw { code: 'permission-denied' }; this._b = o; }, async yzCancel() { this._b = null; },
     async bonus() { return window.demoBonus || { on: true, n: 3, t: '10% endirim', pc: 10, from: Date.now() - 200 * 864e5 }; },
     async shop() { return { ad: 'Lubezone', unvan: 'Ünvan burada yazılacaq', tel: '+994 50 000 00 00', saat: 'Hər gün 09:00–19:00', xerite: '' }; },
     async signOut() { sessionStorage.removeItem('demoIn'); sessionStorage.removeItem('demoReq'); sessionStorage.removeItem('demoMode'); }
@@ -152,7 +155,7 @@ $('fReq').addEventListener('submit', async e => {
   try { await api.request(USER, p); closeM(); } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
 });
 $('goShop').onclick = e => { e.preventDefault(); document.querySelector('.bar [data-t=tShop]').click(); };
-$('bOut').onclick = async () => { await api.signOut(); if (DEMO) location.reload(); };
+$('bOut').onclick = async () => { if (tokNow) { try { await api.tokDel(...tokNow); } catch (e) { } tokNow = null; } await api.signOut(); if (DEMO) location.reload(); };
 
 /* ---------- bölmələr ---------- */
 document.querySelector('.bar').addEventListener('click', e => {
@@ -210,6 +213,21 @@ async function remind(ask) {
   box.hidden = true;
 }
 
+/* serverdən gələn bildirişlər (tətbiq bağlı olanda da): sahibə yeni yazılma, müştəriyə cavab */
+const FM = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.FirebaseMessaging; let tokNow = null;
+async function pushReg(own, ask) {
+  if (!FM) return; try {
+    let p = (await FM.checkPermissions()).receive; if (p !== 'granted' && ask) p = (await FM.requestPermissions()).receive; if (p !== 'granted') return;
+    await FM.createChannel({ id: 'yazilma', name: 'Servisə yazılma', description: 'Yeni sorğular və cavablar', importance: 5, vibration: true, visibility: 1 });
+    const { token } = await FM.getToken(); if (!token) return; await api.tokSave(own, token); tokNow = [own, token];
+  } catch (e) { console.warn('push', e); }
+}
+if (FM) {
+  FM.addListener('notificationActionPerformed', e => { const d = e.notification?.data || {}; if (d.sehife === 'yazilma') location.href = '../satis/#yazilma'; else if (d.sehife === 'cavab') { document.querySelector('.bar [data-t=tCars]').click(); if (USER) yzLoad().then(yzDraw); } });
+  FM.addListener('notificationReceived', e => { const n = e.notification || {}; if (LN && n.title) LN.schedule({ notifications: [{ id: nid('fm' + Date.now()), title: n.title, body: n.body || '', channelId: 'yazilma', isExactNotification: false, extra: n.data || {}, schedule: { at: new Date(Date.now() + 500), allowWhileIdle: true } }] }).catch(() => { }); if (USER) yzLoad().then(yzDraw); });
+  if (LN) LN.addListener('localNotificationActionPerformed', e => { if (e.notification?.extra?.sehife === 'yazilma') location.href = '../satis/#yazilma'; });
+}
+
 /* maşınlar */
 let CARS = [], BON = null, YZ = null, YZON = false;
 /* onlayn yazılma: hər 30 dəqiqəyə bir maşın, 09:00-17:30, Bakı vaxtı (UTC+4) */
@@ -247,7 +265,7 @@ function yzForm(err) {
 }
 async function yzGo() {
   const { c, t, is } = yzS, o = { t, uid: USER.uid, ph: ME.ph, ad: String(USER.displayName || '').slice(0, 60), pl: String(c.plate || c.id).slice(0, 15), is, c: Date.now() }; $('yzGo').disabled = true; $('yzGo').textContent = 'Göndərilir…';
-  try { await api.yzBook(o); YZ = o; yzOnv(); closeCar(); yzDraw(); remind().catch(() => { }); window.scrollTo({ top: 0 }); }
+  try { await api.yzBook(o); YZ = o; yzOnv(); closeCar(); yzDraw(); if ($('bSale').hidden) pushReg(false, true); remind().catch(() => { }); window.scrollTo({ top: 0 }); }
   catch (x) { try { const b = new Set(await api.yzBusy()); yzS.days.forEach(S => S.forEach(y => y.b = b.has(y.t))); } catch (e) { } const tk = yzS.days.some(S => S.some(y => y.t === t && y.b)); yzS.t = 0; yzForm(tk ? 'Bu saatı indicə başqası götürdü. Başqa saat seçin.' : 'Yazılmaq alınmadı. İnterneti yoxlayıb yenidən cəhd edin.'); }
 }
 /* bonus: ayarlanan tarixdən bəri yağ dəyişilən gəlişlər (gündə bir dəfə) */
@@ -428,7 +446,7 @@ $('bSale').onclick = () => show('vOwner');
 $('oOut').onclick = () => $('bOut').click();
 function start(u) {
   USER = u; { const ad = String(u.displayName || '').trim().split(/\s+/)[0]; $('who').textContent = ad ? 'Salam, ' + ad : 'Salam!'; } $('bSale').hidden = true; avDraw();
-  show('vMain'); api.isOwner().then(o => { if (o && USER === u) { $('bSale').hidden = false; $('oWho').textContent = u.email || ''; show('vOwner'); } }); if (unMe) unMe();
+  show('vMain'); api.isOwner().then(o => { if (o && USER === u) { $('bSale').hidden = false; $('oWho').textContent = u.email || ''; show('vOwner'); } if (USER === u) pushReg(!!o, !!o); }); if (unMe) unMe();
   unMe = api.watchMe(u.uid, me => {
     const req = $('fReq'), w = $('wait'), box = $('cars'), add = $('fPl');
     if (me === undefined) { req.hidden = true; w.hidden = true; add.hidden = true; box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
