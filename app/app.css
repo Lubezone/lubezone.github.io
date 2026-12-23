@@ -103,3 +103,4 @@ button.pr{width:100%;text-align:left;min-height:0}
 .wa{display:flex;align-items:center;justify-content:center;min-height:50px;margin-top:16px;border-radius:12px;background:#128c4b;color:#fff;font-weight:700;text-decoration:none}
 .own{display:grid;gap:12px}.own button{min-height:64px;font-size:18px}.own .ghost{border:1.5px solid var(--line);color:var(--ink);background:var(--card)}
 .top .acts{display:flex;gap:8px}#rem .pri{margin-top:4px}
+.ct{display:block;font-size:12.5px;font-weight:700;color:var(--ok)}

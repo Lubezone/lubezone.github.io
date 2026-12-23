@@ -58,7 +58,10 @@
   const normPh=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('994'))d=d.slice(3);if(d.startsWith('0'))d=d.slice(1);return /^\d{9}$/.test(d)?'+994'+d:''};
   const r2=x=>Math.round((+x||0)*100)/100,LIQ=new Set(['oil','afr','gbo','bf']);
   const isLab=i=>!i.id&&/i̇?şçilik|iscilik/i.test(String(i.n||'').replace(/İ/g,'i'));
-  const itemRow=i=>{const n=String(i.n||'').trim();if(!n||isLab(i))return null;
+  const CATN={oil:'Mühərrik yağı',of:'Yağ filtri',af:'Hava filtri',cf:'Salon filtri',ff:'Yanacaq filtri',afr:'Antifriz',gbo:'Sürət qutusu yağı',gbf:'Sürət qutusu filtri',bf:'Əyləc mayesi'};
+  /* müştəri nəyin dəyişdiyini görsün: c = kateqoriya; x-in əvvəlinə də yazılır (tətbiqin köhnə versiyası x-i göstərir) */
+  const itemRow=i=>{const o=itemRow0(i);if(!o)return o;const p=(LZ.products||{})[i.id],c=CATN[i.k]||(p&&p.c)||'';if(c&&c.toLocaleLowerCase('az')!==o.n.toLocaleLowerCase('az')){o.c=c;if(o.x)o.l=o.x;o.x=c+(o.x?' · '+o.x:'')}return o};
+  const itemRow0=i=>{const n=String(i.n||'').trim();if(!n||isLab(i))return null;
     if(!i.id&&(i.own||/^\+/.test(n))){const L={oil:'Mühərrik yağı',of:'Yağ filtri',af:'Hava filtri',cf:'Salon filtri',ff:'Yanacaq filtri'};return {n:n==='+'?(L[i.k]||'Məhsul'):n.replace(/^\+\s*/,''),x:'özünüz gətirmisiniz'}}
     const lit=i.lit!=null?+i.lit:null,q=+i.q||1,o={n,s:r2((+i.p||0)*q)};if(lit&&(LIQ.has(i.k)||/\d\s*(l|lt|ml)\b/i.test(n)))o.x=lit+' L';else if(q!==1)o.x=q+' əd';return o};
   function allSvc(){const o={};for(const d of Object.values(LZ.hist||{})){let L;try{L=JSON.parse(d.d||'[]')}catch(e){continue}

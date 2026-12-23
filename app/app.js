@@ -9,7 +9,7 @@ const m = n => (Math.round((+n || 0) * 100) / 100).toFixed(2) + ' ₼';
 // servis tarixçəsi: məhsullar, qiymətlər, işçilik, endirim, cəmi (ustaya verilən pul yoxdur)
 const visBody = v => {
   const L = (v.items || []).map(x => typeof x === 'string' ? `<tr><td>${esc(x)}</td><td></td></tr>`
-    : `<tr><td>${esc(x.n)}${x.x ? ` <small class="mut">— ${esc(x.x)}</small>` : ''}</td><td class="num">${x.s != null ? m(x.s) : ''}</td></tr>`);
+    : `<tr><td>${x.c ? `<span class="ct">${esc(x.c)}</span>` : ''}${esc(x.n)}${(x.c ? x.l : x.x) ? ` <small class="mut">— ${esc(x.c ? x.l : x.x)}</small>` : ''}</td><td class="num">${x.s != null ? m(x.s) : ''}</td></tr>`);
   if (v.lab) L.push(`<tr><td>İşçilik</td><td class="num">${m(v.lab)}</td></tr>`);
   if (v.dm) L.push(`<tr class="dsc"><td>Endirim</td><td class="num">− ${m(v.dm)}</td></tr>`);
   if (v.tot != null) L.push(`<tr class="tot"><td>Cəmi</td><td class="num">${m(v.tot)}</td></tr>`);
@@ -85,7 +85,7 @@ function demoApi() {
     async cars() {
       return [
         { id: '10-AA-001', plate: '10-AA-001', mk: 'Toyota', md: 'Camry', yr: 2018, vin: 'NUMUNE00000000001', visits: [
-          { t: now - 20 * day, km: 128400, nx: 138400, items: [{ n: 'Mühərrik yağı 5W-30', x: '4.5 L', s: 83 }, { n: 'Yağ filtri', s: 15 }, { n: 'Hava filtri', s: 20 }], lab: 10, dm: 8, tot: 120 },
+          { t: now - 20 * day, km: 128400, nx: 138400, items: [{ c: 'Mühərrik yağı', n: 'RAVENOL HLS 5W-30', x: 'Mühərrik yağı · 4.5 L', l: '4.5 L', s: 83 }, { c: 'Yağ filtri', n: 'MANN W 712/75', x: 'Yağ filtri', s: 15 }, { c: 'Hava filtri', n: 'BOSCH F 026 400 220', x: 'Hava filtri', s: 20 }], lab: 10, dm: 8, tot: 120 },
           { t: now - 190 * day, km: 118650, nx: 128650, items: ['Mühərrik yağı 5W-30 — 4.5 L', 'Yağ filtri', 'Salon filtri'] },
           { t: now - 380 * day, km: 108900, nx: 118900, items: ['Mühərrik yağı 5W-30 — 4.5 L', 'Yağ filtri'] }] },
         { id: '90-BB-002', plate: '90-BB-002', mk: 'Hyundai', md: 'Elantra', yr: 2020, visits: [
