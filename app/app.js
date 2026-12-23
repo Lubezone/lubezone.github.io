@@ -41,6 +41,10 @@ function search(q, all) {
   const txt = p => pLo([p.n, p.br, p.c].filter(Boolean).join(' | ')) + ' ';
   let r = all.filter(p => re ? re.test(txt(p)) : txt(p).includes(ql));
   if (!r.length) { const qn = nc(q); if (qn.length >= 4 && /\d/.test(qn)) r = all.filter(p => nc(p.n).includes(qn)); }
+  // bir neçə söz istənilən ardıcıllıqla ("ravenol 5w30", "5 litr shell"); rəqəmlə başlayan söz addakı sözün əvvəli ilə tutulur ki, "5l" 1.5L-i göstərməsin
+  if (!r.length) { const W = ql.replace(/(\d)\s*(litr|lt|l)(?![a-zəöüğışç])/g, '$1l').replace(/(\d+w)[\s-]*(\d+)/g, '$1$2').split(/\s+/).filter(Boolean); if (W.length > 1 || /^\d/.test(W[0] || '')) r = all.filter(p => { const t = txt(p).replace(/(\d+w)[\s-]*(\d+)/g, '$1$2'), T = t.split(/[\s|()]+/); return W.every(w => /^\d/.test(w) ? T.some(x => x.startsWith(w)) : t.includes(w)); }); }
+  // hərf səhvi: 1 hərf fərqli brend ("ravenon" → RAVENOL)
+  if (!r.length && !/\d/.test(ql)) { const w = ql.trim(), d1 = (a, b) => { if (Math.abs(a.length - b.length) > 1) return false; let i = 0, j = a.length, k = b.length; while (i < j && i < k && a[i] === b[i]) i++; while (j > i && k > i && a[j - 1] === b[k - 1]) { j--; k--; } return Math.max(j - i, k - i) <= 1; }; if (w.length >= 5) r = all.filter(p => d1(pLo(p.br || ''), w)); }
   const rk = p => { const n = pLo(p.n) + ' '; return n.startsWith(ql) ? 0 : n.includes(ql) ? 1 : 2; };
   return r.sort((a, b) => rk(a) - rk(b) || lCmp(a, b));
 }
@@ -427,14 +431,15 @@ async function loadShop() {
   drawShop();
 }
 function drawShop() {
-  const q = $('q').value, base = CAT.filter(p => cat === 'Hamısı' || p.c === cat);
-  const L = q.trim() ? search(q, base) : [...base].sort(lCmp);
+  const q = $('q').value; if (q.trim() && cat !== 'Hamısı' && !catT) { cat = 'Hamısı'; [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === cat)); $('cats').scrollLeft = 0; }
+  const base = CAT.filter(p => cat === 'Hamısı' || p.c === cat), L = q.trim() ? search(q, base) : [...base].sort(lCmp);
   SHOWN = L.slice(0, N);
   $('prods').innerHTML = SHOWN.map((p, i) => (p.c === OIL && p.br && (!i || SHOWN[i - 1].br !== p.br || SHOWN[i - 1].c !== p.c) ? `<h3 class="brh">${esc(p.br)}</h3>` : '') + `<button type="button" class="pr" data-p="${i}"><div><div class="n">${esc(p.n)}</div><small>${esc(p.c || '')}${p.i && PH[p.i] ? ' · 📷 şəkil' : ''}</small></div><div class="r"><div class="p">${m(p.p)}</div><div class="st ${p.v ? 'ok' : 'no'}">${p.v ? 'Stokda var' : 'Stokda yoxdur'}</div></div></button>`).join('') || '<div class="empty">Heç nə tapılmadı</div>';
   $('more').hidden = L.length <= N;
 }
-let qT = 0; $('q').addEventListener('input', () => { N = 40; clearTimeout(qT); qT = setTimeout(drawShop, 120); });
-$('cats').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; N = 40; [...$('cats').children].forEach(x => x.classList.toggle('on', x === b)); drawShop(); });
+let qT = 0, catT = false; // yazılanda bütün bölmələrdə axtarır; yazıdan sonra bölmə seçilsə, həmin bölmədə
+$('q').addEventListener('input', () => { N = 40; catT = false; clearTimeout(qT); qT = setTimeout(drawShop, 120); });
+$('cats').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; catT = true; N = 40; [...$('cats').children].forEach(x => x.classList.toggle('on', x === b)); drawShop(); });
 $('more').onclick = () => { N += 40; drawShop(); };
 
 /* məhsulun pəncərəsi: şəkil, ad, satış qiyməti */
