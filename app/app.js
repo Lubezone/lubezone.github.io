@@ -326,6 +326,10 @@ const yzOnv = () => { if (yzUn) yzUn(); yzUn = null; if (YZ && !YZ.off) { const 
 async function yzLoad() { try { YZON = await api.yzOn(); YZ = await api.yzMine(USER.uid); yzOnv(); } catch (e) { } }
 const oyat = () => { try { fetch('https://script.google.com/macros/s/AKfycbySUHkih-kw8ORXdLa7mXv8R1PzuJVhaU4WWcKmp4-Ovznh_Doi2k_sIeZq0X7rFFyamw/exec?t=' + Date.now(), { mode: 'no-cors', keepalive: true, cache: 'no-store' }).catch(() => { }); } catch (e) { } }; // bildiriş göndərəni dərhal oyadır (yoxsa dəqiqədə bir baxır)
 let yzS = null; const YZI = ['Yağ dəyişmə', 'Filtr dəyişmə', 'Sürətlər qutusu yağı', 'Antifriz', 'Əyləc', 'Baxış', 'Digər'];
+// servisdə hələ olmamış müştəri: maşını özü yazır, sahib təsdiqləyir
+$('cars').addEventListener('submit', e => { if (e.target.id !== 'fNw') return; e.preventDefault(); const pl = $('nwPl').value.toUpperCase().replace(/\s+/g, '').trim(), md = $('nwMd').value.replace(/\s+/g, ' ').trim(), er = $('nwE'); er.hidden = true;
+  if (normPl(pl).length < 4) { er.textContent = 'Nömrə nişanını yazın. Məsələn: 10-AA-123'; er.hidden = false; $('nwPl').focus(); return; } if (md.length < 2) { er.textContent = 'Maşının markasını və modelini yazın.'; er.hidden = false; $('nwMd').focus(); return; }
+  openYz({ plate: pl, id: pl, nw: md }); });
 async function openYz(c) {
   const head = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><div class="vhd"><b>Servisə yazıl</b></div>`;
   $('cBody').innerHTML = head + '<div class="empty">Yüklənir…</div>'; cOpen = c; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
@@ -344,7 +348,7 @@ function yzForm(err) {
   const on = $('cBody').querySelector('.yzd .on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 async function yzGo() {
-  const { c, t, is } = yzS, o = { t, uid: USER.uid, ph: ME.ph, ad: String(USER.displayName || '').slice(0, 60), pl: String(c.plate || c.id).slice(0, 15), is, c: Date.now() }; $('yzGo').disabled = true; $('yzGo').textContent = 'Göndərilir…';
+  const { c, t, is } = yzS, o = { t, uid: USER.uid, ph: ME.ph, ad: String(USER.displayName || '').slice(0, 60), pl: String(c.plate || c.id).slice(0, 15), is: c.nw ? [is, c.nw, 'yeni müştəri'].join(' · ').slice(0, 120) : is, c: Date.now() }; $('yzGo').disabled = true; $('yzGo').textContent = 'Göndərilir…';
   try { await api.yzBook(o); if (!DEMO) oyat(); YZ = o; yzOnv(); closeCar(); yzDraw(); if ($('tHome').hidden) goT('tHome'); if ($('bSale').hidden) pushReg(false, true); remind().catch(() => { }); window.scrollTo({ top: 0 }); }
   catch (x) { try { const b = new Set(await api.yzBusy()); yzS.days.forEach(S => S.forEach(y => y.b = b.has(y.t))); } catch (e) { } const tk = yzS.days.some(S => S.some(y => y.t === t && y.b)); yzS.t = 0; yzForm(tk ? 'Bu saatı indicə başqası götürdü. Başqa saat seçin.' : 'Yazılmaq alınmadı. İnterneti yoxlayıb yenidən cəhd edin.'); }
 }
@@ -359,6 +363,8 @@ function bonHtml(c) {
 function drawCars(L) {
   CARS = L; homeTip(); remind().catch(() => { }); if (mOpen !== 'cars') $('tCars').insertBefore($('fPl'), $('cars')); $('fPl').hidden = mOpen !== 'cars' && L.length > 0; if (mOpen === 'cars') carList();
   const box = $('cars'); yzDraw();
+  $('plH').hidden = !!L.length || !YZON;
+  if (!L.length && YZON) { if ($('fNw')) return; box.innerHTML = `<form id="fNw" class="card login" novalidate><h3>İlk dəfə gəlirsiniz?</h3><p class="mut">Maşınınızı yazın və sizə uyğun günü, saatı seçin.</p><label for="nwPl">Nömrə nişanı</label><input id="nwPl" type="text" autocomplete="off" autocapitalize="characters" placeholder="10-AA-123" maxlength="12"><label for="nwMd" style="margin-top:12px">Marka və model</label><input id="nwMd" type="text" autocomplete="off" placeholder="Məsələn: Toyota Camry 2018" maxlength="40"><p class="err" id="nwE" hidden></p><button class="pri" type="submit">📅 Servisə yazıl</button></form>`; return; }
   if (!L.length) { box.innerHTML = '<div class="card empty">Sizin nömrənizə bağlı maşın hələ yoxdur.<br>Yuxarıda maşınınızın nömrə nişanını yazın. Hələ servisimizdə olmamısınızsa, ilk xidmətdən sonra tarixçə burada görünəcək.</div>'; return; }
   box.innerHTML = L.map((c, ci) => {
     const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0], du = due(c), uyB = (c.uy || []).length ? `<button type="button" class="uyb" data-uy="${ci}"><span>Maşınıma uyğun mallar</span><i>›</i></button>` : '';
@@ -569,7 +575,7 @@ $('fPl').addEventListener('submit', async e => {
   const b = $('bPl'); b.disabled = true;
   try {
     const c = await api.carByPlate(pl);
-    if (!c) { er.textContent = 'Bu nişanlı maşın ' + nice(ME.ph) + ' nömrəsi ilə tapılmadı. Servisdə yazdırdığınız nömrəni yoxlayın.'; er.hidden = false; return; }
+    if (!c) { er.textContent = 'Bu nişanlı maşın ' + nice(ME.ph) + ' nömrəsi ilə tapılmadı. Servisdə yazdırdığınız nömrəni yoxlayın. İlk dəfə gəlirsinizsə, aşağıdan yazılın.'; er.hidden = false; return; }
     const L = myPl(); if (!L.includes(pl)) L.push(pl); setPl(L); setHid(hidPl().filter(x => x !== pl)); $('inPl').value = ''; closeM(); loadAll();
   } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
 });

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#00463c">
 <title>Lubezone</title>
-<link rel="stylesheet" href="app.css?v=47">
+<link rel="stylesheet" href="app.css?v=49">
 </head>
 <body>
 <div id="app">
@@ -56,12 +56,12 @@
       <div id="tHome" class="tab">
         <div id="yz" class="card yzc" hidden></div>
         <section class="hero"><img src="logo.svg" alt="" width="56" height="56"><div><h2>Yağ dəyişmə və ehtiyat hissələri</h2><p>Yüksək keyfiyyət, diqqətli xidmət, məmnun müştəri</p></div></section>
-        <div id="hTip" class="card" hidden><p><b>Servis tarixçənizi görün</b></p><p class="mut">Telefon nömrənizi və maşının nişanını yazın, bütün gəlişləriniz burada görünsün.</p><button type="button" class="ghost wide" data-go="tCars">Maşınımı əlavə et</button></div>
+        <div id="hTip" class="card" hidden><p><b>Servisə yazılın</b></p><p class="mut">Telefon nömrənizi yazın. İlk dəfə gəlirsinizsə, vaxt seçin. Əvvəl gəlmisinizsə, servis tarixçəniz də görünəcək.</p><button type="button" class="pri" data-go="tCars">Başla</button></div>
         <section class="card abt"><h3>Haqqımızda</h3><p>Lubezone Bakıda yağdəyişmə servisi və ehtiyat hissələri mağazasıdır. Yağı, filtrləri və antifrizi dəyişirik, maşınınıza uyğun olanını seçməyə kömək edirik. Məqsədimiz odur ki, növbəti dəfə də bizə arxayın gələsiniz.</p></section>
         <div class="why">
-          <div><b>⭐</b><h3>Yüksək keyfiyyət</h3><p>Maşınınıza uyğun yağ və filtr</p></div>
+          <div><b>⭐</b><h3>Yüksək keyfiyyət</h3><p>Uyğun yağ və filtr</p></div>
           <div><b>🤝</b><h3>Müştəri məmnuniyyəti</h3><p>Sizin razılığınız birinci yerdədir</p></div>
-          <div><b>🕘</b><h3>Vaxtınıza hörmət</h3><p>Gün və saatı özünüz seçirsiniz</p></div>
+          <div><b>🕘</b><h3>Vaxtınıza hörmət</h3><p>Saatı özünüz seçirsiniz</p></div>
           <div><b>📋</b><h3>Aydın tarixçə</h3><p>Hər gəlişiniz tətbiqdə yazılır</p></div>
         </div>
       </div>
@@ -69,16 +69,16 @@
       <div id="tCars" class="tab" hidden>
         <h2>Servis tarixçəsi</h2>
         <form id="fReq" class="card login" novalidate hidden>
-          <p class="mut">Servisdə yazdırdığınız telefon nömrəsini yazın. Sonra maşınınızın nömrə nişanını yazın — nömrə və nişan servis qeydimizlə üst-üstə düşsə, tarixçə dərhal görünəcək.</p>
+          <p class="mut">Telefon nömrənizi yazın. Servisimizdə olmusunuzsa, orada yazdırdığınız nömrəni yazın, tarixçəniz görünsün. İlk dəfədirsə, növbəti addımda gəliş vaxtını seçəcəksiniz.</p>
           <label for="inPhone">Telefon nömrəsi</label>
           <div class="phone"><span>+994</span><input id="inPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="50 123 45 67" maxlength="12"></div>
           <p class="err" id="ePhone" hidden></p>
           <button class="pri" id="bReq" type="submit">Göndər</button>
-          <p class="mut" style="margin-top:10px">Hələ servisimizdə olmamısınız? Nömrə yazmadan da <a href="#" id="goShop">məhsullara və qiymətlərə baxa bilərsiniz</a>.</p>
+          <p class="mut" style="margin-top:10px">Nömrə yazmadan da <a href="#" id="goShop">məhsullara və qiymətlərə baxa bilərsiniz</a>.</p>
         </form>
         <div id="wait" class="card" hidden></div>
         <form id="fPl" class="card login" novalidate hidden>
-          <label for="inPl">Maşınınızın nömrə nişanı</label>
+          <h3 id="plH" hidden>Servisimizdə olmusunuz?</h3><label for="inPl">Maşınınızın nömrə nişanı</label>
           <input id="inPl" type="text" autocomplete="off" autocapitalize="characters" placeholder="10-AA-123" maxlength="12">
           <p class="err" id="ePl" hidden></p>
           <button class="pri" id="bPl" type="submit">Maşını göstər</button>
@@ -140,6 +140,6 @@
 
   <div id="load" class="load"><div class="spin"></div></div>
 </div>
-<script type="module" src="app.js?v=47"></script>
+<script type="module" src="app.js?v=49"></script>
 </body>
 </html>
