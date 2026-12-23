@@ -458,7 +458,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 23.12.2026 · 333 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 23.12.2026 · 334 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -2669,7 +2669,7 @@ $('ksSF').addEventListener('submit',async e=>{e.preventDefault();const c0=X.cfg&
 const VN={nis:'Nisyə borclular',ms:'Ustalar',ct:'Kateqoriyalar',ks:'Kassa'};
 const SQ=['q','slQ','hq','cq','rq','rlQ','suQ','nsQ','pq','pkQ'];
 let rpPass=false;
-function show(v){if((v==='rep'||v==='ks')&&!rpPass&&X.cfg&&X.cfg.rpw&&X.cfg.rpw.h){rpAsk(v);return}rpPass=false;if(v!==curView)SQ.forEach(i=>{const e=$(i);if(e&&e.value){e.value='';e.dispatchEvent(new Event('input'))}});curView=v;setTimeout(dimUpd,0);
+function show(v){if((v==='rep'||v==='ks')&&!rpPass&&!natUn()&&X.cfg&&X.cfg.rpw&&X.cfg.rpw.h){rpAsk(v);return}rpPass=false;if(v!==curView)SQ.forEach(i=>{const e=$(i);if(e&&e.value){e.value='';e.dispatchEvent(new Event('input'))}});curView=v;setTimeout(dimUpd,0);
   document.querySelectorAll('nav [data-v]').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));
   ['home','sale','svc','rec','sup','ms','ct','prod','rep','nis','ks'].forEach(k=>$('v-'+k).hidden=k!==v);hmTop();
   $('curV').hidden=!VN[v];$('curV').textContent=VN[v]||'';
@@ -2776,24 +2776,33 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ox]');if(b
 let lkReady=false;const LKS='lz_ok';
 /* tətbiqdə parol əvəzinə telefonun öz kilidi (barmaq izi / üz / ekran kilidi). Parol bir dəfə düz yazılandan sonra qoşulur; parol dəyişsə, yenidən yazılmalıdır */
 const KLD=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.Plugins&&window.Capacitor.Plugins.Kilid;
-const bioHas=(k,pw)=>{try{return !!(KLD&&pw&&localStorage.getItem('lz_bio_'+k)===pw.h)}catch(e){return false}};
+/* yalnız mobil tətbiqdə: tətbiqin PIN-i ilə girilibsə, giriş və hesabat/kassa parolu soruşulmur; PIN vaxtı keçibsə, parol yerinə PIN (və ya barmaq izi) yazılır. Təhlükəsizlik parolu qalır */
+const NAT=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const natPin=()=>{try{return NAT&&localStorage.getItem('lzPin')||''}catch(e){return ''}};
+const natUn=()=>{try{return !!natPin()&&sessionStorage.getItem('lzUn')==='1'}catch(e){return false}};
+const natSet=()=>{try{sessionStorage.setItem('lzUn','1')}catch(e){}};
+let natX=0,natW=0;async function natOk(p){const v=natPin().split('.');if(v.length!==2||Date.now()<natW)return false;if(await pwHash(v[0],p)===v[1]){natX=0;natSet();return true}if(++natX>=5){natX=0;natW=Date.now()+3e4}return false}
+const natErr=()=>Date.now()<natW?'5 dəfə səhv yazıldı. 30 saniyə gözləyin':natPin()?'PIN səhvdir':'Parol səhvdir';
+const natInp=i=>{if(natPin())i.setAttribute('inputmode','numeric');else i.removeAttribute('inputmode')};
+{let t=0;document.addEventListener('visibilitychange',()=>{if(document.hidden){t=Date.now();return}if(NAT&&t&&Date.now()-t>3e5&&!bioBusy)try{sessionStorage.removeItem('lzUn')}catch(e){}})}
+const bioHas=(k,pw)=>{if(KLD&&pw&&k!=='sec'&&natPin())return true;try{return !!(KLD&&pw&&localStorage.getItem('lz_bio_'+k)===pw.h)}catch(e){return false}};
 let bioBusy=false;async function bioAsk(t){if(!KLD||bioBusy)return false;bioBusy=true;try{await KLD.ac({basliq:t});return true}catch(e){return false}finally{setTimeout(()=>bioBusy=false,400)}}
 async function bioOffer(k,pw){if(!KLD||!pw||bioHas(k,pw))return;try{if(!(await KLD.yoxla()).var)return}catch(e){return}if(await bioAsk('Bundan sonra parolsuz açılsın?')){try{localStorage.setItem('lz_bio_'+k,pw.h)}catch(e){}toast('Hazırdır: növbəti dəfə barmaq izi ilə açılacaq')}}
-async function bioLogin(){const pw=pwCur();if(!bioHas('app',pw)||$('lk').hidden)return;let un=false;try{un=sessionStorage.getItem('lzUn')==='1'}catch(e){}if(un||await bioAsk('Lubezone satış proqramı')){try{sessionStorage.setItem(LKS,pw.h)}catch(e){}$('lkE').textContent='';lockChk()}}
+async function bioLogin(){const pw=pwCur();if(!bioHas('app',pw)||$('lk').hidden)return;let un=false;try{un=sessionStorage.getItem('lzUn')==='1'}catch(e){}if(un||await bioAsk('Lubezone satış proqramı')){natSet();try{sessionStorage.setItem(LKS,pw.h)}catch(e){}$('lkE').textContent='';lockChk()}}
 let bioT=0;
 async function pwHash(salt,pw){const t=new TextEncoder().encode(salt+':'+pw);
   if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',t);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
   let h1=0x811c9dc5,h2=5381;for(const c of t){h1=Math.imul(h1^c,16777619)>>>0;h2=(Math.imul(h2,33)+c)>>>0}return 'f'+h1.toString(16)+h2.toString(16)}
 const pwCur=()=>X.cfg&&X.cfg.pw&&X.cfg.pw.h?X.cfg.pw:null;
-function lockChk(){const pw=pwCur();let ok=false;try{ok=!pw||sessionStorage.getItem(LKS)===pw.h}catch(e){ok=!pw}
+function lockChk(){const pw=pwCur();let ok=false;if(pw&&natUn())try{sessionStorage.setItem(LKS,pw.h)}catch(e){}$('lkF').querySelector('p').textContent=natPin()?'Tətbiqin PIN kodunu yazın':'Daxil olmaq üçün parolu yazın';natInp($('lkP'));try{ok=!pw||sessionStorage.getItem(LKS)===pw.h}catch(e){ok=!pw}
   const show=!lkReady||!ok;$('lk').hidden=!show;$('lkWait').hidden=lkReady;$('lkF').hidden=!lkReady||ok;
   const mn=document.querySelector('main');if(mn){if(show)mn.setAttribute('inert','');else if($('bye').hidden)mn.removeAttribute('inert')}
   {const bh=bioHas('app',pw);$('lkB').hidden=!bh;if(show&&lkReady&&!ok){if(bh){if(!bioT){bioT=1;setTimeout(bioLogin,350)}}else setTimeout(()=>$('lkP').focus(),30)}if(!show)bioT=0}}
 document.addEventListener('click',e=>{if(e.target.closest('#lkB'))bioLogin();if(e.target.closest('#rpB'))bioRep()});
 window.lockChk=lockChk;if(!(window.claude&&claude.use))lkReady=true;
 $('lkF').addEventListener('submit',async e=>{e.preventDefault();const pw=pwCur();if(!pw)return lockChk();
-  const h=await pwHash(pw.s,$('lkP').value);if(h===pw.h){try{sessionStorage.setItem(LKS,h)}catch(e){}$('lkP').value='';$('lkE').textContent='';lockChk();bioOffer('app',pw)}
-  else{$('lkE').textContent='Parol səhvdir';$('lkP').select()}});
+  let h=await pwHash(pw.s,$('lkP').value);if(h!==pw.h&&natPin()&&await natOk($('lkP').value))h=pw.h;if(h===pw.h){try{sessionStorage.setItem(LKS,h)}catch(e){}$('lkP').value='';$('lkE').textContent='';lockChk();bioOffer('app',pw)}
+  else{$('lkE').textContent=natErr();$('lkP').select()}});
 let pwM='app';const spwCur=()=>X.cfg&&X.cfg.spw&&X.cfg.spw.h?X.cfg.spw:null,PWK={app:'pw',rep:'rpw',sec:'spw'};const pwC=()=>pwM==='rep'?rpwCur():pwM==='sec'?spwCur():pwCur();
 function pwOpen(md){pwM=md||'app';const has=!!pwC();$('pwH').textContent=pwM==='rep'?'🔒 Hesabat parolu':pwM==='sec'?'🔒 Təhlükəsizlik parolu':'🔒 Giriş parolu';$('pwT').textContent=has?'Parolu dəyişmək və ya götürmək üçün əvvəlcə hazırkı parolu yazın.':(pwM==='rep'?'Hesabat bölməsinə girəndə bu parol soruşulacaq. Parolu unutmayın.':pwM==='sec'?'Təhlükəsizlik bölməsinə (ehtiyat nüsxə, bərpa) girəndə bu parol soruşulacaq. Parolu unutmayın.':'Proqram hər açılanda bu parolu soruşacaq. Parolu unutmayın.');
   $('pwOL').hidden=!has;$('pwDel').hidden=!has;['pwO','pwN','pwR'].forEach(i=>$(i).value='');$('pwE').textContent='';$('pwGo').textContent=has?'Parolu dəyiş':'Parolu qoy';
@@ -2810,14 +2819,14 @@ $('pwDel').onclick=async()=>{if(!await pwOk())return;const rp=pwM==='rep',sc=pwM
 /* --- hesabat parolu --- */
 const RKS='lz_rok',rpwCur=()=>X.cfg&&X.cfg.rpw&&X.cfg.rpw.h?X.cfg.rpw:null;
 let rpFor='rep';
-function rpAsk(f){rpFor=f||'rep';const sc=rpFor==='sec';const ks=rpFor==='ks';$('rpH').textContent=sc?'🔒 Təhlükəsizlik':ks?'🔒 Kassa':'🔒 Hesabat';$('rpT').textContent=sc?'Təhlükəsizlik bölməsinə girmək üçün parolu yazın.':ks?'Kassaya girmək üçün parolu yazın.':'Hesabata girmək üçün parolu yazın.';if(!sc&&curView==='rep')$('v-rep').hidden=true;$('rpP').value='';$('rpE').textContent='';menu(false);$('rpD').classList.add('on');const bh=bioHas(sc?'sec':'rep',sc?spwCur():rpwCur());$('rpB').hidden=!bh;if(bh)setTimeout(bioRep,200);else setTimeout(()=>$('rpP').focus(),30)}
+function rpAsk(f){rpFor=f||'rep';const sc=rpFor==='sec';const ks=rpFor==='ks';$('rpH').textContent=sc?'🔒 Təhlükəsizlik':ks?'🔒 Kassa':'🔒 Hesabat';$('rpT').textContent=sc?'Təhlükəsizlik bölməsinə girmək üçün parolu yazın.':ks?'Kassaya girmək üçün parolu yazın.':'Hesabata girmək üçün parolu yazın.';if(!sc&&natPin())$('rpT').textContent='Tətbiqin PIN kodunu yazın.';if(sc)$('rpP').removeAttribute('inputmode');else natInp($('rpP'));if(!sc&&curView==='rep')$('v-rep').hidden=true;$('rpP').value='';$('rpE').textContent='';menu(false);$('rpD').classList.add('on');const bh=bioHas(sc?'sec':'rep',sc?spwCur():rpwCur());$('rpB').hidden=!bh;if(bh)setTimeout(bioRep,200);else setTimeout(()=>$('rpP').focus(),30)}
 const rpDone=()=>{$('rpP').value='';$('rpD').classList.remove('on');if(rpFor==='sec')return secOpen();rpPass=true;show(rpFor)};
-async function bioRep(){if($('rpD').classList.contains('on')&&await bioAsk($('rpH').textContent.replace('🔒 ',''))&&$('rpD').classList.contains('on'))rpDone()}
+async function bioRep(){if($('rpD').classList.contains('on')&&await bioAsk($('rpH').textContent.replace('🔒 ',''))&&$('rpD').classList.contains('on')){if(rpFor!=='sec')natSet();rpDone()}}
 const rpClose=()=>{$('rpD').classList.remove('on');if(rpFor==='rep'&&curView==='rep')show('svc')};
 $('rpX').onclick=rpClose;
 $('rpD').addEventListener('keydown',e=>{if(e.key==='Escape')rpClose()});
 $('rpF').addEventListener('submit',async e=>{e.preventDefault();const sc=rpFor==='sec',p=sc?spwCur():rpwCur();if(!p){$('rpD').classList.remove('on');return sc?secOpen():show(rpFor)}
-  const h=await pwHash(p.s,$('rpP').value);if(h!==p.h){$('rpE').textContent='Parol səhvdir';$('rpP').select();return}
+  let h=await pwHash(p.s,$('rpP').value);if(h!==p.h&&!sc&&natPin()&&await natOk($('rpP').value))h=p.h;if(h!==p.h){$('rpE').textContent=sc?'Parol səhvdir':natErr();$('rpP').select();return}
   rpDone();setTimeout(()=>bioOffer(sc?'sec':'rep',p),500)});
 lockChk();
 /* --- ehtiyat nüsxə: Excel (oxunan vərəqlər + gizli bərpa vərəqi) --- */
