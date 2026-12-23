@@ -169,12 +169,25 @@ $('bOut').onclick = async () => { lsS('lzPin', null); lsS('lzPinAsk', null); lsS
 /* ---------- bölmələr ---------- */
 document.querySelector('.bar').addEventListener('click', e => {
   const b = e.target.closest('[data-t]'); if (!b) return;
+  { const o = document.querySelector('.bar .on')?.dataset.t; if (!tabN && o && o !== b.dataset.t) { tabY.push(o); if (tabY.length > 20) tabY.shift(); } }
   document.querySelectorAll('.bar button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.tab').forEach(t => t.hidden = t.id !== b.dataset.t);
   window.scrollTo({ top: 0 });
   if (b.dataset.t === 'tShop') { if (!$('cats').children.length) loadShop(); else { const o = catAt; catLoad().then(() => { if (catAt !== o) drawShop(); }).catch(() => { }); } }
   if (b.dataset.t === 'tInfo') loadInfo();
 });
+/* telefonun geriyə düyməsi (tətbiqdə): açıq pəncərə → əvvəlki bölmə → ana səhifə → (sahibdə) seçim pəncərəsi. false = tətbiq arxa plana keçir */
+const tabY = []; let tabN = false;
+window.lzGeri = () => {
+  if (!$('kil').hidden) return false;
+  if (kNow || pOpen || cOpen || mOpen) { history.back(); return true; }
+  if ($('vMain').hidden) return false;
+  const c = document.querySelector('.bar .on')?.dataset.t;
+  while (tabY.length) { const t = tabY.pop(); if (t !== c) { tabN = true; goT(t); tabN = false; return true; } }
+  if (c !== 'tHome') { tabN = true; goT('tHome'); tabN = false; return true; }
+  if (!$('bSale').hidden) { $('bSale').click(); return true; }
+  return false;
+};
 const goT = t => document.querySelector('.bar [data-t=' + t + ']').click();
 
 /* xidmətlərimiz (ana səhifə): c = Məhsullar bölməsindəki kateqoriya */
