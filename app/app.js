@@ -442,24 +442,43 @@ const waUrl = t => 'https://wa.me/' + WA + (t ? '?text=' + encodeURIComponent(t)
 xidDraw();
 const PIC = {}; let pOpen = null;
 const noPic = '<div class="nopic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v3h-1v2l3 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10l3-3V5H9zm3 9c-1.4 1.9-2 2.9-2 3.9a2 2 0 0 0 4 0c0-1-.6-2-2-3.9z"/></svg><span>Şəkil hələ yoxdur</span></div>';
+/* şəkli olmayan mal üçün çəkilmiş şərti şəkil: qab litrə görə, filtr növünə görə; üstündə brend, özlülük/kod, həcm */
+const PALT = [['#0d6b57', '#08493b'], ['#1f4e8c', '#143560'], ['#a3282d', '#741a1e'], ['#c97a12', '#94570a'], ['#4a4f57', '#2d3137'], ['#5b3f8f', '#3f2a66'], ['#17798a', '#0e5562'], ['#7a5a2e', '#573f1e']];
+const volN = p => { const x = (String(p.n).match(/(\d+(?:[.,]\d+)?)\s*L\b(?!.*\d\s*L\b)/i) || [])[1]; return x ? x.replace(',', '.') : ''; };
+function drawPic(p) {
+  const n = String(p.n).trim(), br = String(p.br || '').trim(), c = String(p.c || ''), U = n.toUpperCase(); let h = 0; for (const ch of br || n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const [A, B] = PALT[h % PALT.length];
+  const T = (t, x, y, s, w, o = '') => { const f = Math.min(s, w / Math.max(1, t.length) / .62); return `<text x="${x}" y="${y}" font-size="${f.toFixed(1)}" text-anchor="middle" font-weight="800" ${o}>${esc(t)}</text>`; };
+  const rest = (br && U.startsWith(br.toUpperCase()) ? n.slice(br.length) : n).trim(), sh = '<ellipse cx="200" cy="358" rx="112" ry="10" fill="#0002"/>'; let g = '';
+  if (/filt/i.test(c)) {
+    const code = rest.split(/\s+/).slice(0, 3).join(' ').slice(0, 18), lab = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="74" rx="8" fill="#fff"/>` + T(br || code, x + w / 2, y + 32, 26, w - 14, `fill="${B}"`) + (br ? T(code, x + w / 2, y + 60, 19, w - 14, 'fill="#333"') : '');
+    if (/hava|salon|mikro/i.test(c)) { const s = /hava/i.test(c), fr = s ? '#d9822b' : '#5c636b', pl = s ? '#f6ecd6' : '#e6eaed'; g = `<ellipse cx="200" cy="318" rx="140" ry="9" fill="#0002"/><rect x="58" y="112" width="284" height="196" rx="12" fill="${fr}"/><rect x="74" y="128" width="252" height="164" rx="4" fill="${pl}"/>` + Array.from({ length: 20 }, (_, i) => `<path d="M${80 + i * 12.6} 128v164" stroke="${s ? '#d3bf93' : '#b9c1c8'}" stroke-width="4"/>`).join('') + lab(110, 173, 180); }
+    else { const y = /yanacaq/i.test(c); g = sh + (y ? '<rect x="188" y="40" width="24" height="60" rx="6" fill="#9aa2aa"/><rect x="188" y="326" width="24" height="34" rx="6" fill="#9aa2aa"/>' : `<ellipse cx="200" cy="350" rx="62" ry="8" fill="#222"/>`) + `<rect x="122" y="84" width="156" height="262" rx="22" fill="${A}"/>` + Array.from({ length: 11 }, (_, i) => `<path d="M${135 + i * 13} 92v50" stroke="${B}" stroke-width="5" stroke-linecap="round"/>`).join('') + '<rect x="134" y="150" width="12" height="186" rx="6" fill="#fff3"/>' + lab(128, 194, 144); }
+  } else {
+    const v = volN(p), big = +v >= 3, vis = (U.match(/\b\d{1,2}W-?\d{1,2}\b/) || [])[0] || rest.replace(/\d+(?:[.,]\d+)?\s*L\b.*/i, '').trim().slice(0, 14), md = vis && rest.toUpperCase().includes(vis) ? rest.slice(0, rest.toUpperCase().indexOf(vis)).trim() : '';
+    g = big ? sh + `<rect x="146" y="40" width="62" height="38" rx="7" fill="${B}"/><rect x="154" y="74" width="46" height="26" fill="${A}"/><path fill-rule="evenodd" d="M124 98H216L268 126Q290 139 290 164V334Q290 354 270 354H130Q108 354 108 332V114Q108 98 124 98ZM236 146Q224 146 224 158V206Q224 218 236 218H248Q262 218 262 204V164Q262 146 246 146Z" fill="${A}"/><rect x="118" y="112" width="12" height="100" rx="6" fill="#fff3"/><rect x="118" y="230" width="162" height="112" rx="8" fill="#fff"/>` + T(br || 'YAĞ', 199, 260, 26, 146, `fill="${B}"`) + (md ? T(md, 199, 281, 16, 146, 'fill="#444"') : '') + T(vis || c, 199, 318, 34, 146, 'fill="#111"')
+      : `<ellipse cx="200" cy="358" rx="76" ry="9" fill="#0002"/><rect x="172" y="44" width="56" height="42" rx="7" fill="${B}"/><rect x="180" y="82" width="40" height="22" fill="${A}"/><path d="M180 102H220Q256 116 260 150V334Q260 354 240 354H160Q140 354 140 334V150Q144 116 180 102Z" fill="${A}"/><rect x="150" y="150" width="10" height="60" rx="5" fill="#fff3"/><rect x="146" y="218" width="108" height="118" rx="8" fill="#fff"/>` + T(br || 'YAĞ', 200, 248, 22, 98, `fill="${B}"`) + (md ? T(md, 200, 268, 13, 98, 'fill="#444"') : '') + T(vis || c, 200, 304, 27, 98, 'fill="#111"');
+    if (v) g += `<circle cx="${big ? 296 : 272}" cy="118" r="38" fill="#f4b400"/>` + T(v + ' L', big ? 296 : 272, 128, 28, 62, 'fill="#111"');
+  }
+  return `<svg class="dpic" viewBox="0 0 400 400" role="img" aria-label="${esc(n)}: şərti şəkil" font-family="system-ui,Roboto,sans-serif">${g}</svg><span class="dcap">Şərti şəkil</span>`;
+}
 /* məhsul haqqında: spec.json — b: brendin ölkəsi, s: ad başlanğıcına görə rəsmi məlumat (istehsalçının saytından) */
 let SPEC = null;
 async function specDraw(p) {
   const el = $('pSp'); el.hidden = true; el.innerHTML = '';
-  if (!SPEC) try { SPEC = await (await fetch('spec.json?v=1')).json(); } catch (e) { return; }
+  if (!SPEC) try { SPEC = await (await fetch('spec.json?v=2')).json(); } catch (e) { return; }
   if (pOpen !== p) return; const n = String(p.n).toUpperCase(), k = Object.keys(SPEC.s).filter(x => n.startsWith(x + ' ')).sort((a, b) => b.length - a.length)[0], s = k ? SPEC.s[k] : {}, br = String(p.br || '').trim(), c = SPEC.b[br.toUpperCase()];
   if (!k && !c) return; const oil = /yağı$/i.test(p.c || ''), liq = oil || /antifriz/i.test(p.c || ''), vis = oil && (n.match(/\b\d{1,2}W-?\d{1,2}\b/) || [])[0], vol = liq && (String(p.n).match(/(\d+(?:[.,]\d+)?)\s*L\b(?!.*\d\s*L\b)/i) || [])[1];
   const row = (l, v) => v ? `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>` : '';
-  el.innerHTML = `<h4>Məhsul haqqında</h4>${s.x ? `<p>${esc(s.x)}</p>` : ''}<dl>${row('Brend', br)}${row('Brendin ölkəsi', c)}${row('Növü', p.c)}${row('Özlülük', vis)}${row('Tərkibi', s.t)}${row('Həcmi', vol && vol + ' L')}${row('Standart', s.st)}${row('Rəsmi icazələr', s.ap)}${row('İstehsalçı tövsiyə edir', s.rc)}</dl>${s.u ? `<small>Mənbə: <a href="${esc(s.u)}" target="_blank" rel="noopener">istehsalçının saytı</a>. ${s.cw ? 'Konsentrat və ya hazır qarışıq olduğu qabın üstündə yazılıb.' : 'Yağ seçəndə maşınınızın kitabçasındakı tələbə baxın.'}</small>` : ''}`; el.hidden = false;
+  el.innerHTML = `<h4>Məhsul haqqında</h4>${s.x ? `<p>${esc(s.x)}</p>` : ''}<dl>${row('Brend', br)}${row('Brendin ölkəsi', c)}${row('Növü', p.c)}${row('Özlülük', vis)}${row('Tərkibi', s.t)}${row('Həcmi', vol && vol + ' L')}${row('Standart', s.st)}${row('Rəsmi icazələr', s.ap)}${row('İstehsalçı tövsiyə edir', s.rc)}</dl>${s.u ? `<small>Mənbə: <a href="${esc(s.u)}" target="_blank" rel="noopener">${s.d === 2 ? 'satıcının səhifəsi' : s.d ? 'istehsalçının sənədi' : 'istehsalçının saytı'}</a>. ${s.cw ? 'Konsentrat və ya hazır qarışıq olduğu qabın üstündə yazılıb.' : 'Yağ seçəndə maşınınızın kitabçasındakı tələbə baxın.'}</small>` : ''}`; el.hidden = false;
 }
 async function openP(p) {
   pOpen = p; $('pWa').href = waUrl('Salam! Bu məhsul haqqında soruşmaq istəyirəm: ' + p.n + ' (' + m(p.p) + ')'); $('pName').textContent = p.n; $('pPrice').textContent = m(p.p); const b = $('pPic'); $('pD').hidden = false; document.body.style.overflow = 'hidden'; $('pX').focus();
   history.pushState({ p: 1 }, ''); specDraw(p);
-  if (!p.i || !PH[p.i]) { b.innerHTML = noPic; return; }
+  if (!p.i || !PH[p.i]) { b.innerHTML = drawPic(p); return; }
   b.innerHTML = '<div class="spin"></div>';
   try { const d = PIC[p.i] || (PIC[p.i] = await api.photo(p.i)); if (pOpen !== p) return;
-    if (/^data:image\/(jpeg|png|webp);base64,/.test(d)) { const im = new Image(); im.alt = p.n; im.src = d; b.replaceChildren(im); } else b.innerHTML = noPic;
-  } catch (x) { if (pOpen === p) b.innerHTML = noPic; }
+    if (/^data:image\/(jpeg|png|webp);base64,/.test(d)) { const im = new Image(); im.alt = p.n; im.src = d; b.replaceChildren(im); } else b.innerHTML = drawPic(p);
+  } catch (x) { if (pOpen === p) b.innerHTML = drawPic(p); }
 }
 const hideP = () => { pOpen = null; $('pD').hidden = true; if (!cOpen) document.body.style.overflow = ''; };
 const closeP = () => { if (pOpen) history.back(); };
