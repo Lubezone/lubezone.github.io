@@ -92,14 +92,14 @@
       const uy=UYK.filter(x=>c.uy&&c.uy[x]).map(x=>{const A=c.uy[x].sort((a,b)=>b.t-a.t),L=A.map(a=>uyFor(x,a.i,UM));/* bütün gəlişlər: əvvəl qoyulan malların özü (yenidən köhnəyə), sonra əvəzləri */
         return {c:CATN[x],m:String(A[0].i.n).trim(),t:A[0].t,i:[...new Set([...(x==='oil'||x==='gbo'?L[0]:[...L.map(l=>l[0]).filter(Boolean),...L.flat()])])].slice(0,16)}}).filter(u=>u.i.length||(/\d/.test(u.m)&&u.c!==CATN.gbo));
       out['masinlar/'+k]={plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,vin:c.vin||'',ph,visits:c.visits,uy}}
-    const items=Object.entries(LZ.products||{}).filter(([,p])=>p&&p.n&&+p.p>0).map(([i,p])=>({i,n:p.n,c:p.c||'',br:p.br||'',p:r2(p.p),v:+p.s>0})).sort((a,b)=>a.n.localeCompare(b.n,'az'));
+    const items=Object.entries(LZ.products||{}).filter(([,p])=>p&&p.n&&+p.p>0).map(([i,p])=>({i,n:p.n,c:p.c||'',br:p.br||'',p:r2(p.p),v:+p.s>0,...(p.am?{m:String(p.am)}:{}),...(p.oem?{o:String(p.oem).slice(0,600)}:{})})).sort((a,b)=>a.n.localeCompare(b.n,'az'));
     for(const [uid,m] of Object.entries(LZ.musteri||{})){if(!m||m.st!=='tesdiq')continue;const ph=normPh(m.ph);if(!ph)continue;
       const L=Object.keys(out).filter(p=>p.startsWith('masinlar/')&&out[p].ph.includes(ph)).map(p=>{const c=out[p];return {plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,vin:c.vin||'',visits:c.visits,uy:c.uy}});
       out['mm/'+uid]={ph,cars:L}}
     out['katalog/hamisi']={items};return {out,cars}}
   const hsh=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
-  function csKick(){clearTimeout(csT);csT=setTimeout(csRun,20000)}
-  const CSV=3; /* müştəri məlumatının forması; dəyişəndə artır: hamısı yenidən yazılır, köhnə versiyalı pəncərə isə yazmır */
+  function csKick(){clearTimeout(csT);csT=setTimeout(csRun,5000)}
+  const CSV=4; /* müştəri məlumatının forması; dəyişəndə artır: hamısı yenidən yazılır, köhnə versiyalı pəncərə isə yazmır */
   async function csRun(){if(csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
     try{/* bir dəfəlik düzəliş (sahib istədi, 23.12.2026): həcm "3.78 ML" yox, "3.78 L" */
       for(const [id,p] of Object.entries(LZ.products))if(p&&p.n==='AMSOIL EUROPEAN FS 5W-40 3.78 ML')await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n:'AMSOIL EUROPEAN FS 5W-40 3.78 L'});

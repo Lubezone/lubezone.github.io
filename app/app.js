@@ -39,9 +39,9 @@ function search(q, all) {
   const ql = pLo(q).replace(/^\s+/, ''); if (!ql.trim()) return all;
   const sh = ql.replace(/\s/g, '').length <= 3, e = ql.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const re = sh ? new RegExp('(^|[^\\p{L}\\p{N}])' + e + '|' + e + '($|[^\\p{L}\\p{N}])', 'u') : null;
-  const txt = p => pLo([p.n, p.br, p.c].filter(Boolean).join(' | ')) + ' ';
+  const txt = p => pLo([p.n, p.br, p.c, p.m].filter(Boolean).join(' | ')) + ' ';
   let r = all.filter(p => re ? re.test(txt(p)) : txt(p).includes(ql));
-  if (!r.length) { const qn = nc(q); if (qn.length >= 4 && /\d/.test(qn)) r = all.filter(p => nc(p.n).includes(qn)); }
+  if (!r.length) { const qn = nc(q); if (qn.length >= 4 && /\d/.test(qn)) r = all.filter(p => nc(p.n).includes(qn)); if (!r.length && qn.length >= 6) r = all.filter(p => p.o && p.o.split(',').some(x => nc(x).includes(qn))); }
   // bir neçə söz istənilən ardıcıllıqla ("ravenol 5w30", "5 litr shell"); rəqəmlə başlayan söz addakı sözün əvvəli ilə tutulur ki, "5l" 1.5L-i göstərməsin
   if (!r.length) { const W = ql.replace(/(\d)\s*(litr|lt|l)(?![a-zəöüğışç])/g, '$1l').replace(/(\d+w)[\s-]*(\d+)/g, '$1$2').split(/\s+/).filter(Boolean); if (W.length > 1 || /^\d/.test(W[0] || '')) r = all.filter(p => { const t = txt(p).replace(/(\d+w)[\s-]*(\d+)/g, '$1$2'), T = t.split(/[\s|()]+/); return W.every(w => /^\d/.test(w) ? T.some(x => x.startsWith(w)) : t.includes(w)); }); }
   // hərf səhvi: 1 hərf fərqli brend ("ravenon" → RAVENOL)
@@ -172,7 +172,7 @@ document.querySelector('.bar').addEventListener('click', e => {
   document.querySelectorAll('.bar button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.tab').forEach(t => t.hidden = t.id !== b.dataset.t);
   window.scrollTo({ top: 0 });
-  if (b.dataset.t === 'tShop' && !$('cats').children.length) loadShop();
+  if (b.dataset.t === 'tShop') { if (!$('cats').children.length) loadShop(); else { const o = catAt; catLoad().then(() => { if (catAt !== o) drawShop(); }).catch(() => { }); } }
   if (b.dataset.t === 'tInfo') loadInfo();
 });
 const goT = t => document.querySelector('.bar [data-t=' + t + ']').click();
@@ -406,7 +406,8 @@ $('cX').onclick = closeCar; $('cD').addEventListener('click', e => { if (e.targe
 
 /* kataloq */
 let CAT = null, cat = 'Hamısı', N = 40, PH = {}, SHOWN = [];
-const catLoad = async () => { if (CAT) return; const [k, ph] = await Promise.all([api.catalog(), api.photos()]); CAT = k.items || []; PH = ph; };
+let catAt = 0; // qiymət və stok: 1 dəqiqədən köhnədirsə yenidən oxunur
+const catLoad = async () => { if (CAT && Date.now() - catAt < 6e4) return; const [k, ph] = await Promise.all([api.catalog(), api.photos()]); CAT = k.items || []; PH = ph; catAt = Date.now(); };
 /* maşına uyğun mallar: son servisdə qoyulan mal, stokda olan özü və ya OEM kodu eyni olan əvəzi */
 let UYL = [];
 async function openUy(c) {
@@ -451,11 +452,14 @@ const PIC = {}; let pOpen = null;
 let SPEC = null;
 async function specDraw(p) {
   const el = $('pSp'); el.hidden = true; el.innerHTML = '';
-  if (!SPEC) try { SPEC = await (await fetch('spec.json?v=11')).json(); } catch (e) { return; }
+  if (!SPEC) try { SPEC = await (await fetch('spec.json?v=12')).json(); } catch (e) { return; }
   if (pOpen !== p) return; const n = String(p.n).toUpperCase(), k = Object.keys(SPEC.s).filter(x => n.startsWith(x + ' ')).sort((a, b) => b.length - a.length)[0], s = k ? SPEC.s[k] : {}, br = String(p.br || '').trim(), c = SPEC.b[br.toUpperCase()];
-  if (!k && !c) return; const oil = /yağı$/i.test(p.c || ''), liq = oil || /antifriz/i.test(p.c || ''), vis = oil && (n.match(/\b\d{1,2}W-?\d{1,2}\b/) || [])[0], vol = liq && (String(p.n).match(/(\d+(?:[.,]\d+)?)\s*L\b(?!.*\d\s*L\b)/i) || [])[1];
+  const FX = { 'Yağ filtri': 'Mühərrik yağını metal qırıntısından və çirkdən təmizləyir. Yağla birlikdə dəyişilir.', 'Hava filtri': 'Mühərrikə girən havanı tozdan təmizləyir.', 'Salon filtri': 'Salona girən havanı tozdan və tozcuqdan təmizləyir.', 'Yanacaq filtri': 'Yanacağı çirkdən təmizləyir, forsunkaları qoruyur.', 'Sürət qutusu filtri': 'Avtomat sürətlər qutusunun yağını təmizləyir.', 'AdBlue': 'Dizel maşınların işlənmiş qazını təmizləyən sistem üçün mayedir. Yanacaq çəninə tökülmür.', 'Distillə olunmuş su': 'Duzlardan təmizlənmiş sudur.' };
+  const om = String(p.o || '').split(',').map(x => x.trim()).filter(Boolean).join(', '), flt = /filtri?$/i.test(p.c || '');
+  const md = (SPEC.m || {})[p.i];
+  if (!k && !c && !om && !p.m && !FX[p.c]) return; const oil = /yağı$/i.test(p.c || ''), liq = oil || /antifriz/i.test(p.c || ''), vis = oil && (n.match(/\b\d{1,2}W-?\d{1,2}\b/) || [])[0], vol = liq && (String(p.n).match(/(\d+(?:[.,]\d+)?)\s*L\b(?!.*\d\s*L\b)/i) || [])[1];
   const row = (l, v) => v ? `<div><dt>${l}</dt><dd>${String(v).split('; ').map(esc).join('<br>')}</dd></div>` : '';
-  el.innerHTML = `<h4>Məhsul haqqında</h4>${s.x ? `<p>${esc(s.x)}</p>` : ''}<dl>${row('Brend', br)}${row('Brendin ölkəsi', c)}${row('Növü', p.c)}${row('Özlülük', vis)}${row('Tərkibi', s.t)}${row('Həcmi', vol && vol + ' L')}${row('Standart', s.st)}${row('Rəsmi icazələr', s.ap)}${row('İstehsalçı tövsiyə edir', s.rc)}</dl>${s.u ? `<small>Mənbə: <a href="${esc(s.u)}" target="_blank" rel="noopener">${s.d === 2 ? 'satıcının səhifəsi' : s.d ? 'istehsalçının sənədi' : 'istehsalçının saytı'}</a>. ${s.cw ? 'Konsentrat və ya hazır qarışıq olduğu qabın üstündə yazılıb.' : 'Yağ seçəndə maşınınızın kitabçasındakı tələbə baxın.'}</small>` : ''}`; el.hidden = false;
+  el.innerHTML = `<h4>Məhsul haqqında</h4>${s.x || FX[p.c] ? `<p>${esc(s.x || FX[p.c])}</p>` : ''}<dl>${row('Brend', br)}${row('Brendin ölkəsi', c)}${row('Növü', p.c)}${row('Uyğun marka', p.m)}${row('Uyğun model', md)}${row('OEM kodları', om)}${row('Özlülük', vis)}${row('Tərkibi', s.t)}${row('Həcmi', vol && vol + ' L')}${row('Standart', s.st)}${row('Rəsmi icazələr', s.ap)}${row('İstehsalçı tövsiyə edir', s.rc)}</dl>${s.u ? `<small>Mənbə: <a href="${esc(s.u)}" target="_blank" rel="noopener">${s.d === 2 ? 'satıcının səhifəsi' : s.d ? 'istehsalçının sənədi' : 'istehsalçının saytı'}</a>. ${s.cw ? 'Konsentrat və ya hazır qarışıq olduğu qabın üstündə yazılıb.' : 'Yağ seçəndə maşınınızın kitabçasındakı tələbə baxın.'}</small>` : ''}${flt && om ? '<small>' + (md ? 'Modellər servisimizdə bu filtrin qoyulduğu maşınlara görə yazılıb, başqa modellərə də uyğun ola bilər. ' : '') + 'Filtrin maşınınıza uyğunluğunu OEM kodu ilə yoxlayın. Əmin deyilsinizsə, VIN kodunuzu bizə yazın.</small>' : ''}`; el.hidden = false;
 }
 async function openP(p) {
   pOpen = p; $('pWa').href = waUrl('Salam! Bu məhsul haqqında soruşmaq istəyirəm: ' + p.n + ' (' + m(p.p) + ')'); $('pName').textContent = p.n; $('pPrice').textContent = m(p.p); const b = $('pPic'); $('pD').hidden = false; document.body.style.overflow = 'hidden'; $('pX').focus();
