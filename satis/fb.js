@@ -98,10 +98,12 @@
     out['katalog/hamisi']={items};return {out,cars}}
   const hsh=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
   function csKick(){clearTimeout(csT);csT=setTimeout(csRun,20000)}
+  const CSV=2; /* müştəri məlumatının forması; dəyişəndə artır: hamısı yenidən yazılır, köhnə versiyalı pəncərə isə yazmır */
   async function csRun(){if(csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
     try{/* bir dəfəlik düzəliş (sahib istədi, 23.12.2026): həcm "3.78 ML" yox, "3.78 L" */
       for(const [id,p] of Object.entries(LZ.products))if(p&&p.n==='AMSOIL EUROPEAN FS 5W-40 3.78 ML')await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n:'AMSOIL EUROPEAN FS 5W-40 3.78 L'});
       const {out}=csBuild();let H={};try{H=JSON.parse(localStorage.getItem('lz_cs')||'{}')}catch(e){}
+      const vr=F.Fs.doc(F.db,'dukan','csv'),vd=await F.Fs.getDocFromServer(vr),vv=vd.exists()?+vd.data().v||0:0;if(vv>CSV)return;if(vv<CSV)await F.Fs.setDoc(vr,{v:CSV});if(localStorage.getItem('lz_csv')!==String(CSV)){H={};localStorage.setItem('lz_csv',String(CSV))}
       const ops=[];for(const [p,d] of Object.entries(out)){const h=hsh(d);if(H[p]!==h)ops.push([p,d,h])}
       for(const p of Object.keys(H))if(!(p in out))ops.push([p,null,null]);
       for(let i=0;i<ops.length;i+=300){const b=F.Fs.writeBatch(F.db);ops.slice(i,i+300).forEach(([p,d])=>{const [c,id]=p.split('/');const r=F.Fs.doc(F.db,c,id);d?b.set(r,d):b.delete(r)});await b.commit();
