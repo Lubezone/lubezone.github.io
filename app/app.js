@@ -470,7 +470,7 @@ function drawPic(p) {
 let SPEC = null;
 async function specDraw(p) {
   const el = $('pSp'); el.hidden = true; el.innerHTML = '';
-  if (!SPEC) try { SPEC = await (await fetch('spec.json?v=2')).json(); } catch (e) { return; }
+  if (!SPEC) try { SPEC = await (await fetch('spec.json?v=3')).json(); } catch (e) { return; }
   if (pOpen !== p) return; const n = String(p.n).toUpperCase(), k = Object.keys(SPEC.s).filter(x => n.startsWith(x + ' ')).sort((a, b) => b.length - a.length)[0], s = k ? SPEC.s[k] : {}, br = String(p.br || '').trim(), c = SPEC.b[br.toUpperCase()];
   if (!k && !c) return; const oil = /yağı$/i.test(p.c || ''), liq = oil || /antifriz/i.test(p.c || ''), vis = oil && (n.match(/\b\d{1,2}W-?\d{1,2}\b/) || [])[0], vol = liq && (String(p.n).match(/(\d+(?:[.,]\d+)?)\s*L\b(?!.*\d\s*L\b)/i) || [])[1];
   const row = (l, v) => v ? `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>` : '';
@@ -610,14 +610,15 @@ $('fPl').addEventListener('submit', async e => {
   api.onUser(u => { if (!u) { USER = null; CARS = []; YZ = null; yzOnv(); yzDraw(); if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(x => ({ id: x.id })) })).catch(() => { }); ME = null; menuOff(); show('vLogin'); return; } start(u); });
 })();
 /* özü yenilənmə: açılanda və ön plana qayıdanda yeni versiya varsa, açıq pəncərə yoxdursa səhifə təzələnir (hər versiya üçün bir dəfə) */
-const verNow = +(new URL(import.meta.url).searchParams.get('v') || 0); let verT = 0;
+const verNow = +(new URL(import.meta.url).searchParams.get('v') || 0); let verT = 0, inT = 0; document.addEventListener('input', () => { inT = Date.now(); }, true);
 async function verChk() {
   if (DEMO && !window.demoVer || !verNow || Date.now() - verT < 6e4) return; verT = Date.now();
   let n = 0; try { n = +((await (await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' })).text()).match(/app\.js\?v=(\d+)/) || [])[1] || 0; } catch (e) { return; }
   if (!(n > verNow)) return; try { if (sessionStorage.getItem('lzVer') === String(n)) return; } catch (e) { return; }
   const go = async () => {
-    if (mOpen || cOpen || pOpen || kNow || !$('kil').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) { setTimeout(go, 3000); return; }
+    const idle = document.hidden || !$('vMain').contains(document.activeElement) || Date.now() - inT > 2e4; // axtarış yerində qalan kursor yenilənməni saxlamasın
+    if (mOpen || cOpen || pOpen || kNow || !$('kil').hidden || (!idle && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ''))) { setTimeout(go, 3000); return; }
     try { sessionStorage.setItem('lzVer', String(n)); await fetch(location.href, { cache: 'reload' }); } catch (e) { return; } location.reload();
   }; go();
 }
-setTimeout(verChk, 1500); document.addEventListener('visibilitychange', () => { if (!document.hidden) verChk(); });
+setTimeout(verChk, 1500); document.addEventListener('visibilitychange', () => { if (!document.hidden) verChk(); }); setInterval(verChk, 3e5);
