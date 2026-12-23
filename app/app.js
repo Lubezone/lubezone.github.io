@@ -333,7 +333,7 @@ const oyat = () => { try { fetch('https://script.google.com/macros/s/AKfycbySUHk
 let yzS = null; const YZI = ['Yağ dəyişmə', 'Filtr dəyişmə', 'Sürətlər qutusu yağı', 'Antifriz', 'Əyləc', 'Baxış', 'Digər'];
 // servisdə hələ olmamış müştəri: maşını özü yazır, sahib təsdiqləyir
 $('cars').addEventListener('submit', e => { if (e.target.id !== 'fNw') return; e.preventDefault(); const pl = $('nwPl').value.toUpperCase().replace(/\s+/g, '').trim(), md = $('nwMd').value.replace(/\s+/g, ' ').trim(), er = $('nwE'); er.hidden = true;
-  if (normPl(pl).length < 4) { er.textContent = 'Nömrə nişanını yazın. Məsələn: 10-AA-123'; er.hidden = false; $('nwPl').focus(); return; } if (md.length < 2) { er.textContent = 'Maşının markasını və modelini yazın.'; er.hidden = false; $('nwMd').focus(); return; }
+  if (normPl(pl).length < 4 || normPl(pl) === '10AA123') { er.textContent = 'Nömrə nişanını yazın. Məsələn: 10-AA-123'; er.hidden = false; $('nwPl').focus(); return; } if (md.length < 2) { er.textContent = 'Maşının markasını və modelini yazın.'; er.hidden = false; $('nwMd').focus(); return; }
   openYz({ plate: pl, id: pl, nw: md }); });
 async function openYz(c) {
   const head = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><div class="vhd"><b>Servisə yazıl</b></div>`;
@@ -583,7 +583,7 @@ function start(u) {
 }
 $('fPl').addEventListener('submit', async e => {
   e.preventDefault(); const pl = normPl($('inPl').value), er = $('ePl'); er.hidden = true;
-  if (pl.length < 4) { er.textContent = 'Nömrə nişanını yazın. Məsələn: 10-AA-123'; er.hidden = false; return; }
+  if (pl.length < 4 || pl === '10AA123') { er.textContent = 'Nömrə nişanını yazın. Məsələn: 10-AA-123'; er.hidden = false; return; }
   const b = $('bPl'); b.disabled = true;
   try {
     const c = await api.carByPlate(pl);
