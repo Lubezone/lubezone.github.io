@@ -172,33 +172,21 @@ document.querySelector('.bar').addEventListener('click', e => {
 });
 const goT = t => document.querySelector('.bar [data-t=' + t + ']').click();
 
-/* xidmətlərimiz: is = servisə yazılanda "Nə edək?" seçimi, c = Məhsullar bölməsindəki kateqoriya */
+/* xidmətlərimiz (ana səhifə): c = Məhsullar bölməsindəki kateqoriya */
 const XID = [
-  { i: '🛢️', t: 'Mühərrik yağının dəyişilməsi', x: 'Yağ və yağ filtri birlikdə dəyişilir. Maşınınıza uyğun yağı seçməyə kömək edirik.', is: 'Yağ dəyişmə', c: 'Mühərrik yağı' },
-  { i: '⚙️', t: 'Sürətlər qutusunun yağının dəyişilməsi', x: 'Qutunun yağı və filtri. Maşınınıza hansı yağın uyğun olduğunu deyirik.', is: 'Sürətlər qutusu yağı', c: 'Sürət qutusu yağı' },
-  { i: '🌬️', t: 'Filtrlərin dəyişilməsi', x: 'Hava, salon və yanacaq filtrləri.', is: 'Filtr dəyişmə', c: 'Hava filtri' },
-  { i: '❄️', t: 'Antifrizin dəyişilməsi', x: 'Mühərrik yayda qızmasın, qışda donmasın.', is: 'Antifriz', c: 'Antifriz' },
+  { i: '🛢️', t: 'Mühərrik yağının dəyişilməsi', x: 'Yağ və yağ filtri birlikdə dəyişilir. Maşınınıza uyğun yağı seçməyə kömək edirik.', c: 'Mühərrik yağı' },
+  { i: '⚙️', t: 'Sürətlər qutusunun yağının dəyişilməsi', x: 'Qutunun yağı və filtri. Maşınınıza hansı yağın uyğun olduğunu deyirik.', c: 'Sürət qutusu yağı' },
+  { i: '🌬️', t: 'Filtrlərin dəyişilməsi', x: 'Hava, salon və yanacaq filtrləri.', c: 'Hava filtri' },
+  { i: '❄️', t: 'Antifrizin dəyişilməsi', x: 'Mühərrik yayda qızmasın, qışda donmasın.', c: 'Antifriz' },
   { i: '🔩', t: 'Ehtiyat hissələrinin satışı', x: 'Yağlar, filtrlər, antifriz və digər mallar. Axtardığınızı tapmasanız, bizə yazın.', c: 'Hamısı', w: 'Salam! Maşınıma ehtiyat hissəsi axtarıram: ' },
 ];
 function xidDraw() {
-  $('xid').innerHTML = XID.map((s, i) => `<div class="card xd"><span class="xi" aria-hidden="true">${s.i}</span><div><h3>${s.t}</h3><p>${s.x}</p><div class="xb">${s.is ? `<button type="button" class="pri" data-xy="${i}">📅 Yazıl</button>` : `<a class="wa" href="${waUrl(s.w)}" target="_blank" rel="noopener">WhatsApp</a>`}<button type="button" class="ghost" data-xc="${i}">Mallara bax</button></div></div></div>`).join('');
+  $('xid').innerHTML = XID.map((s, i) => `<div class="card xd"><span class="xi" aria-hidden="true">${s.i}</span><div><h3>${s.t}</h3><p>${s.x}</p><div class="xb">${!s.w ? '' : `<a class="wa" href="${waUrl(s.w)}" target="_blank" rel="noopener">WhatsApp</a>`}<button type="button" class="ghost" data-xc="${i}">Mallara bax</button></div></div></div>`).join('');
 }
-function xidYz(is) {
-  if (!CARS.length || !ME || !ME.ph) { // maşını olmayan: əlavə etsin; servisdə ilk dəfədirsə, WhatsApp
-    $('cBody').innerHTML = `<h3 id="cName">Servisə yazıl</h3><p>Tətbiqdən yazılmaq üçün əvvəlcə maşınınızı əlavə edin.</p><button type="button" class="pri" data-xadd>Maşınımı əlavə et</button><p class="mut" style="margin:18px 0 0">Servisimizdə ilk dəfəsiniz? Bizə yazın, vaxtı birlikdə seçək.</p><a class="wa" style="margin-top:8px" href="${waUrl('Salam! ' + is + ' üçün yazılmaq istəyirəm.')}" target="_blank" rel="noopener">WhatsApp ilə yaz</a>`;
-    cOpen = true; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, ''); return; }
-  if (!YZON) { window.open(waUrl('Salam! ' + is + ' üçün yazılmaq istəyirəm.'), '_blank', 'noopener'); return; }
-  if (CARS.length === 1) { openYz(CARS[0], is); return; }
-  $('cBody').innerHTML = `<h3 id="cName">Hansı maşın?</h3>${CARS.map((c, i) => `<button type="button" class="pr" data-xm="${i}"><div><div class="n">${esc(c.plate || c.id)}</div><small>${esc([c.mk, c.md].filter(Boolean).join(' '))}</small></div><div class="r">›</div></button>`).join('')}`;
-  $('cBody').dataset.is = is; cOpen = true; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
-}
-$('hYz').onclick = () => xidYz('Yağ dəyişmə');
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goT(b.dataset.go); });
 const homeTip = () => { $('hTip').hidden = !!(ME && ME.st !== 'redd' && CARS.length); };
 $('xid').addEventListener('click', e => { const q = s => e.target.closest(s); let b;
-  if ((b = q('[data-xy]'))) xidYz(XID[+b.dataset.xy].is);
-  else if ((b = q('[data-xc]'))) { const c = XID[+b.dataset.xc].c; cat = c; N = 40; $('q').value = ''; const had = $('cats').children.length; goT('tShop'); if (had) { [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === c)); drawShop(); } } });
-$('cBody').addEventListener('click', e => { if (e.target.closest('[data-xadd]')) { window.addEventListener('popstate', () => setTimeout(() => { goT('tCars'); (!$('fReq').hidden ? $('inPhone') : $('inPl')).focus(); }, 0), { once: true }); closeCar(); return; } const b = e.target.closest('[data-xm]'); if (!b) return; const c = CARS[+b.dataset.xm], is = $('cBody').dataset.is; window.addEventListener('popstate', () => setTimeout(() => openYz(c, is), 0), { once: true }); closeCar(); });
+  if ((b = q('[data-xc]'))) { const c = XID[+b.dataset.xc].c; cat = c; N = 40; $('q').value = ''; const had = $('cats').children.length; goT('tShop'); if (had) { [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === c)); drawShop(); } } });
 
 /* yağ dəyişmə vaxtının təxmini: əvvəlki gəlişlərə görə gündəlik yürüş (azı 20 gün fərqli iki gəliş), yoxdursa gündə 77 km (köhnə tarixçənin medianı); müştəri indiki yürüşü yazıbsa, ondan */
 const DAY = 864e5, toKm = (v, u) => v == null || v === '' ? null : +v * (u === 'mi' ? 1.609344 : 1);
@@ -338,14 +326,14 @@ const yzOnv = () => { if (yzUn) yzUn(); yzUn = null; if (YZ && !YZ.off) { const 
 async function yzLoad() { try { YZON = await api.yzOn(); YZ = await api.yzMine(USER.uid); yzOnv(); } catch (e) { } }
 const oyat = () => { try { fetch('https://script.google.com/macros/s/AKfycbySUHkih-kw8ORXdLa7mXv8R1PzuJVhaU4WWcKmp4-Ovznh_Doi2k_sIeZq0X7rFFyamw/exec?t=' + Date.now(), { mode: 'no-cors', keepalive: true, cache: 'no-store' }).catch(() => { }); } catch (e) { } }; // bildiriş göndərəni dərhal oyadır (yoxsa dəqiqədə bir baxır)
 let yzS = null; const YZI = ['Yağ dəyişmə', 'Filtr dəyişmə', 'Sürətlər qutusu yağı', 'Antifriz', 'Əyləc', 'Baxış', 'Digər'];
-async function openYz(c, is0) {
+async function openYz(c) {
   const head = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><div class="vhd"><b>Servisə yazıl</b></div>`;
   $('cBody').innerHTML = head + '<div class="empty">Yüklənir…</div>'; cOpen = c; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
   if (YZ && !YZ.off && YZ.t > Date.now()) { $('cBody').innerHTML = head + `<p>Sizin yazılmanız var: <b>${esc(yzTx(YZ.t))}</b> (${YZ.st === 'ok' ? 'təsdiqlənib' : 'təsdiq gözləyir'}). Vaxtı dəyişmək üçün əvvəlcə onu ləğv edin.</p>`; return; }
   let busy; try { busy = new Set(await api.yzBusy()); } catch (x) { if (cOpen === c) $('cBody').innerHTML = head + '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
   if (cOpen !== c) return; const d0 = Math.floor((Date.now() + BK) / DAY) * DAY - BK, days = [];
   for (let i = 0; i < 14; i++) { const S = []; for (let k = 18; k < 36; k++) { const t = d0 + i * DAY + k * HALF; if (t > Date.now() + 36e5) S.push({ t, b: busy.has(t) }); } if (S.length) days.push(S); }
-  yzS = { c, head, days, di: Math.max(0, days.findIndex(S => S.some(x => !x.b))), t: 0, is: is0 || YZI[0] }; yzForm();
+  yzS = { c, head, days, di: Math.max(0, days.findIndex(S => S.some(x => !x.b))), t: 0, is: YZI[0] }; yzForm();
 }
 function yzForm(err) {
   const { days, di, t, is, head } = yzS;
