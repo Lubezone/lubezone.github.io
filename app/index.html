@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#00463c">
 <title>Lubezone</title>
-<link rel="stylesheet" href="app.css?v=30">
+<link rel="stylesheet" href="app.css?v=31">
 </head>
 <body>
 <div id="app">
@@ -46,7 +46,8 @@
           <button type="button" role="menuitem" data-m="prof">Profilim</button>
           <button type="button" role="menuitem" data-m="phone">Nömrəni dəyiş</button>
           <button type="button" role="menuitem" data-m="cars">Maşınlarımı dəyiş</button>
-          <button type="button" role="menuitem" data-m="rem" id="mRem" hidden>Xatırlatma</button>
+          <button type="button" role="menuitem" data-m="kmp" id="mKmp" hidden>Kampaniyalar</button>
+          <button type="button" role="menuitem" data-m="rem" id="mRem" hidden>Bildirişlər</button>
           <button type="button" role="menuitem" id="bSale" hidden>İdarəetmə</button>
           <button type="button" role="menuitem" id="bOut">Çıxış</button>
         </div></div>
@@ -108,8 +109,13 @@
     <div class="pic" id="pPic"></div><h3 id="pName"></h3><div class="pp" id="pPrice"></div><a class="wa" id="pWa" target="_blank" rel="noopener">WhatsApp ilə soruş</a>
   </div></div>
 
+  <div class="pd kd" id="kD" role="dialog" aria-modal="true" aria-labelledby="kT" hidden><div class="pb">
+    <button class="px" id="kC" type="button" aria-label="Bağla">✕</button>
+    <div class="kp" id="kP" hidden></div><h3 id="kT"></h3><p id="kX"></p><p class="mut" id="kU"></p><a class="wa" id="kW" target="_blank" rel="noopener">WhatsApp ilə soruş</a>
+  </div></div>
+
   <div id="load" class="load"><div class="spin"></div></div>
 </div>
-<script type="module" src="app.js?v=30"></script>
+<script type="module" src="app.js?v=31"></script>
 </body>
 </html>

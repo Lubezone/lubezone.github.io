@@ -86,6 +86,8 @@ async function firebaseApi() {
     yzWatch(t, cb) { return F.onSnapshot(F.doc(db, 'yazilma', String(t)), { includeMetadataChanges: true }, d => { if (!d.metadata.fromCache && !d.metadata.hasPendingWrites) cb(d.exists() ? d.data() : { t, off: 1 }); }, e => { if (e && e.code === 'permission-denied') cb({ t, off: 1 }); }); },
     async yzBook(o) { const b = F.writeBatch(db), id = String(o.t); b.set(F.doc(db, 'yazilma', id), o); b.set(F.doc(db, 'yz_dolu', id), { t: o.t }); b.set(F.doc(db, 'yz_me', o.uid), { t: o.t }); await b.commit(); },
     async yzCancel(uid, t) { const b = F.writeBatch(db); if (t) { b.delete(F.doc(db, 'yazilma', String(t))); b.delete(F.doc(db, 'yz_dolu', String(t))); } b.set(F.doc(db, 'yz_me', uid), { t: 0 }); await b.commit(); },
+    async kmp() { const d = await F.getDoc(F.doc(db, 'dukan', 'kampaniya')); return d.exists() ? (d.data().L || []) : []; },
+    async kmpPic(id) { const d = await F.getDoc(F.doc(db, 'dukan', 'kmp_' + id)); return d.exists() ? (d.data().d || '') : ''; },
     // telefon bildirişləri: sahib cihaz_s/{cihaz}, müştəri cihaz/{uid}
     async tokSave(own, tk) { await F.setDoc(own ? F.doc(db, 'cihaz_s', tk.slice(-60)) : F.doc(db, 'cihaz', auth.currentUser.uid), own ? { k: tk, e: auth.currentUser.email, c: Date.now() } : { k: tk, c: Date.now() }); },
     async tokDel(own, tk) { await F.deleteDoc(own ? F.doc(db, 'cihaz_s', tk.slice(-60)) : F.doc(db, 'cihaz', auth.currentUser.uid)); },
@@ -123,7 +125,7 @@ function demoApi() {
     async photos() { return {}; },
     async isOwner() { return sessionStorage.getItem('demoOwner') === '1'; },
     async photo() { return ''; },
-    async tokSave(own, tk) { window.demoTok = [own, tk]; }, async tokDel() { window.demoTok = null; }, async yzOn() { return true; }, async yzBusy() { return (window.demoBusy || []).concat(this._b ? [this._b.t] : []); }, async yzMine() { return this._b || null; }, yzWatch(t, cb) { window.demoYz = cb; return () => { }; }, async yzBook(o) { if (window.demoTaken) throw { code: 'permission-denied' }; this._b = o; }, async yzCancel() { this._b = null; },
+    async kmp() { return window.demoKmp || []; }, async kmpPic() { return window.demoPic || ''; }, async tokSave(own, tk) { window.demoTok = [own, tk]; }, async tokDel() { window.demoTok = null; }, async yzOn() { return true; }, async yzBusy() { return (window.demoBusy || []).concat(this._b ? [this._b.t] : []); }, async yzMine() { return this._b || null; }, yzWatch(t, cb) { window.demoYz = cb; return () => { }; }, async yzBook(o) { if (window.demoTaken) throw { code: 'permission-denied' }; this._b = o; }, async yzCancel() { this._b = null; },
     async bonus() { return window.demoBonus || { on: true, n: 3, t: '10% endirim', pc: 10, from: Date.now() - 200 * 864e5 }; },
     async shop() { return { ad: 'Lubezone', unvan: 'Ünvan burada yazılacaq', tel: '+994 50 000 00 00', saat: 'Hər gün 09:00–19:00', xerite: '' }; },
     async signOut() { sessionStorage.removeItem('demoIn'); sessionStorage.removeItem('demoReq'); sessionStorage.removeItem('demoMode'); }
@@ -191,7 +193,7 @@ const remSet = async on => { try { on ? localStorage.removeItem('lzRemOff') : lo
 async function remDraw(asked) {
   let p = 'denied'; try { p = (await LN.checkPermissions()).display; } catch (e) { } if (mOpen !== 'rem') return;
   const on = p === 'granted' && !remOff();
-  $('mInfo').innerHTML = `<p style="margin:0">Vəziyyət: <b>${on ? 'açıqdır' : 'bağlıdır'}</b></p><p class="mut">${on ? 'Yağ dəyişmə vaxtı yaxınlaşanda bildiriş gələcək. Ayda bir dəfə də yürüşə baxmağı xatırladacağıq.' : 'Bildiriş gəlmir. Açsanız, yağ dəyişmə vaxtı yaxınlaşanda sizə xəbər verəcəyik.'}</p>${asked && !on ? '<p class="err">Telefon icazə vermədi. Telefonun ayarlarında Lubezone üçün bildirişləri açın.</p>' : ''}<button type="button" class="${on ? 'ghost wide' : 'pri'}" data-rem="${on ? 0 : 1}">${on ? 'Xatırlatmanı bağla' : 'Xatırlatmanı aç'}</button>`;
+  $('mInfo').innerHTML = `<p style="margin:0">Yağ dəyişmə xatırlatması: <b>${on ? 'açıqdır' : 'bağlıdır'}</b></p><p class="mut">${on ? 'Yağ dəyişmə vaxtı yaxınlaşanda bildiriş gələcək. Ayda bir dəfə də yürüşə baxmağı xatırladacağıq.' : 'Bildiriş gəlmir. Açsanız, yağ dəyişmə vaxtı yaxınlaşanda sizə xəbər verəcəyik.'}</p>${asked && !on ? '<p class="err">Telefon icazə vermədi. Telefonun ayarlarında Lubezone üçün bildirişləri açın.</p>' : ''}<button type="button" class="${on ? 'ghost wide' : 'pri'}" data-rem="${on ? 0 : 1}">${on ? 'Xatırlatmanı bağla' : 'Xatırlatmanı aç'}</button>${FM && p === 'granted' ? `<p style="margin:22px 0 0">Kampaniya xəbərləri: <b>${kOff() ? 'bağlıdır' : 'açıqdır'}</b></p><button type="button" class="ghost wide" data-koff="${kOff() ? 0 : 1}">${kOff() ? 'Kampaniya xəbərlərini aç' : 'Kampaniya xəbərlərini bağla'}</button>` : ''}`;
 }
 async function remind(ask) {
   const box = $('rem'); $('mRem').hidden = !LN; if (!LN || remOff()) { box.hidden = true; return; }
@@ -223,10 +225,29 @@ async function pushReg(own, ask) {
   } catch (e) { console.warn('push', e); }
 }
 if (FM) {
-  FM.addListener('notificationActionPerformed', e => { const d = e.notification?.data || {}; if (d.sehife === 'yazilma') location.href = '../satis/#yazilma'; else if (d.sehife === 'cavab') { document.querySelector('.bar [data-t=tCars]').click(); if (USER) yzLoad().then(yzDraw); } });
+  FM.addListener('notificationActionPerformed', e => { const d = e.notification?.data || {}; if (d.sehife === 'yazilma') location.href = '../satis/#yazilma'; else if (d.sehife === 'kampaniya') { const go = () => $('vMain').hidden ? setTimeout(go, 600) : kLoad(d.id); go(); } else if (d.sehife === 'cavab') { document.querySelector('.bar [data-t=tCars]').click(); if (USER) yzLoad().then(yzDraw); } });
   FM.addListener('notificationReceived', e => { const n = e.notification || {}; if (LN && n.title) LN.schedule({ notifications: [{ id: nid('fm' + Date.now()), title: n.title, body: n.body || '', channelId: 'yazilma', isExactNotification: false, extra: n.data || {}, schedule: { at: new Date(Date.now() + 500), allowWhileIdle: true } }] }).catch(() => { }); if (USER) yzLoad().then(yzDraw); });
   if (LN) LN.addListener('localNotificationActionPerformed', e => { if (e.notification?.extra?.sehife === 'yazilma') location.href = '../satis/#yazilma'; });
 }
+
+/* kampaniyalar: tətbiq açılanda oxunmayan kampaniya ekrana çıxır, ✕ basılanda bir də çıxmır; hamısı ⋮ → Kampaniyalar */
+let KMP = [], kNow = null;
+const kSeen = () => { try { return JSON.parse(localStorage.getItem('lzKmp') || '[]'); } catch (e) { return []; } }, kKey = k => k.id + ':' + (k.v || 1);
+const kFmt = t => { const x = new Date(t + 144e5); return String(x.getUTCDate()).padStart(2, '0') + '.' + String(x.getUTCMonth() + 1).padStart(2, '0') + '.' + x.getUTCFullYear(); };
+function kShow(k) {
+  kNow = k; $('kT').textContent = k.t; $('kX').textContent = k.x || ''; $('kU').textContent = k.u ? kFmt(k.u) + ' tarixinədək' : ''; const p = $('kP'); p.hidden = true; p.replaceChildren();
+  $('kW').href = waUrl('Salam! "' + k.t + '" kampaniyası haqqında soruşmaq istəyirəm.');
+  $('kD').hidden = false; document.body.style.overflow = 'hidden'; $('kC').focus(); history.pushState({ k: 1 }, '');
+  if (k.p) api.kmpPic(k.id).then(d => { if (kNow === k && /^data:image\/(jpeg|png|webp);base64,/.test(d)) { const im = new Image(); im.alt = ''; im.src = d; p.replaceChildren(im); p.hidden = false; } }).catch(() => { });
+}
+const hideK = () => { const k = kNow; kNow = null; $('kD').hidden = true; if (!cOpen && !mOpen && !pOpen) document.body.style.overflow = ''; if (k) try { localStorage.setItem('lzKmp', JSON.stringify([...new Set([...kSeen(), kKey(k)])].slice(-60))); } catch (e) { } setTimeout(kNext, 350); };
+const closeK = () => { if (kNow) history.back(); };
+function kNext() { if (kNow || cOpen || mOpen || pOpen || $('vMain').hidden) return; const S = new Set(kSeen()), k = KMP.find(x => !S.has(kKey(x))); if (k) kShow(k); }
+async function kLoad(id) { try { const now = Date.now(); KMP = (await api.kmp()).filter(k => k.on && k.t && (!k.f || k.f <= now) && (!k.u || k.u + DAY > now)); } catch (e) { return; } $('mKmp').hidden = !KMP.length; const k = id && KMP.find(x => x.id === id); if (k && !kNow) kShow(k); else kNext(); }
+$('kC').onclick = closeK; $('kD').addEventListener('click', e => { if (e.target.id === 'kD') closeK(); });
+/* kampaniya bildirişləri: "hami" mövzusuna yazılma */
+const kOff = () => { try { return localStorage.getItem('lzKmpOff') === '1'; } catch (e) { return false; } };
+async function kSub() { if (!FM) return; try { if ((await FM.checkPermissions()).receive !== 'granted') return; await FM.createChannel({ id: 'kampaniya', name: 'Kampaniyalar', description: 'Endirim və kampaniya xəbərləri', importance: 4 }); if (kOff()) await FM.unsubscribeFromTopic({ topic: 'hami' }); else await FM.subscribeToTopic({ topic: 'hami' }); } catch (e) { console.warn('topic', e); } }
 
 /* maşınlar */
 let CARS = [], BON = null, YZ = null, YZON = false;
@@ -366,10 +387,10 @@ async function openP(p) {
 }
 const hideP = () => { pOpen = null; $('pD').hidden = true; if (!cOpen) document.body.style.overflow = ''; };
 const closeP = () => { if (pOpen) history.back(); };
-window.addEventListener('popstate', () => { if (pOpen) { hideP(); return; } if (cOpen) hideCar(); if (mOpen) hideM(); });
+window.addEventListener('popstate', () => { if (kNow) { hideK(); return; } if (pOpen) { hideP(); return; } if (cOpen) hideCar(); if (mOpen) hideM(); });
 $('prods').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) openP(SHOWN[+b.dataset.p]); });
 $('pX').onclick = closeP; $('pD').addEventListener('click', e => { if (e.target.id === 'pD') closeP(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (pOpen) closeP(); else { closeCar(); closeM(); } menuOff(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (kNow) closeK(); else if (pOpen) closeP(); else { closeCar(); closeM(); } menuOff(); } });
 
 /* əlaqə */
 async function loadInfo() {
@@ -415,11 +436,12 @@ $('avF').onchange = async () => { const f = $('avF').files[0]; $('avF').value = 
 let mOpen = '', kmCar = null;
 function openM(k) {
   const reg = ME && ME.st !== 'redd';
-  if (k !== 'prof' && k !== 'rem' && k !== 'km' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); if (!$('fReq').hidden) $('inPhone').focus(); return; }
-  mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım', rem: 'Xatırlatma', km: 'İndiki yürüş' }[k];
+  if (k !== 'prof' && k !== 'rem' && k !== 'kmp' && k !== 'km' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); if (!$('fReq').hidden) $('inPhone').focus(); return; }
+  mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım', rem: 'Bildirişlər', kmp: 'Kampaniyalar', km: 'İndiki yürüş' }[k];
   if (k === 'km') { const d = due(kmCar); $('mInfo').innerHTML = `<form id="fKm" class="login" novalidate><p class="mut">${esc(d.plate)}: spidometrdə yazılan rəqəm. Son servisdə ${fmtKm(d.v.km, d.v.ku)} idi.</p><label for="inKm">Yürüş, ${d.v.ku === 'mi' ? 'mil' : 'km'}</label><input id="inKm" type="text" inputmode="numeric" autocomplete="off" maxlength="9" value="${d.my ? d.my.km : ''}"><p class="err" id="eKm" hidden></p><button class="pri" type="submit">Yadda saxla</button></form>`; } if (k === 'rem') remDraw();
   if (k === 'prof') { const row = (l, v) => `<div class="w"><span>${l}</span>${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="avb"><button type="button" class="av big" data-av aria-label="Şəkil seç"></button><div><button type="button" class="ghost" data-av>Şəkil seç</button><button type="button" class="lnk" id="avX" hidden>Şəkli sil</button></div></div><p class="err" id="avE" hidden></p><div class="cg">${row('Ad', USER.displayName)}${row('E-poçt', USER.email)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '')}${row('Maşınlarım', CARS.map(c => c.plate || c.id).join(', '))}</div>`; avDraw(); }
   if (k === 'phone') { $('mInfo').innerHTML = `<p class="mut">İndiki nömrə: <b>${esc(nice(ME.ph))}</b></p>`; $('mForm').append($('fReq')); $('fReq').hidden = false; }
+  if (k === 'kmp') $('mInfo').innerHTML = KMP.map((x, i) => `<button type="button" class="pr" data-kmp="${i}"><div><div class="n">${esc(x.t)}</div>${x.u ? `<small>${kFmt(x.u)} tarixinədək</small>` : ''}</div><div class="r">›</div></button>`).join('') || '<p class="mut">Hazırda kampaniya yoxdur.</p>';
   if (k === 'cars') { carList(); $('mForm').append($('fPl')); $('fPl').hidden = false; $('ePl').hidden = true; }
   $('mD').hidden = false; document.body.style.overflow = 'hidden'; $('mX').focus(); history.pushState({ m: 1 }, '');
 }
@@ -433,18 +455,20 @@ $('mInfo').addEventListener('submit', e => { if (e.target.id !== 'fKm') return; 
   if (!n || n < d.v.km) { er.textContent = 'Rəqəm son servisdəkindən (' + fmtKm(d.v.km, d.v.ku) + ') az ola bilməz.'; er.hidden = false; return; }
   if (n - d.v.km > 60000) { er.textContent = 'Rəqəm çox böyükdür. Yenidən yoxlayın.'; er.hidden = false; return; }
   const A = kmAll(); A[normPl(kmCar.plate || kmCar.id)] = { v: d.v.t, t: Date.now(), km: n }; try { localStorage.setItem('lzKm_' + USER.uid, JSON.stringify(A)); } catch (x) { } closeM(); drawCars(CARS); });
-$('mInfo').addEventListener('click', e => { const rb = e.target.closest('[data-rem]'); if (rb) { rb.disabled = true; remSet(rb.dataset.rem === '1'); return; }
+$('mInfo').addEventListener('click', e => { const kb = e.target.closest('[data-kmp]'); if (kb) { kShow(KMP[+kb.dataset.kmp]); return; }
+  const ko = e.target.closest('[data-koff]'); if (ko) { try { ko.dataset.koff === '1' ? localStorage.setItem('lzKmpOff', '1') : localStorage.removeItem('lzKmpOff'); } catch (x) { } kSub(); remDraw(); return; }
+  const rb = e.target.closest('[data-rem]'); if (rb) { rb.disabled = true; remSet(rb.dataset.rem === '1'); return; }
   if (e.target.closest('[data-av]')) { $('avF').click(); return; } if (e.target.closest('#avX')) { localStorage.removeItem('lzAv_' + USER.uid); avDraw(); return; }
   const b = e.target.closest('[data-rm]'); if (!b) return; const pl = normPl(CARS[+b.dataset.rm].plate || CARS[+b.dataset.rm].id);
   setHid([...new Set([...hidPl(), pl])]); drawCars(CARS.filter((_, i) => i !== +b.dataset.rm)); });
 /* sahib: satış proqramı və ya müştəri görünüşü */
 $('oSale').onclick = () => { location.href = '../satis/'; };
-$('oCust').onclick = () => show('vMain');
+$('oCust').onclick = () => { show('vMain'); kLoad(); };
 $('bSale').onclick = () => show('vOwner');
 $('oOut').onclick = () => $('bOut').click();
 function start(u) {
   USER = u; { const ad = String(u.displayName || '').trim().split(/\s+/)[0]; $('who').textContent = ad ? 'Salam, ' + ad : 'Salam!'; } $('bSale').hidden = true; avDraw();
-  show('vMain'); api.isOwner().then(o => { if (o && USER === u) { $('bSale').hidden = false; $('oWho').textContent = u.email || ''; show('vOwner'); } if (USER === u) pushReg(!!o, !!o); }); if (unMe) unMe();
+  show('vMain'); api.isOwner().then(o => { if (o && USER === u) { $('bSale').hidden = false; $('oWho').textContent = u.email || ''; show('vOwner'); } if (USER !== u) return; let ask = !!o; if (!o) { try { ask = !localStorage.getItem('lzAsk'); localStorage.setItem('lzAsk', '1'); } catch (e) { } } pushReg(!!o, ask).then(() => { kSub(); if (!o) remind().catch(() => { }); }); if (!o) kLoad(); }); if (unMe) unMe();
   unMe = api.watchMe(u.uid, me => {
     const req = $('fReq'), w = $('wait'), box = $('cars'), add = $('fPl');
     if (me === undefined) { req.hidden = true; w.hidden = true; add.hidden = true; box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
