@@ -67,7 +67,13 @@
   function allSvc(){const o={};for(const d of Object.values(LZ.hist||{})){let L;try{L=JSON.parse(d.d||'[]')}catch(e){continue}
       for(const [no,t,pl,car,km,,tot,,dm,it] of L)o['ax'+no]={t,items:(it||[]).map(([k,n,p,lit])=>({k,n,p:+p||0,q:1,lit})),dm:+dm||0,total:tot,svc:{plate:pl,car:car||'',km}}}
     const del=new Set((LZ.cfg&&LZ.cfg.hdel&&LZ.cfg.hdel.ids)||[]);for(const [id,s] of Object.entries(LZ.sales||{}))o[id]=s;for(const id of del)delete o[id];return o}
-  function csBuild(){const cars={};
+  /* maşına uyğun mallar: hər növ üzrə sonuncu qoyulan mal və kataloqdakı qarşılığı (filtr: eyni mal + ortaq OEM kodu; yağ: eyni yağ, istənilən həcm) */
+  const UYK=['oil','of','af','cf','ff','gbf','gbo'],nk=x=>String(x||'').toLowerCase().replace(/İ/g,'i').replace(/[^a-z0-9]/g,''),
+    oilK=n=>nk(String(n||'').replace(/\([^)]*\)/g,' ').replace(/\d+(?:[.,]\d+)?\s*(?:ml|litr|ltr|lt|l)(?![a-z])/gi,' ')),oemK=p=>[...String(p.oem||'').split(/[,;\n]+/),p.k].map(nk).filter(x=>x.length>=5);
+  function uyMap(){const N={},O={},C={};for(const [id,p] of Object.entries(LZ.products||{})){if(!p||!p.n||!(+p.p>0))continue;N[nk(p.n)]=id;if(p.c===CATN.oil||p.c===CATN.gbo)(O[p.c+oilK(p.n)]=O[p.c+oilK(p.n)]||[]).push(id);else for(const x of oemK(p))(C[p.c+x]=C[p.c+x]||[]).push(id)}return {N,O,C}}
+  function uyFor(k,i,M){const P=LZ.products||{},c=CATN[k],me=P[i.id]&&+P[i.id].p>0?i.id:M.N[nk(i.n)];let L=[];if(k==='oil'||k==='gbo')L=M.O[c+oilK(me?P[me].n:i.n)]||[];else if(me&&P[me].c===c)L=[me,...oemK(P[me]).flatMap(x=>M.C[c+x]||[])];
+    L=[...new Set(L)].filter(x=>P[x]&&P[x].c===c);return L.sort((a,b)=>(b===me)-(a===me)||P[a].p-P[b].p).slice(0,12)}
+  function csBuild(){const cars={},UM=uyMap();
     for(const s of Object.values(allSvc())){if(!s||!s.svc||!s.svc.plate)continue;const k=normPl(s.svc.plate);if(!k)continue;
       const c=cars[k]=cars[k]||{plate:prettyPl(s.svc.plate),mk:'',md:'',yr:null,visits:[],lt:0,pt:0,ph:'',pk:'',pkt:0};const v=s.svc,ph=normPh(v.ph);
       if(ph&&s.t>=c.pt){c.pt=s.t;c.ph=ph}
@@ -75,6 +81,7 @@
       if(s.t>=c.lt){c.lt=s.t;if(v.mk||v.md){c.mk=v.mk||'';c.md=v.md||''}else if(v.car&&!c.mk)c.mk=v.car;if(v.yr)c.yr=v.yr}
       if(v.vin&&s.t>=(c.vt||0)){c.vt=s.t;c.vin=v.vin}
       const its=s.items||[],lab=r2(its.filter(isLab).reduce((a,i)=>a+(+i.p||0)*(+i.q||1),0)),vis={t:s.t,items:its.map(itemRow).filter(Boolean)};
+      for(const i of its)if(UYK.includes(i.k)&&!i.own&&nk(i.n).length>2&&!/^\+/.test(String(i.n))){const u=c.uy=c.uy||{};if(!u[i.k]||s.t>=u[i.k].t)u[i.k]={t:s.t,i}}
       if(lab>0)vis.lab=lab;if(+s.dm>0)vis.dm=r2(s.dm);if(s.total!=null)vis.tot=r2(s.total);if(v.km!=null&&v.km!=='')vis.km=+v.km;if(v.next!=null&&v.next!=='')vis.nx=+v.next;
       if(v.ku==='mi')vis.ku='mi';{const nu=('nu' in v)?v.nu:v.ku;if(nu==='mi')vis.nu='mi'}if(v.ko)vis.ko=v.ko;if(v.nko&&v.next)vis.nko=v.nko;c.visits.push(vis)}
     for(const [k,c] of Object.entries(cars)){const o=(LZ.cfg||{})['car_'+k];if(!o)continue;if((o.mk||o.md)&&o.t>=c.lt){c.mk=o.mk||'';c.md=o.md||''}else if(!c.mk){c.mk=o.mk||'';c.md=o.md||''}if(o.yr&&(o.t>=c.lt||!c.yr))c.yr=o.yr;if(o.vin&&o.t>=(c.vt||0))c.vin=o.vin;const p=normPh(o.ph);if(p&&o.t>=c.pt)c.ph=p}
@@ -82,10 +89,11 @@
     for(const [k,c] of Object.entries(cars)){const a=PC[k];const pk=a&&a.t>=c.pkt?a.pk:c.pk;const pph=PK[pk]?normPh(PK[pk].ph):'';
       let ph=OV[k]&&Array.isArray(OV[k].ph)?OV[k].ph.map(normPh).filter(Boolean):[c.ph,pph].filter(Boolean);ph=[...new Set(ph)].sort();
       c.ph=ph;c.pkN=PK[pk]?PK[pk].n:'';if(!ph.length)continue;c.visits.sort((x,y)=>y.t-x.t);
-      out['masinlar/'+k]={plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,vin:c.vin||'',ph,visits:c.visits}}
+      const uy=UYK.filter(x=>c.uy&&c.uy[x]).map(x=>({c:CATN[x],m:String(c.uy[x].i.n).trim(),t:c.uy[x].t,i:uyFor(x,c.uy[x].i,UM)})).filter(u=>u.i.length||(/\d/.test(u.m)&&u.c!==CATN.gbo));
+      out['masinlar/'+k]={plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,vin:c.vin||'',ph,visits:c.visits,uy}}
     const items=Object.entries(LZ.products||{}).filter(([,p])=>p&&p.n&&+p.p>0).map(([i,p])=>({i,n:p.n,c:p.c||'',br:p.br||'',p:r2(p.p),v:+p.s>0})).sort((a,b)=>a.n.localeCompare(b.n,'az'));
     for(const [uid,m] of Object.entries(LZ.musteri||{})){if(!m||m.st!=='tesdiq')continue;const ph=normPh(m.ph);if(!ph)continue;
-      const L=Object.keys(out).filter(p=>p.startsWith('masinlar/')&&out[p].ph.includes(ph)).map(p=>{const c=out[p];return {plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,vin:c.vin||'',visits:c.visits}});
+      const L=Object.keys(out).filter(p=>p.startsWith('masinlar/')&&out[p].ph.includes(ph)).map(p=>{const c=out[p];return {plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,vin:c.vin||'',visits:c.visits,uy:c.uy}});
       out['mm/'+uid]={ph,cars:L}}
     out['katalog/hamisi']={items};return {out,cars}}
   const hsh=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};

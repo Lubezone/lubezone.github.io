@@ -85,7 +85,7 @@ function demoApi() {
     async request(u, ph) { sessionStorage.setItem('demoReq', ph); location.reload(); },
     async cars() {
       return [
-        { id: '10-AA-001', plate: '10-AA-001', mk: 'Toyota', md: 'Camry', yr: 2018, vin: 'NUMUNE00000000001', visits: [
+        { id: '10-AA-001', plate: '10-AA-001', mk: 'Toyota', md: 'Camry', uy: [{ c: 'Mühərrik yağı', m: 'RAVENOL FO 5W-30 4L', t: now - 20 * day, i: ['d2'] }, { c: 'Yağ filtri', m: 'MANN W 712/75', t: now - 20 * day, i: ['d5'] }, { c: 'Hava filtri', m: 'BOSCH F 026 400 220', t: now - 20 * day, i: ['d6'] }], yr: 2018, vin: 'NUMUNE00000000001', visits: [
           { t: now - 20 * day, km: 128400, nx: 138400, items: [{ c: 'Mühərrik yağı', n: 'Mühərrik yağı: RAVENOL HLS 5W-30', m: 'RAVENOL HLS 5W-30', x: '4.5 L', s: 83 }, { c: 'Yağ filtri', n: 'Yağ filtri: MANN W 712/75', m: 'MANN W 712/75', s: 15 }, { c: 'Hava filtri', n: 'Hava filtri: BOSCH F 026 400 220', m: 'BOSCH F 026 400 220', s: 20 }], lab: 10, dm: 8, tot: 120 },
           { t: now - 190 * day, km: 118650, nx: 128650, items: ['Mühərrik yağı 5W-30 — 4.5 L', 'Yağ filtri', 'Salon filtri'] },
           { t: now - 380 * day, km: 108900, nx: 118900, items: ['Mühərrik yağı 5W-30 — 4.5 L', 'Yağ filtri'] }] },
@@ -98,7 +98,7 @@ function demoApi() {
         ['RAVENOL FO 5W-30 4L', 'Mühərrik yağı', 'RAVENOL', 95, 1], ['PETRONAS SYNTIUM 7000 0W-20 4L', 'Mühərrik yağı', 'PETRONAS', 88, 0],
         ['SHELL HELIX ULTRA 5W-40 4L', 'Mühərrik yağı', 'SHELL', 79, 1], ['MANN W 712/75', 'Yağ filtri', 'MANN', 14, 1],
         ['BOSCH F 026 400 220', 'Hava filtri', 'BOSCH', 22, 0], ['MANN CUK 2939', 'Salon filtri', 'MANN', 28, 1]];
-      return { items: L.map(([n, c, br, p, v]) => ({ n, c, br, p, v })) };
+      return { items: L.map(([n, c, br, p, v], i) => ({ i: 'd' + i, n, c, br, p, v })) };
     },
     async photos() { return {}; },
     async isOwner() { return sessionStorage.getItem('demoOwner') === '1'; },
@@ -141,7 +141,7 @@ document.querySelector('.bar').addEventListener('click', e => {
   document.querySelectorAll('.bar button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.tab').forEach(t => t.hidden = t.id !== b.dataset.t);
   window.scrollTo({ top: 0 });
-  if (b.dataset.t === 'tShop' && !CAT) loadShop();
+  if (b.dataset.t === 'tShop' && !$('cats').children.length) loadShop();
   if (b.dataset.t === 'tInfo') loadInfo();
 });
 
@@ -197,9 +197,10 @@ function drawCars(L) {
   const box = $('cars');
   if (!L.length) { box.innerHTML = '<div class="card empty">Sizin nömrənizə bağlı maşın hələ yoxdur.<br>Yuxarıda maşınınızın nömrə nişanını yazın. Hələ servisimizdə olmamısınızsa, ilk xidmətdən sonra tarixçə burada görünəcək.</div>'; return; }
   box.innerHTML = L.map((c, ci) => {
-    const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0], du = due(c);
+    const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0], du = due(c), uyB = (c.uy || []).length ? `<button type="button" class="uyb" data-uy="${ci}"><span>Maşınıma uyğun mallar</span><i>›</i></button>` : '';
     return `<div class="card car"><button type="button" class="hd" data-car="${ci}" aria-label="Maşının bütün məlumatları"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}<small>Məlumatlara bax ›</small></span></button>
-      ${last && last.nx ? `<div class="nx">Növbəti yağ dəyişmə: <b>${koL(last.nko)}${fmtKm(last.nx, last.nu)}</b>${du ? `<br><small>${du.left > 0 ? `Təxminən: <b>${fmtD(du.at)}</b>${du.my ? ` · qalıb <b>${fmtKm(du.left, du.v.ku)}</b>` : ''}` : '<b class="late">Yağ dəyişmə vaxtı çatıb</b>'}</small>` : ''}${last.km ? `<br><small class="mut">Son dəyişmə ${fmtD(last.t)} — ${koL(last.ko)}${fmtKm(last.km, last.ku)}</small>` : ''}${du ? `${du.my ? `<br><small class="mut">Sizin yazdığınız ${fmtD(du.my.t)} — ${fmtKm(du.my.km, du.v.ku)}</small>` : ''}<button type="button" class="kmb" data-km="${ci}">✎ İndiki yürüşü yaz</button>` : ''}</div>` : ''}
+      ${last && last.nx ? `<div class="nx">Növbəti yağ dəyişmə: <b>${koL(last.nko)}${fmtKm(last.nx, last.nu)}</b>${du && du.my ? `<br><small>${du.left > 0 ? `Qalıb: <b>${fmtKm(du.left, du.v.ku)}</b>` : '<b class="late">Yağ dəyişmə vaxtı çatıb</b>'}</small>` : ''}${last.km ? `<br><small class="mut">Son dəyişmə ${fmtD(last.t)} — ${koL(last.ko)}${fmtKm(last.km, last.ku)}</small>` : ''}${du ? `${du.my ? `<br><small class="mut">Sizin yazdığınız ${fmtD(du.my.t)} — ${fmtKm(du.my.km, du.v.ku)}</small>` : ''}<button type="button" class="kmb" data-km="${ci}">✎ İndiki yürüşü yaz</button>` : ''}</div>` : ''}
+      ${uyB}
       ${V.length ? `<div class="vh"><b>Servis tarixçəsi</b><small>${V.length} gəliş</small></div><div class="vl">${V.map((v, vi) => `<button type="button" class="vis"${vi > 2 ? ' hidden' : ''} data-vis="${ci}|${v.t}"><span class="vs"><span class="d">${fmtD(v.t)}</span>${v.km ? `<span class="km">${koL(v.ko)}${fmtKm(v.km, v.ku)}</span>` : ''}</span>${v.tot != null ? `<span class="am">${m(v.tot)}</span>` : ''}</button>`).join('')}${V.length > 3 ? `<button type="button" class="lnk" data-all>Bütün gəlişlər (${V.length}) ›</button>` : ''}</div>` : '<div class="empty">Hələ xidmət yoxdur</div>'}
     </div>`;
   }).join('');
@@ -222,6 +223,7 @@ function openVis(c, v) {
 const hideCar = () => { cOpen = false; $('cD').hidden = true; document.body.style.overflow = ''; };
 const closeCar = () => { if (cOpen) history.back(); };
 $('cars').addEventListener('click', e => { const all = e.target.closest('[data-all]'); if (all) { all.parentElement.querySelectorAll('.vis').forEach(x => x.hidden = false); all.remove(); return; }
+  const ub = e.target.closest('[data-uy]'); if (ub) { openUy(CARS[+ub.dataset.uy]); return; }
   const kb = e.target.closest('[data-km]'); if (kb) { kmCar = CARS[+kb.dataset.km]; openM('km'); return; }
   const h = e.target.closest('[data-vis]');
   if (h) { const [i, t] = h.dataset.vis.split('|'), c = CARS[+i], v = c && c.visits.find(x => String(x.t) === t); if (v) openVis(c, v); return; }
@@ -230,9 +232,21 @@ $('cX').onclick = closeCar; $('cD').addEventListener('click', e => { if (e.targe
 
 /* kataloq */
 let CAT = null, cat = 'Hamısı', N = 40, PH = {}, SHOWN = [];
+const catLoad = async () => { if (CAT) return; const [k, ph] = await Promise.all([api.catalog(), api.photos()]); CAT = k.items || []; PH = ph; };
+/* maşına uyğun mallar: son servisdə qoyulan mal, stokda olan özü və ya OEM kodu eyni olan əvəzi */
+let UYL = [];
+async function openUy(c) {
+  const head = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><div class="vhd"><b>Uyğun mallar</b><span>${esc([c.mk, c.md].filter(Boolean).join(' '))}</span></div>`;
+  $('cBody').innerHTML = head + '<div class="empty">Yüklənir…</div>'; cOpen = c; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
+  try { await catLoad(); } catch (x) { if (cOpen === c) $('cBody').innerHTML = head + '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
+  if (cOpen !== c) return; const by = new Map(CAT.map(p => [p.i, p])); UYL = [];
+  $('cBody').innerHTML = head + c.uy.map(u => { const L = (u.i || []).map(i => by.get(i)).filter(p => p && p.v);
+    return `<section class="uy"><h4>${esc(u.c)}</h4><p class="mut">Son dəfə: ${esc(u.m)} · ${fmtD(u.t)}</p>${L.map(p => `<button type="button" class="pr" data-up="${UYL.push(p) - 1}"><div><div class="n">${esc(p.n)}</div>${PH[p.i] ? '<small>📷 şəkil</small>' : ''}</div><div class="r"><div class="p">${m(p.p)}</div><div class="st ok">Stokda var</div></div></button>`).join('') || `<p class="uyn">Hazırda stokda yoxdur. <a href="${waUrl('Salam! ' + (c.plate || c.id) + ' nömrəli maşınım üçün soruşuram: ' + u.c + ' (son dəfə: ' + u.m + '). Varmı?')}" target="_blank" rel="noopener">WhatsApp ilə soruş</a></p>`}</section>`; }).join('') + '<p class="mut uyf">Siyahı əvvəlki servislərinizə görə hazırlanıb. Dəqiq uyğunluğu quraşdırmadan əvvəl servisdə yoxlayırıq.</p>';
+}
+$('cBody').addEventListener('click', e => { const b = e.target.closest('[data-up]'); if (b) openP(UYL[+b.dataset.up]); });
 async function loadShop() {
   $('prods').innerHTML = '<div class="empty">Yüklənir…</div>';
-  try { const [k, ph] = await Promise.all([api.catalog(), api.photos()]); CAT = k.items || []; PH = ph; } catch (x) { $('prods').innerHTML = '<div class="empty">Məlumat yüklənmədi.</div>'; CAT = null; return; }
+  try { await catLoad(); } catch (x) { $('prods').innerHTML = '<div class="empty">Məlumat yüklənmədi.</div>'; CAT = null; return; }
   const cs = ['Hamısı', ...[...new Set(CAT.map(p => p.c).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'az'))];
   $('cats').innerHTML = cs.map(c => `<button type="button" data-c="${esc(c)}" class="${c === cat ? 'on' : ''}">${esc(c)}</button>`).join('');
   drawShop();
@@ -261,12 +275,12 @@ async function openP(p) {
     if (/^data:image\/(jpeg|png|webp);base64,/.test(d)) { const im = new Image(); im.alt = p.n; im.src = d; b.replaceChildren(im); } else b.innerHTML = noPic;
   } catch (x) { if (pOpen === p) b.innerHTML = noPic; }
 }
-const hideP = () => { pOpen = null; $('pD').hidden = true; document.body.style.overflow = ''; };
+const hideP = () => { pOpen = null; $('pD').hidden = true; if (!cOpen) document.body.style.overflow = ''; };
 const closeP = () => { if (pOpen) history.back(); };
-window.addEventListener('popstate', () => { if (pOpen) hideP(); if (cOpen) hideCar(); if (mOpen) hideM(); });
+window.addEventListener('popstate', () => { if (pOpen) { hideP(); return; } if (cOpen) hideCar(); if (mOpen) hideM(); });
 $('prods').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) openP(SHOWN[+b.dataset.p]); });
 $('pX').onclick = closeP; $('pD').addEventListener('click', e => { if (e.target.id === 'pD') closeP(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeP(); closeCar(); closeM(); menuOff(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (pOpen) closeP(); else { closeCar(); closeM(); } menuOff(); } });
 
 /* əlaqə */
 async function loadInfo() {
