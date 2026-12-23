@@ -135,8 +135,8 @@
         if(r){await f.Fs.deleteDoc(f.Fs.doc(f.db,'masinph',r.dataset.mtr));alert('Avtomatik qaydaya qaytarıldı.')}})}
     const D=LZ.dukan||{};w.querySelectorAll('[data-dk]').forEach(i=>i.value=D[i.dataset.dk]||'');w.style.display='grid';mtReq();mtList();mtPics();w.querySelector('#mtQ').focus()}
   /* məhsul şəkilləri: katalog/s_{məhsul id} (JPEG, kiçildilmiş), siyahısı katalog/sekiller */
-  async function picShrink(file){const im=await createImageBitmap(file),k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.width*k));c.height=Math.max(1,Math.round(im.height*k));
-    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);let q=.82,d;do{d=c.toDataURL('image/jpeg',q);q-=.12}while(d.length>400000&&q>.3);return d}
+  async function picShrink(file){const im=await createImageBitmap(file),k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');W=Math.max(1,Math.round(im.width*k)),H=Math.max(1,Math.round(im.height*k)),S=Math.max(W,H);c.width=c.height=S; /* kvadrat: tətbiqdə kəsilməsin */
+    const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,S,S);g.drawImage(im,(S-W)/2,(S-H)/2,W,H);let q=.82,d;do{d=c.toDataURL('image/jpeg',q);q-=.12}while(d.length>400000&&q>.3);return d}
   async function picSave(id,d){const f=await authed,b=f.Fs.writeBatch(f.db),t=Date.now();b.set(f.Fs.doc(f.db,'katalog','s_'+id),{d,t});b.set(f.Fs.doc(f.db,'katalog','sekiller'),{ids:{[id]:t}},{merge:true});await b.commit()}
   async function picDel(id){const f=await authed,b=f.Fs.writeBatch(f.db);b.delete(f.Fs.doc(f.db,'katalog','s_'+id));b.set(f.Fs.doc(f.db,'katalog','sekiller'),{ids:{[id]:f.Fs.deleteField()}},{merge:true});await b.commit()}
   function mtPics(){const w=document.getElementById('mtW');if(!w)return;const R=w.querySelector('#mtPr'),q=w.querySelector('#mtPq').value.toLocaleLowerCase('az').trim().split(/\s+/).filter(Boolean),I=LZ.pics||{},A=Object.entries(LZ.products||{}).filter(([,p])=>p&&p.n&&+p.p>0),n=A.filter(([i])=>I[i]).length;
