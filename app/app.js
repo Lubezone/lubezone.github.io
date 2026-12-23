@@ -225,9 +225,9 @@ async function pushReg(own, ask) {
   } catch (e) { console.warn('push', e); }
 }
 if (FM) {
-  FM.addListener('notificationActionPerformed', e => { const d = e.notification?.data || {}; if (d.sehife === 'yazilma') location.href = '../satis/#yazilma'; else if (d.sehife === 'kampaniya') { const go = () => $('vMain').hidden ? setTimeout(go, 600) : kLoad(d.id); go(); } else if (d.sehife === 'cavab') { document.querySelector('.bar [data-t=tCars]').click(); if (USER) yzLoad().then(yzDraw); } });
+  FM.addListener('notificationActionPerformed', e => { const d = e.notification?.data || {}; if (d.sehife === 'yazilma' || d.sehife === 'musteri') location.href = '../satis/#' + d.sehife; else if (d.sehife === 'kampaniya') { const go = () => $('vMain').hidden ? setTimeout(go, 600) : kLoad(d.id); go(); } else if (d.sehife === 'cavab') { document.querySelector('.bar [data-t=tCars]').click(); if (USER) yzLoad().then(yzDraw); } });
   FM.addListener('notificationReceived', e => { const n = e.notification || {}; if (LN && n.title) LN.schedule({ notifications: [{ id: nid('fm' + Date.now()), title: n.title, body: n.body || '', channelId: 'yazilma', isExactNotification: false, extra: n.data || {}, schedule: { at: new Date(Date.now() + 500), allowWhileIdle: true } }] }).catch(() => { }); if (USER) yzLoad().then(yzDraw); });
-  if (LN) LN.addListener('localNotificationActionPerformed', e => { if (e.notification?.extra?.sehife === 'yazilma') location.href = '../satis/#yazilma'; });
+  if (LN) LN.addListener('localNotificationActionPerformed', e => { const h = e.notification?.extra?.sehife; if (h === 'yazilma' || h === 'musteri') location.href = '../satis/#' + h; });
 }
 
 /* kampaniyalar: tətbiq açılanda oxunmayan kampaniya ekrana çıxır, ✕ basılanda bir də çıxmır; hamısı ⋮ → Kampaniyalar */

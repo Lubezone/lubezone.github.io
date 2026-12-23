@@ -110,7 +110,7 @@
       for(let i=0;i<ops.length;i+=300){const b=F.Fs.writeBatch(F.db);ops.slice(i,i+300).forEach(([p,d])=>{const [c,id]=p.split('/');const r=F.Fs.doc(F.db,c,id);d?b.set(r,d):b.delete(r)});await b.commit();
         ops.slice(i,i+300).forEach(([p,,h])=>{if(h)H[p]=h;else delete H[p]});localStorage.setItem('lz_cs',JSON.stringify(H))}
       if(ops.length)console.log('[fb] müştəri məlumatı yeniləndi: '+ops.length)}catch(e){console.error('[fb] müştəri sinxronu',e)}finally{csBusy=false}}
-  authed.then(f=>{f.Fs.onSnapshot(f.Fs.collection(f.db,'musteri'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.musteri=o;csKick();mtBadge();const w=document.getElementById('mtW');if(w&&w.style.display!=='none')mtReq()});
+  authed.then(f=>{f.Fs.onSnapshot(f.Fs.collection(f.db,'musteri'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.musteri=o;csKick();mtBadge();mqRing();const w=document.getElementById('mtW');if(w&&w.style.display!=='none')mtReq()});
     f.Fs.onSnapshot(f.Fs.collection(f.db,'masinph'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.masinph=o;csKick()});
     f.Fs.onSnapshot(f.Fs.doc(f.db,'katalog','sekiller'),d=>{LZ.pics=d.exists()?(d.data().ids||{}):{};mtPics()});
     f.Fs.onSnapshot(f.Fs.doc(f.db,'dukan','kampaniya'),d=>{KL=d.exists()?(d.data().L||[]):[];kpUI()});
@@ -178,8 +178,16 @@
   const FM=NAT&&window.Capacitor.Plugins.FirebaseMessaging;
   if(FM){authed.then(async f=>{try{let p=(await FM.checkPermissions()).receive;if(p!=='granted')p=(await FM.requestPermissions()).receive;if(p!=='granted')return;await FM.createChannel({id:'yazilma',name:'Servisə yazılma',description:'Yeni sorğular və cavablar',importance:5,vibration:true,visibility:1});
       const {token}=await FM.getToken();if(token)await f.Fs.setDoc(f.Fs.doc(f.db,'cihaz_s',token.slice(-60)),{k:token,e:'satis',c:Date.now()})}catch(e){console.warn('[fb] push',e)}});
-    FM.addListener('notificationActionPerformed',e=>{if(((e.notification||{}).data||{}).sehife==='yazilma'&&window.lzYzOpen)window.lzYzOpen()})}
+    FM.addListener('notificationActionPerformed',e=>{if(((e.notification||{}).data||{}).sehife==='yazilma'&&window.lzYzOpen)window.lzYzOpen();if(((e.notification||{}).data||{}).sehife==='musteri')mtOpen()})}
   if(location.hash==='#yazilma'){const go=()=>{const l=document.getElementById('lk'),g=document.getElementById('fbGate');if(window.lzYzOpen&&(!l||l.offsetParent===null&&getComputedStyle(l).display==='none')&&(!g||g.style.display==='none')){window.lzYzOpen();history.replaceState(null,'',location.pathname+location.search)}else setTimeout(go,700)};setTimeout(go,1500)}
+  if(location.hash==='#musteri'){const go=()=>{const l=document.getElementById('lk'),g=document.getElementById('fbGate');if(LZ.musteri&&(!l||l.offsetParent===null&&getComputedStyle(l).display==='none')&&(!g||g.style.display==='none')){mtOpen();history.replaceState(null,'',location.pathname+location.search)}else setTimeout(go,700)};setTimeout(go,1500)}
+  /* yeni müştəri sorğusu: səs + bildiriş, cavab verilənə qədər hər 20 saniyədən bir səs */
+  let mqN=new Set(),mqT=0;
+  function mqRing(){const L=Object.entries(LZ.musteri||{}).filter(([,m])=>m&&m.st==='gozleyir');
+    for(const [id,m] of L){const k=id+':'+m.t;if(mqN.has(k))continue;mqN.add(k);if(FM&&document.hidden)continue;const ti='Yeni müştəri sorğusu',bo=[m.ad,m.ph].filter(Boolean).join(' · ')+'. Təsdiq gözləyir.',LN=NAT&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
+      if(LN){LN.schedule({notifications:[{id:(+m.t||1)%2e9+1,title:ti,body:bo,isExactNotification:false,schedule:{at:new Date(Date.now()+1000),allowWhileIdle:true}}]}).catch(()=>{});continue}
+      try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(ti,{body:bo,tag:'mq'+id,requireInteraction:true});n.onclick=()=>{window.focus();mtOpen();n.close()}}}catch(e){}}
+    if(L.length&&sndOn()){if(!mqT){yzBell();mqT=setInterval(yzBell,20000)}}else if(mqT){clearInterval(mqT);mqT=0}}
   function yzNotify(x){if(FM&&document.hidden)return;const ti='Yeni yazılma: '+yd(x.t)+', '+yh(x.t),bo=[x.pl,yzCar(x.pl),x.is].filter(Boolean).join(' · ')+(x.ad?' ('+x.ad+')':'')+'. Təsdiq gözləyir.';
     const LN=NAT&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;if(LN){LN.schedule({notifications:[{id:Math.floor(x.t/6e4)%2e9,title:ti,body:bo,isExactNotification:false,schedule:{at:new Date(Date.now()+1000),allowWhileIdle:true}}]}).catch(()=>{});return}
     try{if('Notification' in window&&Notification.permission==='granted'){const n=new Notification(ti,{body:bo,tag:'yz'+x.t,requireInteraction:true});n.onclick=()=>{window.focus();if(window.lzYzOpen)window.lzYzOpen();n.close()}}}catch(e){}}
