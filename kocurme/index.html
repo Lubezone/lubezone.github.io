@@ -21,7 +21,7 @@ progress{width:100%;height:18px;margin-top:10px}#log{white-space:pre-wrap;font:1
 <button id="login">Google ilə daxil ol</button> <span id="who"></span></div>
 <div class="st off" id="s2"><h2>2. Ehtiyat nüsxəni seçin</h2>
 <p class="mut">Satış proqramından yüklənmiş "Lubezone-ehtiyat-….xlsx" faylı. Fayl kompüterinizdən çıxmır, yalnız bazaya yazılır.</p>
-<input type="file" id="file" accept=".xlsx"> <div id="info"></div></div>
+<input type="file" id="file" accept=".xlsx,.gz"> <div id="info"></div></div>
 <div class="st off" id="s3"><h2>3. Köçür və yoxla</h2>
 <button id="go">Köçürməyə başla</button>
 <progress id="pg" value="0" max="1" hidden></progress><div id="res"></div><div id="log" hidden></div></div>
@@ -47,7 +47,7 @@ async function bkRead(file){const get=await bkUnzip(await file.arrayBuffer()),P_
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-app.js';
 import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-auth.js';
-import {getFirestore,writeBatch,doc,setDoc,collection,getCountFromServer,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js';
+import {getFirestore,writeBatch,doc,setDoc,collection,getDocsFromServer,serverTimestamp} from 'https://www.gstatic.com/firebasejs/11.1.0/firebase-firestore.js';
 const app=initializeApp({apiKey:"AIzaSyD_QzAItO-O6zAludXfAsSfINKRwwPXtKM",authDomain:"lubezone-4aeb1.firebaseapp.com",projectId:"lubezone-4aeb1",storageBucket:"lubezone-4aeb1.firebasestorage.app",messagingSenderId:"337262683354",appId:"1:337262683354:web:6dd8f051a5a3b2426d71e3"});
 const auth=getAuth(app),db=getFirestore(app);
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -63,7 +63,7 @@ const okId=id=>id&&id!=='.'&&id!=='..'&&!id.includes('/')&&!/^__.*__$/.test(id)&
 const sid=id=>okId(id)?id:'_x_'+encodeURIComponent(id).replace(/\./g,'%2E');
 const pkey=()=>'lzk_'+(B&&B.t);
 $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;$('info').textContent='Oxunur…';
-  try{B=await bkRead(f)}catch(e){B=null;$('info').innerHTML='<span class="bad">Bu fayl Lubezone ehtiyat nüsxəsi deyil və ya zədələnib.</span>';return}
+  try{B=/\.gz$/.test(f.name)?JSON.parse(await new Response(f.stream().pipeThrough(new DecompressionStream('gzip'))).text()):await bkRead(f);if(!B||!B.data||!B.t)throw 0}catch(e){B=null;$('info').innerHTML='<span class="bad">Bu fayl Lubezone ehtiyat nüsxəsi deyil və ya zədələnib.</span>';return}
   const D=B.data;PLAN=[];let rows='',tot=0,jc=0,xc=0;
   for(const c of Object.keys(D)){const o=D[c]||{},ids=Object.keys(o);tot+=ids.length;
     ids.forEach(id=>{const v=o[id],e=enc(v),s=sid(id);if(e._j!==undefined)jc++;if(s!==id)xc++;const d=s===id?e:{...e,_id:id};PLAN.push([c,s,d])});
@@ -72,17 +72,24 @@ $('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;$('info').t
   $('info').innerHTML=`<p>Nüsxənin tarixi: <b>${new Date(B.t).toLocaleString('az-AZ')}</b></p><table><tr><th>Bölmə</th><th></th><th class="n">Qeyd sayı</th></tr>${rows}<tr><th>Cəmi</th><th></th><th class="n">${tot}</th></tr></table>`+
    `<p class="mut">${jc?jc+' qeyd JSON kimi saxlanacaq (Firestore-un qəbul etmədiyi quruluş). ':''}${xc?xc+' qeydin ID-si kodlanacaq. ':''}${tot>18000?'<b class="bad">Pulsuz plan gündə 20 000 yazmaya icazə verir: bugün çatmayan hissə sabah eyni düymə ilə davam edəcək.</b>':''}${done?'<br>Əvvəlki cəhddən '+done+' qeyd artıq yazılıb, oradan davam ediləcək.':''}</p>`;
   $('s3').classList.remove('off');LOG('fayl: '+tot+' qeyd, json '+jc+', id '+xc)};
-$('go').onclick=async()=>{if(!PLAN)return;$('go').disabled=true;const pg=$('pg');pg.hidden=false;pg.max=PLAN.length;let i=+localStorage.getItem(pkey())||0;pg.value=i;$('res').textContent='Yazılır…';
-  const big=[];
-  try{
-    while(i<PLAN.length){const b=writeBatch(db);let n=0,sz=0;
-      while(i+n<PLAN.length&&n<300){const [c,id,d]=PLAN[i+n];const s=new Blob([JSON.stringify(d)]).size;if(s>1000000){big.push(c+'/'+id+' ('+Math.round(s/1024)+' KB)');n++;continue}if(sz+s>8000000&&n)break;sz+=s;b.set(doc(db,c,id),d);n++}
-      await b.commit();i+=n;localStorage.setItem(pkey(),String(i));pg.value=i;$('res').textContent='Yazıldı: '+i+' / '+PLAN.length}
-    LOG('yazma bitdi');
-  }catch(e){LOG('XƏTA: '+(e.code||e.message));$('res').innerHTML='<p class="bad">Dayandı: '+esc(e.code||e.message)+'. '+(e.code==='resource-exhausted'?'Bugünkü pulsuz limit bitdi — sabah eyni faylı seçib yenidən basın, qaldığı yerdən davam edəcək.':'Yenidən "Köçürməyə başla" basın — qaldığı yerdən davam edəcək.')+'</p>';$('go').disabled=false;return}
-  $('res').textContent='Yoxlanır…';const exp={};PLAN.forEach(([c,id])=>exp[c]=(exp[c]||0)+1);big.forEach(x=>{const c=x.split('/')[0];exp[c]--});let rows='',all=true;
-  for(const c of Object.keys(exp)){let n='?';try{n=(await getCountFromServer(collection(db,c))).data().count}catch(e){n='xəta'}const ok=n===exp[c];all=all&&ok;rows+=`<tr><td>${esc(NAMES[c]||c)}</td><td class="n">${exp[c]}</td><td class="n">${n}</td><td>${ok?'<span class="ok">✓</span>':'<span class="bad">✗</span>'}</td></tr>`}
-  try{await setDoc(doc(db,'_kocurme','son'),{nusxe:B.t,at:serverTimestamp(),say:exp,boyuk:big})}catch(e){}
-  $('res').innerHTML=`<table><tr><th>Bölmə</th><th class="n">Nüsxədə</th><th class="n">Bazada</th><th></th></tr>${rows}</table>`+(big.length?`<p class="bad">1 MB-dan böyük ${big.length} qeyd yazılmadı: ${esc(big.join(', '))}</p>`:'')+(all&&!big.length?'<p class="ok">Hər şey köçürüldü və saylar tutuşur.</p>':'<p class="bad">Saylar tam tutuşmur — Claude-a bildirin.</p>');
-  LOG('yoxlama: '+(all?'OK':'FƏRQ VAR'));localStorage.removeItem(pkey());$('go').disabled=false};
+const canon=v=>Array.isArray(v)?'['+v.map(canon).join(',')+']':v&&typeof v==='object'?'{'+Object.keys(v).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}':JSON.stringify(v);
+/* Firebase nüsxə ilə tam eyniləşdirilir: fərqli/yeni qeyd yazılır, nüsxədə olmayan qeyd silinir (əvvəl _kocurme/silinen_* sənədlərində saxlanılır) */
+async function diff(){const by={},W=[],DEL=[],big=[];PLAN.forEach(([c,id,d])=>(by[c]=by[c]||{})[id]=d);Object.keys(B.data).forEach(c=>by[c]=by[c]||{});
+  for(const c of Object.keys(by)){const cur={};(await getDocsFromServer(collection(db,c))).docs.forEach(x=>cur[x.id]=x.data());
+    for(const id in by[c]){const d=by[c][id];if(cur[id]&&canon(cur[id])===canon(d))continue;if(new Blob([JSON.stringify(d)]).size>1000000){big.push(c+'/'+id);continue}W.push([c,id,d,cur[id]||null])}
+    for(const id in cur)if(!(id in by[c]))DEL.push([c,id,null,cur[id]])}
+  return{W,DEL,big,n:Object.fromEntries(Object.entries(by).map(([c,o])=>[c,Object.keys(o).length]))}}
+const cnt=L=>{const o={};L.forEach(x=>o[x[0]]=(o[x[0]]||0)+1);return JSON.stringify(o)};
+$('go').onclick=async()=>{if(!PLAN)return;$('go').disabled=true;const pg=$('pg');pg.hidden=false;$('res').textContent='Tutuşdurulur…';
+  try{const D=await diff(),ops=[...D.W,...D.DEL];LOG('yazılacaq: '+D.W.length+' '+cnt(D.W)+'; silinəcək: '+D.DEL.length+' '+cnt(D.DEL)+(D.big.length?'; çox böyük: '+D.big.join(', '):''));
+    if(D.big.length)throw{code:'böyük qeyd: '+D.big.join(', ')};
+    if(D.DEL.length>200&&!window.LZ_OK)throw{code:'silinəcək qeyd çoxdur ('+D.DEL.length+')'};
+    const old=ops.filter(x=>x[3]&&x[0]!=='hist');for(let i=0;i<old.length;i+=100)await setDoc(doc(db,'_kocurme','silinen_'+B.t+'_'+i),{d:JSON.stringify(old.slice(i,i+100).map(([c,id,d,o])=>[c,id,o]))});
+    pg.max=ops.length||1;let i=0;while(i<ops.length){const b=writeBatch(db);let n=0,sz=0;while(i+n<ops.length&&n<300){const [c,id,d]=ops[i+n],z=d?JSON.stringify(d).length*2:0;if(n&&sz+z>7000000)break;sz+=z;d?b.set(doc(db,c,id),d):b.delete(doc(db,c,id));n++}await b.commit();i+=n;pg.value=i;$('res').textContent='Yazıldı: '+i+' / '+ops.length}
+    $('res').textContent='Yoxlanır…';const V=await diff(),bad=V.W.length+V.DEL.length;
+    await setDoc(doc(db,'_kocurme','son'),{nusxe:B.t,at:serverTimestamp(),say:V.n,ferq:bad});
+    $('res').innerHTML='<table><tr><th>Bölmə</th><th class="n">Qeyd</th></tr>'+Object.entries(V.n).map(([c,n])=>`<tr><td>${esc(NAMES[c]||c)}</td><td class="n">${n}</td></tr>`).join('')+'</table>'+(bad?`<p class="bad">${bad} qeyd fərqlənir — Claude-a bildirin.</p>`:'<p class="ok">Hər qeyd nüsxə ilə tam eynidir.</p>');
+    LOG(bad?'YOXLAMA: FƏRQ '+bad:'YOXLAMA: OK '+JSON.stringify(V.n))
+  }catch(e){LOG('XƏTA: '+(e.code||e.message));$('res').innerHTML='<p class="bad">Dayandı: '+esc(e.code||e.message)+'. Yenidən basmaq olar.</p>'}
+  $('go').disabled=false};
 </script></body></html>
