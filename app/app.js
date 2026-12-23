@@ -126,7 +126,7 @@ function demoApi() {
     async isOwner() { return sessionStorage.getItem('demoOwner') === '1'; },
     async photo() { return ''; },
     async kmp() { return window.demoKmp || []; }, async kmpPic() { return window.demoPic || ''; }, async tokSave(own, tk) { window.demoTok = [own, tk]; }, async tokDel() { window.demoTok = null; }, async yzOn() { return true; }, async yzBusy() { return (window.demoBusy || []).concat(this._b ? [this._b.t] : []); }, async yzMine() { return this._b || null; }, yzWatch(t, cb) { window.demoYz = cb; return () => { }; }, async yzBook(o) { if (window.demoTaken) throw { code: 'permission-denied' }; this._b = o; }, async yzCancel() { this._b = null; },
-    async bonus() { return window.demoBonus || { on: true, n: 3, t: '10% endirim', pc: 10, from: Date.now() - 200 * 864e5 }; },
+    async bonus() { return window.demoBonus || { on: false, n: 3, t: '10% endirim', pc: 10, from: Date.now() - 200 * 864e5 }; },
     async shop() { return { ad: 'Lubezone', unvan: 'Ünvan burada yazılacaq', tel: '+994 50 000 00 00', saat: 'Hər gün 09:00–19:00', xerite: '' }; },
     async signOut() { sessionStorage.removeItem('demoIn'); sessionStorage.removeItem('demoReq'); sessionStorage.removeItem('demoMode'); }
   };
