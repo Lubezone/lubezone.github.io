@@ -2,11 +2,11 @@
 <html lang="az">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#00463c">
 <title>Lubezone</title>
-<link rel="stylesheet" href="app.css?v=10">
+<link rel="stylesheet" href="app.css?v=11">
 </head>
 <body>
 <div id="app">
@@ -27,11 +27,21 @@
     <p class="foot">Daxil olmaqla <a href="privacy.html">məxfilik qaydalarını</a> qəbul edirsiniz.</p>
   </section>
 
+  <!-- Sahib -->
+  <section id="vOwner" class="view" hidden>
+    <div class="brand"><img class="logo" src="logo.svg" alt="" width="96" height="96"><h1>Lubezone</h1><p id="oWho"></p></div>
+    <div class="card login own">
+      <button class="pri" id="oSale" type="button">Satış proqramı</button>
+      <button class="ghost" id="oCust" type="button">Müştəri görünüşü</button>
+      <button class="lnk" id="oOut" type="button">Çıxış</button>
+    </div>
+  </section>
+
   <!-- Əsas -->
   <section id="vMain" class="view" hidden>
     <header class="top">
       <div><b>Lubezone</b><small id="who"></small></div>
-      <button class="ghost" id="bOut" type="button">Çıxış</button>
+      <div class="acts"><button class="ghost" id="bSale" type="button" hidden>İdarəetmə</button><button class="ghost" id="bOut" type="button">Çıxış</button></div>
     </header>
 
     <main>
@@ -52,6 +62,7 @@
           <p class="err" id="ePl" hidden></p>
           <button class="pri" id="bPl" type="submit">Maşını göstər</button>
         </form>
+        <div id="rem" class="card login" hidden></div>
         <div id="cars"></div>
       </div>
 
@@ -82,11 +93,11 @@
 
   <div class="pd" id="pD" role="dialog" aria-modal="true" aria-labelledby="pName" hidden><div class="pb">
     <button class="px" id="pX" type="button" aria-label="Bağla">✕</button>
-    <div class="pic" id="pPic"></div><h3 id="pName"></h3><div class="pp" id="pPrice"></div>
+    <div class="pic" id="pPic"></div><h3 id="pName"></h3><div class="pp" id="pPrice"></div><a class="wa" id="pWa" target="_blank" rel="noopener">WhatsApp ilə soruş</a>
   </div></div>
 
   <div id="load" class="load"><div class="spin"></div></div>
 </div>
-<script type="module" src="app.js?v=10"></script>
+<script type="module" src="app.js?v=11"></script>
 </body>
 </html>

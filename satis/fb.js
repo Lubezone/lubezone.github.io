@@ -6,6 +6,12 @@
   const CFG={apiKey:"AIzaSyD_QzAItO-O6zAludXfAsSfINKRwwPXtKM",authDomain:"lubezone-4aeb1.firebaseapp.com",projectId:"lubezone-4aeb1",storageBucket:"lubezone-4aeb1.firebasestorage.app",messagingSenderId:"337262683354",appId:"1:337262683354:web:6dd8f051a5a3b2426d71e3"};
   const V='11.1.0',U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
   let F=null;
+  /* Android tətbiqinin içində: fayl yükləmə və "Paylaş" telefonun öz paylaşma pəncərəsi ilə */
+  const NAT=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.Plugins;
+  const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
+  async function natShare(files,title){const u=[];for(const f of files){const w=await NAT.Filesystem.writeFile({path:(f.name||'fayl').replace(/[\\/:*?"<>|]/g,'-'),data:await b64(f),directory:'CACHE'});u.push(w.uri)}
+    try{await NAT.Share.share({title:title||'Lubezone',files:u})}catch(e){if(!/cancel/i.test(String(e&&e.message)))throw e}}
+  if(NAT&&NAT.Share&&NAT.Filesystem){navigator.canShare=()=>true;navigator.share=o=>natShare((o&&o.files)||[],o&&o.title)}
   const ready=(async()=>{
     const [A,Au,Fs]=await Promise.all([import(U('app')),import(U('auth')),import(U('firestore'))]);
     const app=A.initializeApp(CFG);
@@ -22,7 +28,7 @@
       g.innerHTML='<div style="background:#fff;color:#10201c;border-radius:18px;padding:28px 26px;width:min(400px,92vw);text-align:center;box-shadow:0 20px 60px #0006;font:16px system-ui,sans-serif"><h2 style="margin:0 0 6px;font-size:24px"><b style="color:#d9a400">Lubezone</b> satış proqramı</h2><p id="fbGateT" style="color:#5b6b66;margin:0 0 16px"></p><button id="fbGateB" style="width:100%;min-height:50px;border:0;border-radius:10px;background:#00463c;color:#fff;font:600 18px system-ui,sans-serif;cursor:pointer">Google ilə daxil ol</button></div>';
       g.style.cssText='position:fixed;inset:0;z-index:100;display:grid;place-items:center;background:radial-gradient(120% 140% at 85% 0%,#0d6b57 0%,#00463c 45%,#00332c 100%)';
       (document.body||document.documentElement).appendChild(g);
-      g.querySelector('#fbGateB').onclick=async()=>{const f=await ready;try{await f.Au.signInWithPopup(f.auth,new f.Au.GoogleAuthProvider())}catch(e){gate('Giriş alınmadı ('+(e.code||e.message)+'). Yenidən basın.')}};
+      g.querySelector('#fbGateB').onclick=async()=>{const f=await ready;try{if(NAT){let r;const FA=NAT.FirebaseAuthentication;try{r=await FA.signInWithGoogle()}catch(e1){if(/cancel/i.test(String(e1&&(e1.message||e1.code)||'')))throw e1;r=await FA.signInWithGoogle({useCredentialManager:false})}await f.Au.signInWithCredential(f.auth,f.Au.GoogleAuthProvider.credential(r.credential.idToken))}else await f.Au.signInWithPopup(f.auth,new f.Au.GoogleAuthProvider())}catch(e){gate('Giriş alınmadı ('+(e.code||e.message)+'). Yenidən basın.')}};
     }
     g.querySelector('#fbGateT').textContent=msg||'Davam etmək üçün dükanın Google hesabı ilə daxil olun.';
     g.style.display='grid';
@@ -149,7 +155,7 @@
     const {cars}=csBuild(),OV=LZ.masinph||{},L=Object.entries(cars).filter(([k])=>k.includes(q)).slice(0,15);
     R.innerHTML=L.map(([k,c])=>`<div style="border:1px solid #dde5e2;border-radius:10px;padding:10px;margin-bottom:8px"><b>${E(c.plate)}</b> ${E([c.mk,c.md].filter(Boolean).join(' '))}${c.pkN?` · park: ${E(c.pkN)}`:''}<br><small style="color:#5b6b66">${OV[k]?'Əllə təyin edilib':'Avtomatik (son servis + park)'} — görən nömrələr: ${c.ph.length?E(c.ph.join(', ')):'heç kim'}</small>
       <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input data-mti="${k}" value="${E(c.ph.join(', '))}" style="flex:1 1 220px;min-height:38px;font-size:16px;padding:0 8px;border:1px solid #ccc;border-radius:8px"><button data-mts="${k}" style="min-height:38px;background:#00463c;color:#fff;border:0;border-radius:8px;padding:0 12px">Saxla</button>${OV[k]?`<button data-mtr="${k}" style="min-height:38px;border-radius:8px;padding:0 12px">Avtomatik</button>`:''}</div></div>`).join('')||'<p style="color:#5b6b66">Bu nömrə ilə maşın tapılmadı.</p>'}
-  const mtBtn=()=>{const m=document.getElementById('moreM');if(!m||document.getElementById('mtB'))return;const b=document.createElement('button');b.id='mtB';b.type='button';b.setAttribute('role','menuitem');b.textContent='📱 Müştəri tətbiqi';b.onclick=()=>{m.hidden=true;mtOpen()};const v=m.querySelector('.ver');m.insertBefore(b,v);mtBadge()};
+  const mtBtn=()=>{const m=document.getElementById('moreM');if(!m||document.getElementById('mtB'))return;const b=document.createElement('button');b.id='mtB';b.type='button';b.setAttribute('role','menuitem');b.textContent='📱 Müştəri tətbiqi';b.onclick=()=>{m.hidden=true;mtOpen()};const v=m.querySelector('.ver');m.insertBefore(b,v);if(NAT){const h=document.createElement('button');h.type='button';h.setAttribute('role','menuitem');h.textContent='← Tətbiqə qayıt';h.onclick=()=>{location.href='../app/index.html'};m.insertBefore(h,v)}mtBadge()};
   authed.then(()=>{document.body?mtBtn():document.addEventListener('DOMContentLoaded',mtBtn)});
   const dbApi=f=>({
     collection:name=>({onSnapshot:(cb,err)=>f.Fs.onSnapshot(f.Fs.collection(f.db,name),{includeMetadataChanges:true},snap=>{
@@ -157,7 +163,7 @@
     doc:path=>{const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1),s=sid(id),ref=f.Fs.doc(f.db,c,s);
       return {set:o=>{let d=enc(o);if(s!==id)d={...d,_id:id};return wr(f.Fs.setDoc(ref,d))},delete:()=>wr(f.Fs.deleteDoc(ref))}}
   });
-  const dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename||'fayl';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}};
+  const dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);if(NAT&&NAT.Share)return natShare([new File([b],filename||'fayl')],filename);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename||'fayl';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}};
   window.claude={use:async k=>{
     if(k==='db')return dbApi(await authed);
     if(k==='downloads')return dl;

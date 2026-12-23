@@ -4,6 +4,7 @@ import { firebaseConfig } from './config.js';
 const DEMO = new URLSearchParams(location.search).has('demo') || sessionStorage.getItem('demoMode') === '1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const WA = '994518484444'; // müştərilərin yazdığı WhatsApp nömrəsi
 const m = n => (Math.round((+n || 0) * 100) / 100).toFixed(2) + ' ₼';
 // servis tarixçəsi: məhsullar, qiymətlər, işçilik, endirim, cəmi (ustaya verilən pul yoxdur)
 const visBody = v => {
@@ -16,7 +17,7 @@ const visBody = v => {
 };
 const fmtD = t => { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
 const fmtKm = (k, u) => k == null || k === '' ? '' : Number(k).toLocaleString('az-AZ').replace(/,/g, ' ') + (u === 'mi' ? ' mil' : ' km');
-const show = id => { ['vLogin', 'vMain'].forEach(v => $(v).hidden = v !== id); $('load').hidden = true; };
+const show = id => { ['vLogin', 'vMain', 'vOwner'].forEach(v => $(v).hidden = v !== id); $('load').hidden = true; };
 
 /* ---------- axtarış: satış proqramındakı qayda ilə eyni ---------- */
 const pLo = x => String(x || '').replace(/İ/g, 'i').replace(/I/g, 'ı').toLocaleLowerCase('az').replace(/ı/g, 'i').replace(/\s+/g, ' ');
@@ -53,7 +54,7 @@ async function firebaseApi() {
     async signIn() {
       // Telefonda (Android) Google girişi telefonun öz Google hissəsi ilə, brauzerdə pəncərə ilə
       const FA = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.FirebaseAuthentication;
-      if (FA) { const r = await FA.signInWithGoogle(); const t = r?.credential?.idToken; if (!t) throw { code: 'auth/no-token' }; await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(t)); return; }
+      if (FA) { let r; try { r = await FA.signInWithGoogle(); } catch (e1) { if (/cancel/i.test(String(e1?.message || e1?.code || ''))) throw e1; r = await FA.signInWithGoogle({ useCredentialManager: false }); } const t = r?.credential?.idToken; if (!t) throw { code: 'auth/no-token' }; await A.signInWithCredential(auth, A.GoogleAuthProvider.credential(t)); return; }
       const p = new A.GoogleAuthProvider(); p.setCustomParameters({ prompt: 'select_account' });
       try { await A.signInWithPopup(auth, p); }
       catch (e) { if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) await A.signInWithRedirect(auth, p); else throw e; }
@@ -66,6 +67,8 @@ async function firebaseApi() {
     async catalog() { const d = await F.getDoc(F.doc(db, 'katalog', 'hamisi')); return d.exists() ? d.data() : { items: [] }; },
     async photos() { try { const d = await F.getDoc(F.doc(db, 'katalog', 'sekiller')); return d.exists() ? (d.data().ids || {}) : {}; } catch (e) { return {}; } },
     async photo(id) { const d = await F.getDoc(F.doc(db, 'katalog', 's_' + id)); return d.exists() ? (d.data().d || '') : ''; },
+    // sahib yoxlaması: bazanın qaydası yalnız sahibə icazə verir
+    async isOwner() { try { await F.getDocFromServer(F.doc(db, '_kocurme', 'son')); return true; } catch (e) { return false; } },
     async shop() { const d = await F.getDoc(F.doc(db, 'dukan', 'info')); return d.exists() ? d.data() : {}; },
     signOut: async () => { try { await window.Capacitor?.Plugins?.FirebaseAuthentication?.signOut?.(); } catch (x) { } await A.signOut(auth); }
   };
@@ -97,6 +100,7 @@ function demoApi() {
       return { items: L.map(([n, c, br, p, v]) => ({ n, c, br, p, v })) };
     },
     async photos() { return {}; },
+    async isOwner() { return sessionStorage.getItem('demoOwner') === '1'; },
     async photo() { return ''; },
     async shop() { return { ad: 'Lubezone', unvan: 'Ünvan burada yazılacaq', tel: '+994 50 000 00 00', saat: 'Hər gün 09:00–19:00', xerite: '' }; },
     async signOut() { sessionStorage.removeItem('demoIn'); sessionStorage.removeItem('demoReq'); sessionStorage.removeItem('demoMode'); }
@@ -140,17 +144,46 @@ document.querySelector('.bar').addEventListener('click', e => {
   if (b.dataset.t === 'tInfo') loadInfo();
 });
 
+/* yağ dəyişmə vaxtının təxmini: əvvəlki gəlişlərə görə gündəlik yürüş (azı 20 gün fərqli iki gəliş), yoxdursa gündə 40 km */
+const DAY = 864e5, toKm = (v, u) => v == null || v === '' ? null : +v * (u === 'mi' ? 1.609344 : 1);
+function due(c) {
+  const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), v = V.find(x => x.km && x.nx); if (!v || v !== V.find(x => x.nx)) return null;
+  const k = toKm(v.km, v.ku), n = toKm(v.nx, v.nu || v.ku); if (!(n > k) || n - k > 40000) return null;
+  const o = [...V].reverse().find(x => x.km && toKm(x.km, x.ku) < k && v.t - x.t >= 20 * DAY);
+  const r = Math.min(200, Math.max(8, o ? (k - toKm(o.km, o.ku)) / ((v.t - o.t) / DAY) : 40));
+  return { at: v.t + Math.min(365, (n - k) / r) * DAY, warn: v.t + Math.min(350, Math.max(0, n - k - 500) / r) * DAY, key: normPl(c.plate || c.id) + '_' + v.t, plate: c.plate || c.id, nx: fmtKm(v.nx, v.nu || v.ku) };
+}
+/* telefonda xatırlatma: tətbiq bağlı olanda da gəlir, internet lazım deyil */
+const LN = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.LocalNotifications;
+const at11 = t => { const d = new Date(t); d.setHours(11, 0, 0, 0); return d.getTime(); };
+const nid = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) % 2e9 + 1; };
+async function remind(ask) {
+  const box = $('rem'); if (!LN) { box.hidden = true; return; }
+  const D = CARS.map(due).filter(Boolean); if (!D.length) { box.hidden = true; return; }
+  let p = 'denied'; try { p = (await LN.checkPermissions()).display; if (ask && p !== 'granted') p = (await LN.requestPermissions()).display; } catch (e) { box.hidden = true; return; }
+  if (p !== 'granted') { box.innerHTML = ask ? '<p class="mut">Bildirişə icazə verilmədi. Telefonun ayarlarında Lubezone üçün bildirişləri aça bilərsiniz.</p>' : '<p><b>Yağ dəyişmə vaxtını xatırladaq?</b></p><p class="mut">Vaxt yaxınlaşanda telefonunuza bildiriş gələcək.</p><button class="pri" type="button" id="bRem">Xatırlat</button>'; box.hidden = false; const b = $('bRem'); if (b) b.onclick = () => remind(true); return; }
+  let done = {}; try { done = JSON.parse(localStorage.getItem('lzRem') || '{}'); } catch (e) { }
+  const now = Date.now(), N = [];
+  for (const d of D) {
+    const add = (k, t, body) => { let w = at11(t); if (w <= now) { if (done[k]) return; w = at11(now + DAY); done[k] = w; } N.push({ id: nid(k), title: 'Yağ dəyişmə vaxtı yaxınlaşır', body, schedule: { at: new Date(w), allowWhileIdle: true } }); };
+    if (now < d.at) { add(d.key + 'a', d.warn, d.plate + ': növbəti yağ dəyişmə ' + d.nx + '. Təxminən 500 km qalıb, spidometrə baxın.'); add(d.key + 'b', d.at, d.plate + ': yağ dəyişmə vaxtı çatıb (' + d.nx + '). Lubezone sizi gözləyir.'); }
+    else add(d.key + 'b', d.at, d.plate + ': yağ dəyişmə vaxtı keçmiş ola bilər (' + d.nx + '). Spidometrə baxın.');
+  }
+  try { const old = (await LN.getPending()).notifications || []; const keep = new Set(Object.entries(done).filter(([, w]) => w > now).map(([k]) => nid(k))); const rm = old.filter(x => !keep.has(x.id)).map(x => ({ id: x.id })); if (rm.length) await LN.cancel({ notifications: rm }); if (N.length) await LN.schedule({ notifications: N }); localStorage.setItem('lzRem', JSON.stringify(done)); } catch (e) { box.hidden = true; return; }
+  if (ask) { box.innerHTML = '<p class="mut">✓ Xatırlatma açıqdır.</p>'; box.hidden = false; } else box.hidden = true;
+}
+
 /* maşınlar */
 let CARS = [];
 function drawCars(L) {
-  CARS = L;
+  CARS = L; remind().catch(() => { });
   const box = $('cars');
   if (!L.length) { box.innerHTML = '<div class="card empty">Sizin nömrənizə bağlı maşın hələ yoxdur.<br>Yuxarıda maşınınızın nömrə nişanını yazın. Hələ servisimizdə olmamısınızsa, ilk xidmətdən sonra tarixçə burada görünəcək.</div>'; return; }
   box.innerHTML = L.map((c, ci) => {
     const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0];
     return `<div class="card car"><button type="button" class="hd" data-car="${ci}" aria-label="Maşının bütün məlumatları"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}${c.yr ? '<br>' + esc(c.yr) : ''}<small>Məlumatlara bax ›</small></span></button>
       ${c.vin ? `<div class="vin"><span>VIN kodu</span><b>${esc(c.vin)}</b></div>` : ''}
-      ${last && last.nx ? `<div class="nx">Növbəti yağ dəyişmə: <b>${fmtKm(last.nx, last.nu)}</b>${last.km ? `<br><small class="mut">Son dəyişmə ${fmtD(last.t)} — ${fmtKm(last.km, last.ku)}</small>` : ''}</div>` : ''}
+      ${last && last.nx ? `<div class="nx">Növbəti yağ dəyişmə: <b>${fmtKm(last.nx, last.nu)}</b>${due(c) ? `<br><small>Təxminən: <b>${fmtD(due(c).at)}</b></small>` : ''}${last.km ? `<br><small class="mut">Son dəyişmə ${fmtD(last.t)} — ${fmtKm(last.km, last.ku)}</small>` : ''}</div>` : ''}
       ${V.length ? `<div class="vh"><b>Servis tarixçəsi</b><small>${V.length} gəliş</small></div><div class="vl">${V.map(v => `<details class="vis"><summary><span class="vs"><span class="d">${fmtD(v.t)}</span>${v.km ? `<span class="km">${fmtKm(v.km, v.ku)}</span>` : ''}</span>${v.tot != null ? `<span class="am">${m(v.tot)}</span>` : ''}</summary>${visBody(v)}</details>`).join('')}</div>` : '<div class="empty">Hələ xidmət yoxdur</div>'}
     </div>`;
   }).join('');
@@ -191,10 +224,11 @@ $('cats').addEventListener('click', e => { const b = e.target.closest('[data-c]'
 $('more').onclick = () => { N += 40; drawShop(); };
 
 /* məhsulun pəncərəsi: şəkil, ad, satış qiyməti */
+const waUrl = t => 'https://wa.me/' + WA + (t ? '?text=' + encodeURIComponent(t) : '');
 const PIC = {}; let pOpen = null;
 const noPic = '<div class="nopic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v3h-1v2l3 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10l3-3V5H9zm3 9c-1.4 1.9-2 2.9-2 3.9a2 2 0 0 0 4 0c0-1-.6-2-2-3.9z"/></svg><span>Şəkil hələ yoxdur</span></div>';
 async function openP(p) {
-  pOpen = p; $('pName').textContent = p.n; $('pPrice').textContent = m(p.p); const b = $('pPic'); $('pD').hidden = false; document.body.style.overflow = 'hidden'; $('pX').focus();
+  pOpen = p; $('pWa').href = waUrl('Salam! Bu məhsul haqqında soruşmaq istəyirəm: ' + p.n + ' (' + m(p.p) + ')'); $('pName').textContent = p.n; $('pPrice').textContent = m(p.p); const b = $('pPic'); $('pD').hidden = false; document.body.style.overflow = 'hidden'; $('pX').focus();
   history.pushState({ p: 1 }, '');
   if (!p.i || !PH[p.i]) { b.innerHTML = noPic; return; }
   b.innerHTML = '<div class="spin"></div>';
@@ -213,7 +247,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeP(); 
 async function loadInfo() {
   let s = {}; try { s = await api.shop(); } catch (x) { }
   const tel = String(s.tel || '').replace(/[^\d+]/g, '');
-  $('shop').innerHTML = `<p><b>${esc(s.ad || 'Lubezone')}</b></p>${s.unvan ? `<p>📍 ${esc(s.unvan)}</p>` : ''}${s.saat ? `<p>🕘 ${esc(s.saat)}</p>` : ''}${tel ? `<p>📞 <a href="tel:${esc(tel)}">${esc(s.tel)}</a></p><p>💬 <a href="https://wa.me/${esc(tel.replace('+', ''))}">WhatsApp ilə yazın</a></p>` : ''}${s.xerite ? `<p>🗺️ <a href="${esc(s.xerite)}">Xəritədə aç</a></p>` : ''}`;
+  $('shop').innerHTML = `<p><b>${esc(s.ad || 'Lubezone')}</b></p>${s.unvan ? `<p>📍 ${esc(s.unvan)}</p>` : ''}${s.saat ? `<p>🕘 ${esc(s.saat)}</p>` : ''}${tel ? `<p>📞 <a href="tel:${esc(tel)}">${esc(s.tel)}</a></p>` : ''}<p>💬 <a href="${waUrl('Salam!')}" target="_blank" rel="noopener">WhatsApp ilə yazın</a></p>${s.xerite ? `<p>🗺️ <a href="${esc(s.xerite)}">Xəritədə aç</a></p>` : ''}`;
 }
 
 /* ---------- başla ---------- */
@@ -232,9 +266,14 @@ async function loadAll() {
   } catch (x) { box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
   drawCars(L);
 }
+/* sahib: satış proqramı və ya müştəri görünüşü */
+$('oSale').onclick = () => { location.href = '../satis/'; };
+$('oCust').onclick = () => show('vMain');
+$('bSale').onclick = () => show('vOwner');
+$('oOut').onclick = () => $('bOut').click();
 function start(u) {
-  USER = u; $('who').textContent = u.email || u.displayName || '';
-  show('vMain'); if (unMe) unMe();
+  USER = u; $('who').textContent = u.email || u.displayName || ''; $('bSale').hidden = true;
+  show('vMain'); api.isOwner().then(o => { if (o && USER === u) { $('bSale').hidden = false; $('oWho').textContent = u.email || ''; show('vOwner'); } }); if (unMe) unMe();
   unMe = api.watchMe(u.uid, me => {
     const req = $('fReq'), w = $('wait'), box = $('cars'), add = $('fPl');
     if (me === undefined) { req.hidden = true; w.hidden = true; add.hidden = true; box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
@@ -263,5 +302,5 @@ $('fPl').addEventListener('submit', async e => {
   try { api = DEMO ? demoApi() : await firebaseApi(); }
   catch (x) { $('load').innerHTML = '<div class="empty">Tətbiq açılmadı. İnterneti yoxlayıb yenidən açın.</div>'; return; }
   if (DEMO) { const d = document.createElement('div'); d.className = 'demo'; d.textContent = 'SINAQ REJİMİ'; document.body.append(d); }
-  api.onUser(u => u ? start(u) : show('vLogin'));
+  api.onUser(u => { if (!u) { USER = null; CARS = []; if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(x => ({ id: x.id })) })).catch(() => { }); show('vLogin'); return; } start(u); });
 })();
