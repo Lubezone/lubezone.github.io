@@ -535,3 +535,15 @@ $('fPl').addEventListener('submit', async e => {
   if (DEMO) { const d = document.createElement('div'); d.className = 'demo'; d.textContent = 'SINAQ REJİMİ'; document.body.append(d); }
   api.onUser(u => { if (!u) { USER = null; CARS = []; YZ = null; yzOnv(); yzDraw(); if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(x => ({ id: x.id })) })).catch(() => { }); ME = null; menuOff(); show('vLogin'); return; } start(u); });
 })();
+/* özü yenilənmə: açılanda və ön plana qayıdanda yeni versiya varsa, açıq pəncərə yoxdursa səhifə təzələnir (hər versiya üçün bir dəfə) */
+const verNow = +(new URL(import.meta.url).searchParams.get('v') || 0); let verT = 0;
+async function verChk() {
+  if (DEMO && !window.demoVer || !verNow || Date.now() - verT < 6e4) return; verT = Date.now();
+  let n = 0; try { n = +((await (await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' })).text()).match(/app\.js\?v=(\d+)/) || [])[1] || 0; } catch (e) { return; }
+  if (!(n > verNow)) return; try { if (sessionStorage.getItem('lzVer') === String(n)) return; } catch (e) { return; }
+  const go = async () => {
+    if (mOpen || cOpen || pOpen || kNow || !$('kil').hidden || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || '')) { setTimeout(go, 3000); return; }
+    try { sessionStorage.setItem('lzVer', String(n)); await fetch(location.href, { cache: 'reload' }); } catch (e) { return; } location.reload();
+  }; go();
+}
+setTimeout(verChk, 1500); document.addEventListener('visibilitychange', () => { if (!document.hidden) verChk(); });
