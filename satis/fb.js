@@ -81,7 +81,7 @@
       if(s.t>=c.lt){c.lt=s.t;if(v.mk||v.md){c.mk=v.mk||'';c.md=v.md||''}else if(v.car&&!c.mk)c.mk=v.car;if(v.yr)c.yr=v.yr}
       if(v.vin&&s.t>=(c.vt||0)){c.vt=s.t;c.vin=v.vin}
       const its=s.items||[],lab=r2(its.filter(isLab).reduce((a,i)=>a+(+i.p||0)*(+i.q||1),0)),vis={t:s.t,items:its.map(itemRow).filter(Boolean)};
-      for(const i of its)if(UYK.includes(i.k)&&!i.own&&nk(i.n).length>2&&!/^\+/.test(String(i.n))){const u=c.uy=c.uy||{};if(!u[i.k]||s.t>=u[i.k].t)u[i.k]={t:s.t,i}}
+      for(const i of its)if(UYK.includes(i.k)&&!i.own&&nk(i.n).length>2&&!/^\+/.test(String(i.n))){const u=c.uy=c.uy||{};(u[i.k]=u[i.k]||[]).push({t:s.t,i})}
       if(lab>0)vis.lab=lab;if(+s.dm>0)vis.dm=r2(s.dm);if(s.total!=null)vis.tot=r2(s.total);if(v.km!=null&&v.km!=='')vis.km=+v.km;if(v.next!=null&&v.next!=='')vis.nx=+v.next;
       if(v.ku==='mi')vis.ku='mi';{const nu=('nu' in v)?v.nu:v.ku;if(nu==='mi')vis.nu='mi'}if(v.ko)vis.ko=v.ko;if(v.nko&&v.next)vis.nko=v.nko;c.visits.push(vis)}
     for(const [k,c] of Object.entries(cars)){const o=(LZ.cfg||{})['car_'+k];if(!o)continue;if((o.mk||o.md)&&o.t>=c.lt){c.mk=o.mk||'';c.md=o.md||''}else if(!c.mk){c.mk=o.mk||'';c.md=o.md||''}if(o.yr&&(o.t>=c.lt||!c.yr))c.yr=o.yr;if(o.vin&&o.t>=(c.vt||0))c.vin=o.vin;const p=normPh(o.ph);if(p&&o.t>=c.pt)c.ph=p}
@@ -89,7 +89,8 @@
     for(const [k,c] of Object.entries(cars)){const a=PC[k];const pk=a&&a.t>=c.pkt?a.pk:c.pk;const pph=PK[pk]?normPh(PK[pk].ph):'';
       let ph=OV[k]&&Array.isArray(OV[k].ph)?OV[k].ph.map(normPh).filter(Boolean):[c.ph,pph].filter(Boolean);ph=[...new Set(ph)].sort();
       c.ph=ph;c.pkN=PK[pk]?PK[pk].n:'';if(!ph.length)continue;c.visits.sort((x,y)=>y.t-x.t);
-      const uy=UYK.filter(x=>c.uy&&c.uy[x]).map(x=>({c:CATN[x],m:String(c.uy[x].i.n).trim(),t:c.uy[x].t,i:uyFor(x,c.uy[x].i,UM)})).filter(u=>u.i.length||(/\d/.test(u.m)&&u.c!==CATN.gbo));
+      const uy=UYK.filter(x=>c.uy&&c.uy[x]).map(x=>{const A=c.uy[x].sort((a,b)=>b.t-a.t),L=A.map(a=>uyFor(x,a.i,UM));/* bütün gəlişlər: əvvəl qoyulan malların özü (yenidən köhnəyə), sonra əvəzləri */
+        return {c:CATN[x],m:String(A[0].i.n).trim(),t:A[0].t,i:[...new Set([...(x==='oil'||x==='gbo'?L[0]:[...L.map(l=>l[0]).filter(Boolean),...L.flat()])])].slice(0,16)}}).filter(u=>u.i.length||(/\d/.test(u.m)&&u.c!==CATN.gbo));
       out['masinlar/'+k]={plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,vin:c.vin||'',ph,visits:c.visits,uy}}
     const items=Object.entries(LZ.products||{}).filter(([,p])=>p&&p.n&&+p.p>0).map(([i,p])=>({i,n:p.n,c:p.c||'',br:p.br||'',p:r2(p.p),v:+p.s>0})).sort((a,b)=>a.n.localeCompare(b.n,'az'));
     for(const [uid,m] of Object.entries(LZ.musteri||{})){if(!m||m.st!=='tesdiq')continue;const ph=normPh(m.ph);if(!ph)continue;
@@ -98,7 +99,7 @@
     out['katalog/hamisi']={items};return {out,cars}}
   const hsh=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
   function csKick(){clearTimeout(csT);csT=setTimeout(csRun,20000)}
-  const CSV=2; /* müştəri məlumatının forması; dəyişəndə artır: hamısı yenidən yazılır, köhnə versiyalı pəncərə isə yazmır */
+  const CSV=3; /* müştəri məlumatının forması; dəyişəndə artır: hamısı yenidən yazılır, köhnə versiyalı pəncərə isə yazmır */
   async function csRun(){if(csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
     try{/* bir dəfəlik düzəliş (sahib istədi, 23.12.2026): həcm "3.78 ML" yox, "3.78 L" */
       for(const [id,p] of Object.entries(LZ.products))if(p&&p.n==='AMSOIL EUROPEAN FS 5W-40 3.78 ML')await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n:'AMSOIL EUROPEAN FS 5W-40 3.78 L'});
