@@ -280,12 +280,21 @@ const menuOff = () => { $('menu').hidden = true; $('bMenu').setAttribute('aria-e
 $('bMenu').onclick = e => { e.stopPropagation(); const o = $('menu').hidden; $('menu').hidden = !o; $('bMenu').setAttribute('aria-expanded', String(o)); };
 document.addEventListener('click', e => { if (!$('menu').hidden && (!e.target.closest('#menu') || e.target.closest('button'))) menuOff(); });
 const carList = () => { $('mInfo').innerHTML = CARS.map((c, i) => `<div class="crow"><span class="plate">${esc(c.plate || c.id)}</span><span>${esc([c.mk, c.md].filter(Boolean).join(' '))}</span><button type="button" class="ghost" data-rm="${i}">Çıxart</button></div>`).join('') || '<p class="mut">Siyahıda maşın yoxdur.</p>'; };
+/* profil şəkli: yalnız bu telefonda saxlanılır; seçilməyibsə Google hesabının şəkli */
+const avGet = () => { try { return localStorage.getItem('lzAv_' + USER.uid) || ''; } catch (e) { return ''; } };
+const avIn = b => { const t = String(USER.displayName || USER.email || '?').trim().charAt(0).toLocaleUpperCase('az'), src = avGet() || (/^https:\/\//.test(USER.photoURL || '') ? USER.photoURL : ''); b.textContent = t;
+  if (src) { const im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onload = () => b.replaceChildren(im); im.src = src; } };
+const avDraw = () => { document.querySelectorAll('.av').forEach(avIn); const x = $('avX'); if (x) x.hidden = !avGet(); };
+$('bAv').onclick = () => openM('prof');
+$('avF').onchange = async () => { const f = $('avF').files[0]; $('avF').value = ''; if (!f) return; const er = $('avE'); if (er) er.hidden = true;
+  try { const im = await createImageBitmap(f), S = Math.min(im.width, im.height), c = document.createElement('canvas'); c.width = c.height = 320; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 320, 320); g.drawImage(im, (im.width - S) / 2, (im.height - S) / 2, S, S, 0, 0, 320, 320); localStorage.setItem('lzAv_' + USER.uid, c.toDataURL('image/jpeg', .85)); avDraw(); }
+  catch (x) { if (er) { er.textContent = 'Şəkil açılmadı. Başqa şəkil seçin.'; er.hidden = false; } } };
 let mOpen = '';
 function openM(k) {
   const reg = ME && ME.st !== 'redd';
   if (k !== 'prof' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); if (!$('fReq').hidden) $('inPhone').focus(); return; }
   mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım' }[k];
-  if (k === 'prof') { const row = (l, v) => `<div class="w"><span>${l}</span>${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="cg">${row('Ad', USER.displayName)}${row('E-poçt', USER.email)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '')}${row('Maşınlarım', CARS.map(c => c.plate || c.id).join(', '))}</div>`; }
+  if (k === 'prof') { const row = (l, v) => `<div class="w"><span>${l}</span>${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="avb"><button type="button" class="av big" data-av aria-label="Şəkil seç"></button><div><button type="button" class="ghost" data-av>Şəkil seç</button><button type="button" class="lnk" id="avX" hidden>Şəkli sil</button></div></div><p class="err" id="avE" hidden></p><div class="cg">${row('Ad', USER.displayName)}${row('E-poçt', USER.email)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '')}${row('Maşınlarım', CARS.map(c => c.plate || c.id).join(', '))}</div>`; avDraw(); }
   if (k === 'phone') { $('mInfo').innerHTML = `<p class="mut">İndiki nömrə: <b>${esc(nice(ME.ph))}</b></p>`; $('mForm').append($('fReq')); $('fReq').hidden = false; }
   if (k === 'cars') { carList(); $('mForm').append($('fPl')); $('fPl').hidden = false; $('ePl').hidden = true; }
   $('mD').hidden = false; document.body.style.overflow = 'hidden'; $('mX').focus(); history.pushState({ m: 1 }, '');
@@ -296,7 +305,8 @@ const hideM = () => { const k = mOpen; mOpen = ''; $('mD').hidden = true; docume
 const closeM = () => { if (mOpen) history.back(); };
 $('menu').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) openM(b.dataset.m); });
 $('mX').onclick = closeM; $('mD').addEventListener('click', e => { if (e.target.id === 'mD') closeM(); });
-$('mInfo').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; const pl = normPl(CARS[+b.dataset.rm].plate || CARS[+b.dataset.rm].id);
+$('mInfo').addEventListener('click', e => { if (e.target.closest('[data-av]')) { $('avF').click(); return; } if (e.target.closest('#avX')) { localStorage.removeItem('lzAv_' + USER.uid); avDraw(); return; }
+  const b = e.target.closest('[data-rm]'); if (!b) return; const pl = normPl(CARS[+b.dataset.rm].plate || CARS[+b.dataset.rm].id);
   setHid([...new Set([...hidPl(), pl])]); drawCars(CARS.filter((_, i) => i !== +b.dataset.rm)); });
 /* sahib: satış proqramı və ya müştəri görünüşü */
 $('oSale').onclick = () => { location.href = '../satis/'; };
@@ -304,7 +314,7 @@ $('oCust').onclick = () => show('vMain');
 $('bSale').onclick = () => show('vOwner');
 $('oOut').onclick = () => $('bOut').click();
 function start(u) {
-  USER = u; { const ad = String(u.displayName || '').trim().split(/\s+/)[0]; $('who').textContent = ad ? 'Salam, ' + ad : 'Salam!'; } $('bSale').hidden = true;
+  USER = u; { const ad = String(u.displayName || '').trim().split(/\s+/)[0]; $('who').textContent = ad ? 'Salam, ' + ad : 'Salam!'; } $('bSale').hidden = true; avDraw();
   show('vMain'); api.isOwner().then(o => { if (o && USER === u) { $('bSale').hidden = false; $('oWho').textContent = u.email || ''; show('vOwner'); } }); if (unMe) unMe();
   unMe = api.watchMe(u.uid, me => {
     const req = $('fReq'), w = $('wait'), box = $('cars'), add = $('fPl');

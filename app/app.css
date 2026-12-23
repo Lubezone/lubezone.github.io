@@ -115,3 +115,5 @@ button.vis::after{content:"›";font-size:22px;color:var(--mut)}
 .crow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.crow>span:nth-child(2){flex:1}.crow .plate{font-size:17px}.crow .ghost{min-height:44px;padding:0 12px}
 #fPl,#fReq{margin-bottom:14px}#cars>.car:only-child{margin-bottom:14px}.vl .lnk{margin:0}
 #mD .px{top:10px;right:16px}#mD h3{margin-bottom:22px}#mForm #fReq p.mut{display:none}
+.me{display:flex;align-items:center;gap:12px}.av{flex:none;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--y);color:#1d1600;font-weight:800;font-size:19px}.av img{display:block;width:100%;height:100%;object-fit:cover}
+.avb{display:flex;align-items:center;gap:16px;margin-bottom:16px}.av.big{width:92px;height:92px;font-size:38px}.avb .ghost{font-weight:600}

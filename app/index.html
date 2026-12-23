@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#00463c">
 <title>Lubezone</title>
-<link rel="stylesheet" href="app.css?v=17">
+<link rel="stylesheet" href="app.css?v=18">
 </head>
 <body>
 <div id="app">
@@ -40,7 +40,7 @@
   <!-- Əsas -->
   <section id="vMain" class="view" hidden>
     <header class="top">
-      <div><b>Lubezone</b><small id="who"></small></div>
+      <div class="me"><button class="av" id="bAv" type="button" aria-label="Profilim"></button><div><b>Lubezone</b><small id="who"></small></div></div>
       <div class="mw"><button class="dots" id="bMenu" type="button" aria-label="Menyu" aria-haspopup="menu" aria-expanded="false"><i></i><i></i><i></i></button>
         <div class="mn" id="menu" role="menu" hidden>
           <button type="button" role="menuitem" data-m="prof">Profilim</button>
@@ -94,7 +94,7 @@
   </section>
 
   <div class="pd" id="mD" role="dialog" aria-modal="true" aria-labelledby="mT" hidden><div class="pb">
-    <button class="px" id="mX" type="button" aria-label="Bağla">✕</button><h3 id="mT"></h3><div id="mInfo"></div><div id="mForm"></div>
+    <button class="px" id="mX" type="button" aria-label="Bağla">✕</button><h3 id="mT"></h3><div id="mInfo"></div><div id="mForm"></div><input type="file" id="avF" accept="image/*" hidden>
   </div></div>
 
   <div class="pd" id="cD" role="dialog" aria-modal="true" aria-labelledby="cName" hidden><div class="pb">
@@ -108,6 +108,6 @@
 
   <div id="load" class="load"><div class="spin"></div></div>
 </div>
-<script type="module" src="app.js?v=17"></script>
+<script type="module" src="app.js?v=18"></script>
 </body>
 </html>
