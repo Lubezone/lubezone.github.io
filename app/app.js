@@ -77,6 +77,7 @@ async function firebaseApi() {
     async photo(id) { const d = await F.getDoc(F.doc(db, 'katalog', 's_' + id)); return d.exists() ? (d.data().d || '') : ''; },
     // sahib yoxlaması: bazanın qaydası yalnız sahibə icazə verir
     async isOwner() { try { await F.getDocFromServer(F.doc(db, '_kocurme', 'son')); return true; } catch (e) { return false; } },
+    async bonus() { const d = await F.getDoc(F.doc(db, 'dukan', 'bonus')); return d.exists() ? d.data() : null; },
     async shop() { const d = await F.getDoc(F.doc(db, 'dukan', 'info')); return d.exists() ? d.data() : {}; },
     signOut: async () => { try { await window.Capacitor?.Plugins?.FirebaseAuthentication?.signOut?.(); } catch (x) { } await A.signOut(auth); }
   };
@@ -110,6 +111,7 @@ function demoApi() {
     async photos() { return {}; },
     async isOwner() { return sessionStorage.getItem('demoOwner') === '1'; },
     async photo() { return ''; },
+    async bonus() { return window.demoBonus || { on: true, n: 3, t: '10% endirim', pc: 10, from: Date.now() - 200 * 864e5 }; },
     async shop() { return { ad: 'Lubezone', unvan: 'Ünvan burada yazılacaq', tel: '+994 50 000 00 00', saat: 'Hər gün 09:00–19:00', xerite: '' }; },
     async signOut() { sessionStorage.removeItem('demoIn'); sessionStorage.removeItem('demoReq'); sessionStorage.removeItem('demoMode'); }
   };
@@ -198,7 +200,15 @@ async function remind(ask) {
 }
 
 /* maşınlar */
-let CARS = [];
+let CARS = [], BON = null;
+/* bonus: ayarlanan tarixdən bəri yağ dəyişilən gəlişlər (gündə bir dəfə) */
+const BON0 = { on: true, n: 3, t: '10% endirim', pc: 10, from: new Date(2026, 11, 23).getTime() };
+const ordN = n => n + '-' + (n % 10 === 0 ? { 10: 'cu', 30: 'cu', 40: 'cı' }[n] || 'ci' : ['', 'ci', 'ci', 'cü', 'cü', 'ci', 'cı', 'ci', 'ci', 'cu'][n % 10]);
+function bonHtml(c) {
+  const B = BON; if (!B || !B.on || !(B.n >= 2) || !B.t) return '';
+  const D = new Set((c.visits || []).filter(v => v.t >= B.from && (v.items || []).some(i => /^Mühərrik yağı/.test(i.c || i.n || i))).map(v => fmtD(v.t))), k = D.size % B.n, left = B.n - k;
+  return `<div class="bon"><b>🎁 ${left === 1 ? 'Növbəti gəlişdə' : left + ' gəlişdən sonra'}: ${esc(B.t)}</b><span class="bd" aria-hidden="true">${Array.from({ length: B.n }, (_, i) => `<i class="${i < k ? 'on' : ''}">${i === B.n - 1 ? '🎁' : i + 1}</i>`).join('')}</span><small>Hər ${ordN(B.n)} yağ dəyişmədə. İndi: ${k} / ${B.n}</small></div>`;
+}
 function drawCars(L) {
   CARS = L; remind().catch(() => { }); if (mOpen !== 'cars') $('tCars').insertBefore($('fPl'), $('cars')); $('fPl').hidden = mOpen !== 'cars' && L.length > 0; if (mOpen === 'cars') carList();
   const box = $('cars');
@@ -207,7 +217,7 @@ function drawCars(L) {
     const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0], du = due(c), uyB = (c.uy || []).length ? `<button type="button" class="uyb" data-uy="${ci}"><span>Maşınıma uyğun mallar</span><i>›</i></button>` : '';
     return `<div class="card car"><button type="button" class="hd" data-car="${ci}" aria-label="Maşının bütün məlumatları"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}<small>Məlumatlara bax ›</small></span></button>
       ${last && last.nx ? `<div class="nx">Növbəti yağ dəyişmə: <b>${koL(last.nko)}${fmtKm(last.nx, last.nu)}</b>${du && du.my ? `<br><small>${du.left > 0 ? `Qalıb: <b>${fmtKm(du.left, du.v.ku)}</b>` : '<b class="late">Yağ dəyişmə vaxtı çatıb</b>'}</small>` : ''}${last.km ? `<br><small class="mut">Son dəyişmə ${fmtD(last.t)} — ${koL(last.ko)}${fmtKm(last.km, last.ku)}</small>` : ''}${du ? `${du.my ? `<br><small class="mut">Sizin yazdığınız ${fmtD(du.my.t)} — ${fmtKm(du.my.km, du.v.ku)}</small>` : ''}<button type="button" class="kmb" data-km="${ci}">✎ İndiki yürüşü yaz</button>` : ''}</div>` : ''}
-      ${uyB}
+      ${uyB}${bonHtml(c)}
       ${V.length ? `<div class="vh"><b>Servis tarixçəsi</b><small>${V.length} gəliş</small></div><div class="vl">${V.map((v, vi) => `<button type="button" class="vis"${vi > 2 ? ' hidden' : ''} data-vis="${ci}|${v.t}"><span class="vs"><span class="d">${fmtD(v.t)}</span>${v.km ? `<span class="km">${koL(v.ko)}${fmtKm(v.km, v.ku)}</span>` : ''}</span>${v.tot != null ? `<span class="am">${m(v.tot)}</span>` : ''}</button>`).join('')}${V.length > 3 ? `<button type="button" class="lnk" data-all>Bütün gəlişlər (${V.length}) ›</button>` : ''}</div>` : '<div class="empty">Hələ xidmət yoxdur</div>'}
     </div>`;
   }).join('');
@@ -304,6 +314,7 @@ const setPl = L => { try { localStorage.setItem('lzPl_' + USER.uid, JSON.stringi
 async function loadAll() {
   const box = $('cars'); box.innerHTML = '<div class="empty">Yüklənir…</div>';
   let L = [];
+  try { const b = await api.bonus(); BON = b || BON0; } catch (x) { BON = null; }
   try {
     if (ME.st === 'tesdiq') L = await api.cars(USER.uid);
     const have = new Set(L.map(c => normPl(c.plate))), keep = [];

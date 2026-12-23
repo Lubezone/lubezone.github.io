@@ -108,8 +108,12 @@
   authed.then(f=>{f.Fs.onSnapshot(f.Fs.collection(f.db,'musteri'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.musteri=o;csKick();mtBadge();const w=document.getElementById('mtW');if(w&&w.style.display!=='none')mtReq()});
     f.Fs.onSnapshot(f.Fs.collection(f.db,'masinph'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.masinph=o;csKick()});
     f.Fs.onSnapshot(f.Fs.doc(f.db,'katalog','sekiller'),d=>{LZ.pics=d.exists()?(d.data().ids||{}):{};mtPics()});
-    f.Fs.onSnapshot(f.Fs.doc(f.db,'dukan','info'),d=>{LZ.dukan=d.exists()?d.data():{}})});
+    f.Fs.onSnapshot(f.Fs.doc(f.db,'dukan','info'),d=>{LZ.dukan=d.exists()?d.data():{}});
+    f.Fs.onSnapshot(f.Fs.doc(f.db,'dukan','bonus'),d=>{setBon(d.exists()?d.data():null)})});
 
+  const BON0={on:true,n:3,t:'10% endirim',pc:10,from:new Date(2026,11,23).getTime()};let BON=BON0;
+  function setBon(b){BON=b||BON0;window.lzBonus=BON;document.dispatchEvent(new Event('lzbonus'))}window.lzBonus=BON;
+  const isoL=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   /* ---- "Müştəri tətbiqi" pəncərəsi (⋯ menyusunda) ---- */
   const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   function mtOpen(){let w=document.getElementById('mtW');
@@ -124,6 +128,10 @@
       <h4 style="margin:18px 0 6px">Məhsul şəkilləri</h4>
       <input id="mtPq" type="search" placeholder="Məhsulun adı" aria-label="Məhsulun adı" style="width:100%;min-height:44px;font-size:17px;padding:0 12px;border:1px solid #ccc;border-radius:10px">
       <div id="mtPr" style="margin-top:10px"></div><input type="file" id="mtPf" accept="image/*" hidden>
+      <h4 style="margin:18px 0 6px">🎁 Bonus</h4><p style="color:#5b6b66;margin:0 0 8px">Müştəri bunu tətbiqdə görür. Yağ dəyişilən hər gəliş bir dəfə sayılır.</p>
+      <div style="display:grid;gap:8px"><label style="display:flex;gap:8px;align-items:center;min-height:40px"><input type="checkbox" id="bnO" style="width:22px;height:22px">Bonus işləsin</label>
+      ${[['bnN','Neçənci gəlişdə','type="number" min="2" max="50"'],['bnT','Nə qazanır (məsələn: 10% endirim, Hədiyyə: sistem təmizləyici)','maxlength="80"'],['bnP','Endirim faizi (hədiyyədirsə, boş qoyun)','type="number" min="0" max="90"'],['bnF','Hansı tarixdən sayılsın','type="date"']].map(([i,l,a])=>`<label style="display:grid;gap:4px;font-size:13px;color:#5b6b66">${l}<input id="${i}" ${a} style="min-height:40px;font-size:16px;padding:0 10px;border:1px solid #ccc;border-radius:8px"></label>`).join('')}
+      <button id="bnS" style="min-height:44px;background:#00463c;color:#fff;border:0;border-radius:10px;font-weight:700">Bonusu saxla</button></div>
       <h4 style="margin:18px 0 6px">Dükan məlumatı (tətbiqdə "Əlaqə")</h4>
       <div style="display:grid;gap:8px">${['ad:Ad','unvan:Ünvan','tel:Telefon','saat:İş saatları','xerite:Xəritə linki'].map(x=>{const [k,l]=x.split(':');return `<label style="display:grid;gap:4px;font-size:13px;color:#5b6b66">${l}<input data-dk="${k}" style="min-height:40px;font-size:16px;padding:0 10px;border:1px solid #ccc;border-radius:8px"></label>`}).join('')}
       <button id="mtDk" style="min-height:44px;background:#00463c;color:#fff;border:0;border-radius:10px;font-weight:700">Dükan məlumatını saxla</button></div></div>`;
@@ -136,11 +144,14 @@
       pf.onchange=async()=>{const fl=pf.files[0],id=pfId;if(!fl||!id)return;const b=w.querySelector(`[data-pf="${CSS.escape(id)}"]`);if(b){b.disabled=true;b.textContent='Yüklənir…'}
         try{await picSave(id,await picShrink(fl))}catch(er){alert('Şəkil saxlanmadı: '+(er.code||er.message||'fayl oxunmadı'))}mtPics()};
       w.querySelector('#mtRq').addEventListener('click',async e=>{const b=e.target.closest('[data-rq]');if(!b)return;const f=await authed,[uid,st]=b.dataset.rq.split('|');b.disabled=true;await f.Fs.updateDoc(f.Fs.doc(f.db,'musteri',uid),{st,ok:Date.now()})});
+      w.querySelector('#bnS').onclick=async()=>{const v=i=>w.querySelector('#'+i).value.trim(),n=Math.round(+v('bnN')),t=v('bnT'),pc=+v('bnP')||0,from=v('bnF')?new Date(v('bnF')+'T00:00').getTime():0,on=w.querySelector('#bnO').checked;
+        if(on&&(!(n>=2)||!t||!from))return alert('Neçənci gəliş (ən azı 2), nə qazanır və tarix yazılmalıdır.');const f=await authed;try{await f.Fs.setDoc(f.Fs.doc(f.db,'dukan','bonus'),{on,n:n||3,t,pc:pc>0&&pc<=90?pc:null,from:from||Date.now()});alert('Bonus saxlanıldı')}catch(er){alert('Saxlanmadı: '+(er.code||er.message))}};
       w.querySelector('#mtDk').onclick=async()=>{const f=await authed,o={};w.querySelectorAll('[data-dk]').forEach(i=>o[i.dataset.dk]=i.value.trim());await f.Fs.setDoc(f.Fs.doc(f.db,'dukan','info'),o);alert('Dükan məlumatı saxlanıldı')};
       w.querySelector('#mtR').addEventListener('click',async e=>{const b=e.target.closest('[data-mts]'),r=e.target.closest('[data-mtr]');const f=await authed;
         if(b){const pl=b.dataset.mts,inp=w.querySelector(`[data-mti="${pl}"]`),ph=inp.value.split(/[,;]/).map(normPh).filter(Boolean);if(inp.value.trim()&&!ph.length)return alert('Nömrə düzgün deyil. Məsələn: 50 123 45 67');
           await f.Fs.setDoc(f.Fs.doc(f.db,'masinph',pl),{ph,t:Date.now()});alert(ph.length?'Saxlanıldı. Maşını indi yalnız bu nömrə görür.':'Saxlanıldı. Maşın heç bir müştəriyə görünmür.')}
         if(r){await f.Fs.deleteDoc(f.Fs.doc(f.db,'masinph',r.dataset.mtr));alert('Avtomatik qaydaya qaytarıldı.')}})}
+    w.querySelector('#bnO').checked=!!BON.on;w.querySelector('#bnN').value=BON.n;w.querySelector('#bnT').value=BON.t;w.querySelector('#bnP').value=BON.pc||'';w.querySelector('#bnF').value=isoL(BON.from);
     const D=LZ.dukan||{};w.querySelectorAll('[data-dk]').forEach(i=>i.value=D[i.dataset.dk]||'');w.style.display='grid';mtReq();mtList();mtPics();w.querySelector('#mtQ').focus()}
   /* məhsul şəkilləri: katalog/s_{məhsul id} (JPEG, kiçildilmiş), siyahısı katalog/sekiller */
   async function picShrink(file){const im=await createImageBitmap(file),k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');W=Math.max(1,Math.round(im.width*k)),H=Math.max(1,Math.round(im.height*k)),S=Math.max(W,H);c.width=c.height=S; /* kvadrat: tətbiqdə kəsilməsin */
