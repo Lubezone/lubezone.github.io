@@ -141,7 +141,7 @@ function demoApi() {
 
 /* ---------- giriş ---------- */
 let phone = '';
-const normPhone = v => { let d = String(v).replace(/\D/g, ''); if (d.startsWith('994')) d = d.slice(3); if (d.startsWith('0')) d = d.slice(1); return d.length === 9 ? '+994' + d : ''; };
+const normPhone = v => { let d = String(v).replace(/\D/g, ''); if (d.startsWith('994')) d = d.slice(3); if (d.startsWith('0')) d = d.slice(1); return /^(10|50|51|55|60|70|77|99)\d{7}$/.test(d) && !/^(\d)\1{6}$|^1234567$|^2345678$|^7654321$|^123456/.test(d.slice(2)) ? '+994' + d : ''; }; // yalnız mobil operator kodları; 1234567, 0000000 kimi uydurma nömrələr keçmir
 const normPl = x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const nice = p => p.replace(/^\+994(\d{2})(\d{3})(\d{2})(\d{2})$/, '+994 $1 $2 $3 $4');
 const ERR = {
