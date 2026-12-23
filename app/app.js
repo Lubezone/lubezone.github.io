@@ -451,7 +451,7 @@ const PIC = {}; let pOpen = null;
 let SPEC = null;
 async function specDraw(p) {
   const el = $('pSp'); el.hidden = true; el.innerHTML = '';
-  if (!SPEC) try { SPEC = await (await fetch('spec.json?v=10')).json(); } catch (e) { return; }
+  if (!SPEC) try { SPEC = await (await fetch('spec.json?v=11')).json(); } catch (e) { return; }
   if (pOpen !== p) return; const n = String(p.n).toUpperCase(), k = Object.keys(SPEC.s).filter(x => n.startsWith(x + ' ')).sort((a, b) => b.length - a.length)[0], s = k ? SPEC.s[k] : {}, br = String(p.br || '').trim(), c = SPEC.b[br.toUpperCase()];
   if (!k && !c) return; const oil = /yağı$/i.test(p.c || ''), liq = oil || /antifriz/i.test(p.c || ''), vis = oil && (n.match(/\b\d{1,2}W-?\d{1,2}\b/) || [])[0], vol = liq && (String(p.n).match(/(\d+(?:[.,]\d+)?)\s*L\b(?!.*\d\s*L\b)/i) || [])[1];
   const row = (l, v) => v ? `<div><dt>${l}</dt><dd>${String(v).split('; ').map(esc).join('<br>')}</dd></div>` : '';
