@@ -459,7 +459,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 24.12.2026 · 353 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 24.12.2026 · 354 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -2655,7 +2655,7 @@ const ntReady=()=>!db||(LD.products&&LD.cfg);
 function ntPersist(){if(!ntReady())return;const w=ntWatch();let ch=false;for(const id in P)if((+P[id].s||0)>=1&&!w.has(id)){w.add(id);ch=true}if(ch)save('cfg','ntf',{w:[...w].filter(id=>P[id]),t:Date.now()})}
 function ntScan(){const w=ntWatch();let need=false;for(const id in P)if((+P[id].s||0)>=1&&!w.has(id)){w.add(id);need=true}
   if(need){clearTimeout(ntSaveT);ntSaveT=setTimeout(ntPersist,1500)}
-  const A=[];for(const id in P){const q=+P[id].s||0;if(q>0&&q<=1)A.push({id,q,z:false});else if(q<=0&&!/yağı\s*$/i.test(P[id].c||'')&&(w.has(id)||!analogs(id).some(([,ap])=>(+ap.s||0)>0)))A.push({id,q,z:true})}
+  const A=[];for(const id in P){const q=+P[id].s||0;if(q>0&&q<=1)A.push({id,q,z:false});else if(q<=0&&/filt/i.test(P[id].c||'')&&(w.has(id)||!analogs(id).some(([,ap])=>(+ap.s||0)>0)))A.push({id,q,z:true})}
   return A}
 function ntUI(){const A=ntScan(),n=$('ntN');ntOutUI(A);n.hidden=!A.length;n.textContent=A.length>99?'99+':A.length;
   $('ntB').title=A.length?'Bildirişlər: '+A.length+' məhsul':'Bildiriş yoxdur';
