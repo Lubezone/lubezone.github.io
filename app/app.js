@@ -181,8 +181,7 @@ function drawCars(L) {
   if (!L.length) { box.innerHTML = '<div class="card empty">Sizin nömrənizə bağlı maşın hələ yoxdur.<br>Yuxarıda maşınınızın nömrə nişanını yazın. Hələ servisimizdə olmamısınızsa, ilk xidmətdən sonra tarixçə burada görünəcək.</div>'; return; }
   box.innerHTML = L.map((c, ci) => {
     const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0];
-    return `<div class="card car"><button type="button" class="hd" data-car="${ci}" aria-label="Maşının bütün məlumatları"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}${c.yr ? '<br>' + esc(c.yr) : ''}<small>Məlumatlara bax ›</small></span></button>
-      ${c.vin ? `<div class="vin"><span>VIN kodu</span><b>${esc(c.vin)}</b></div>` : ''}
+    return `<div class="card car"><button type="button" class="hd" data-car="${ci}" aria-label="Maşının bütün məlumatları"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}<small>Məlumatlara bax ›</small></span></button>
       ${last && last.nx ? `<div class="nx">Növbəti yağ dəyişmə: <b>${fmtKm(last.nx, last.nu)}</b>${due(c) ? `<br><small>Təxminən: <b>${fmtD(due(c).at)}</b></small>` : ''}${last.km ? `<br><small class="mut">Son dəyişmə ${fmtD(last.t)} — ${fmtKm(last.km, last.ku)}</small>` : ''}</div>` : ''}
       ${V.length ? `<div class="vh"><b>Servis tarixçəsi</b><small>${V.length} gəliş</small></div><div class="vl">${V.map(v => `<button type="button" class="vis" data-vis="${ci}|${v.t}"><span class="vs"><span class="d">${fmtD(v.t)}</span>${v.km ? `<span class="km">${fmtKm(v.km, v.ku)}</span>` : ''}</span>${v.tot != null ? `<span class="am">${m(v.tot)}</span>` : ''}</button>`).join('')}</div>` : '<div class="empty">Hələ xidmət yoxdur</div>'}
     </div>`;
