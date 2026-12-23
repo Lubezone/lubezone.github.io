@@ -76,7 +76,7 @@
       if(v.vin&&s.t>=(c.vt||0)){c.vt=s.t;c.vin=v.vin}
       const its=s.items||[],lab=r2(its.filter(isLab).reduce((a,i)=>a+(+i.p||0)*(+i.q||1),0)),vis={t:s.t,items:its.map(itemRow).filter(Boolean)};
       if(lab>0)vis.lab=lab;if(+s.dm>0)vis.dm=r2(s.dm);if(s.total!=null)vis.tot=r2(s.total);if(v.km!=null&&v.km!=='')vis.km=+v.km;if(v.next!=null&&v.next!=='')vis.nx=+v.next;
-      if(v.ku==='mi')vis.ku='mi';{const nu=('nu' in v)?v.nu:v.ku;if(nu==='mi')vis.nu='mi'}c.visits.push(vis)}
+      if(v.ku==='mi')vis.ku='mi';{const nu=('nu' in v)?v.nu:v.ku;if(nu==='mi')vis.nu='mi'}if(v.ko)vis.ko=v.ko;if(v.nko&&v.next)vis.nko=v.nko;c.visits.push(vis)}
     for(const [k,c] of Object.entries(cars)){const o=(LZ.cfg||{})['car_'+k];if(!o)continue;if((o.mk||o.md)&&o.t>=c.lt){c.mk=o.mk||'';c.md=o.md||''}else if(!c.mk){c.mk=o.mk||'';c.md=o.md||''}if(o.yr&&(o.t>=c.lt||!c.yr))c.yr=o.yr;if(o.vin&&o.t>=(c.vt||0))c.vin=o.vin;const p=normPh(o.ph);if(p&&o.t>=c.pt)c.ph=p}
     const out={},PC=LZ.parkcar||{},PK=LZ.parks||{},OV=LZ.masinph||{};
     for(const [k,c] of Object.entries(cars)){const a=PC[k];const pk=a&&a.t>=c.pkt?a.pk:c.pk;const pph=PK[pk]?normPh(PK[pk].ph):'';

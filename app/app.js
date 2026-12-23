@@ -17,6 +17,7 @@ const visBody = v => {
 };
 const fmtD = t => { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
 const fmtKm = (k, u) => k == null || k === '' ? '' : Number(k).toLocaleString('az-AZ').replace(/,/g, ' ') + (u === 'mi' ? ' mil' : ' km');
+const koL = k => k === 'hev' ? 'HEV ' : k === 'odo' ? 'ODO ' : ''; // sahib seçibsə göstərilir
 const show = id => { ['vLogin', 'vMain', 'vOwner'].forEach(v => $(v).hidden = v !== id); $('load').hidden = true; };
 
 /* ---------- axtarış: satış proqramındakı qayda ilə eyni ---------- */
@@ -147,11 +148,11 @@ document.querySelector('.bar').addEventListener('click', e => {
 /* yağ dəyişmə vaxtının təxmini: əvvəlki gəlişlərə görə gündəlik yürüş (azı 20 gün fərqli iki gəliş), yoxdursa gündə 40 km */
 const DAY = 864e5, toKm = (v, u) => v == null || v === '' ? null : +v * (u === 'mi' ? 1.609344 : 1);
 function due(c) {
-  const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), v = V.find(x => x.km && x.nx); if (!v || v !== V.find(x => x.nx)) return null;
+  const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), v = V.find(x => x.km && x.nx); if (!v || v !== V.find(x => x.nx) || (v.ko === 'hev') !== (v.nko === 'hev')) return null;
   const k = toKm(v.km, v.ku), n = toKm(v.nx, v.nu || v.ku); if (!(n > k) || n - k > 40000) return null;
-  const o = [...V].reverse().find(x => x.km && toKm(x.km, x.ku) < k && v.t - x.t >= 20 * DAY);
+  const o = [...V].reverse().find(x => x.km && (x.ko === 'hev') === (v.ko === 'hev') && toKm(x.km, x.ku) < k && v.t - x.t >= 20 * DAY);
   const r = Math.min(200, Math.max(8, o ? (k - toKm(o.km, o.ku)) / ((v.t - o.t) / DAY) : 40));
-  return { at: v.t + Math.min(365, (n - k) / r) * DAY, warn: v.t + Math.min(350, Math.max(0, n - k - 500) / r) * DAY, key: normPl(c.plate || c.id) + '_' + v.t, plate: c.plate || c.id, nx: fmtKm(v.nx, v.nu || v.ku) };
+  return { at: v.t + Math.min(365, (n - k) / r) * DAY, warn: v.t + Math.min(350, Math.max(0, n - k - 500) / r) * DAY, key: normPl(c.plate || c.id) + '_' + v.t, plate: c.plate || c.id, nx: koL(v.nko) + fmtKm(v.nx, v.nu || v.ku) };
 }
 /* telefonda xatırlatma: tətbiq bağlı olanda da gəlir, internet lazım deyil */
 const LN = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.LocalNotifications;
@@ -190,8 +191,8 @@ function drawCars(L) {
   box.innerHTML = L.map((c, ci) => {
     const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0];
     return `<div class="card car"><button type="button" class="hd" data-car="${ci}" aria-label="Maşının bütün məlumatları"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}<small>Məlumatlara bax ›</small></span></button>
-      ${last && last.nx ? `<div class="nx">Növbəti yağ dəyişmə: <b>${fmtKm(last.nx, last.nu)}</b>${due(c) ? `<br><small>Təxminən: <b>${fmtD(due(c).at)}</b></small>` : ''}${last.km ? `<br><small class="mut">Son dəyişmə ${fmtD(last.t)} — ${fmtKm(last.km, last.ku)}</small>` : ''}</div>` : ''}
-      ${V.length ? `<div class="vh"><b>Servis tarixçəsi</b><small>${V.length} gəliş</small></div><div class="vl">${V.map((v, vi) => `<button type="button" class="vis"${vi > 2 ? ' hidden' : ''} data-vis="${ci}|${v.t}"><span class="vs"><span class="d">${fmtD(v.t)}</span>${v.km ? `<span class="km">${fmtKm(v.km, v.ku)}</span>` : ''}</span>${v.tot != null ? `<span class="am">${m(v.tot)}</span>` : ''}</button>`).join('')}${V.length > 3 ? `<button type="button" class="lnk" data-all>Bütün gəlişlər (${V.length}) ›</button>` : ''}</div>` : '<div class="empty">Hələ xidmət yoxdur</div>'}
+      ${last && last.nx ? `<div class="nx">Növbəti yağ dəyişmə: <b>${koL(last.nko)}${fmtKm(last.nx, last.nu)}</b>${due(c) ? `<br><small>Təxminən: <b>${fmtD(due(c).at)}</b></small>` : ''}${last.km ? `<br><small class="mut">Son dəyişmə ${fmtD(last.t)} — ${koL(last.ko)}${fmtKm(last.km, last.ku)}</small>` : ''}</div>` : ''}
+      ${V.length ? `<div class="vh"><b>Servis tarixçəsi</b><small>${V.length} gəliş</small></div><div class="vl">${V.map((v, vi) => `<button type="button" class="vis"${vi > 2 ? ' hidden' : ''} data-vis="${ci}|${v.t}"><span class="vs"><span class="d">${fmtD(v.t)}</span>${v.km ? `<span class="km">${koL(v.ko)}${fmtKm(v.km, v.ku)}</span>` : ''}</span>${v.tot != null ? `<span class="am">${m(v.tot)}</span>` : ''}</button>`).join('')}${V.length > 3 ? `<button type="button" class="lnk" data-all>Bütün gəlişlər (${V.length}) ›</button>` : ''}</div>` : '<div class="empty">Hələ xidmət yoxdur</div>'}
     </div>`;
   }).join('');
 }
@@ -202,12 +203,12 @@ function openCar(c) {
   const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0], k = V.find(v => v.km), n = V.find(v => v.nx), sum = V.reduce((a, v) => a + (+v.tot || 0), 0);
   const row = (l, v, w) => `<div class="${w ? 'w' : ''}"><span>${l}</span>${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`;
   $('cBody').innerHTML = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><h3>Maşın məlumatı</h3><div class="cg">${row('Marka', c.mk)}${row('Model', c.md)}${row('VIN kodu', c.vin, 1)}${row('Buraxılış ili', c.yr)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '')}</div>
-    <h3>Servis</h3><div class="cg">${row('Son yürüş', k ? fmtKm(k.km, k.ku) : '')}${row('Növbəti yağ dəyişmə', n ? fmtKm(n.nx, n.nu) : '')}${row('Son gəliş', last ? fmtD(last.t) : '')}${row('İlk gəliş', last ? fmtD(V[V.length - 1].t) : '')}${row('Gəliş sayı', V.length ? V.length + ' dəfə' : '')}${row('Ümumi xərc', sum ? m(sum) : '')}</div>`;
+    <h3>Servis</h3><div class="cg">${row('Son yürüş', k ? koL(k.ko) + fmtKm(k.km, k.ku) : '')}${row('Növbəti yağ dəyişmə', n ? koL(n.nko) + fmtKm(n.nx, n.nu) : '')}${row('Son gəliş', last ? fmtD(last.t) : '')}${row('İlk gəliş', last ? fmtD(V[V.length - 1].t) : '')}${row('Gəliş sayı', V.length ? V.length + ' dəfə' : '')}${row('Ümumi xərc', sum ? m(sum) : '')}</div>`;
   cOpen = true; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
 }
 /* gəlişin pəncərəsi: solda nə dəyişilib, sağda malın adı */
 function openVis(c, v) {
-  $('cBody').innerHTML = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><div class="vhd"><b>${fmtD(v.t)}</b>${v.km ? `<span>${fmtKm(v.km, v.ku)}</span>` : ''}</div>${visBody(v)}`;
+  $('cBody').innerHTML = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><div class="vhd"><b>${fmtD(v.t)}</b>${v.km ? `<span>${koL(v.ko)}${fmtKm(v.km, v.ku)}</span>` : ''}</div>${visBody(v)}`;
   cOpen = true; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
 }
 const hideCar = () => { cOpen = false; $('cD').hidden = true; document.body.style.overflow = ''; };
