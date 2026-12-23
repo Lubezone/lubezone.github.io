@@ -2,7 +2,7 @@
    Proqramın öz kodu dəyişmir: o, window.claude.use('db' | 'downloads' | 'user' | 'sample') çağırır;
    bu fayl həmin çağırışları Firebase-ə (lubezone-4aeb1) yönləndirir. */
 (function(){
-  const OWNER='mammadovelshan25101986@gmail.com';
+  const OWNERS=['mammadovelshan25101986@gmail.com','rovsenproqram@gmail.com'];
   const CFG={apiKey:"AIzaSyD_QzAItO-O6zAludXfAsSfINKRwwPXtKM",authDomain:"lubezone-4aeb1.firebaseapp.com",projectId:"lubezone-4aeb1",storageBucket:"lubezone-4aeb1.firebasestorage.app",messagingSenderId:"337262683354",appId:"1:337262683354:web:6dd8f051a5a3b2426d71e3"};
   const V='11.1.0',U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
   let F=null;
@@ -29,7 +29,7 @@
   }
   const ungate=()=>{const g=document.getElementById('fbGate');if(g)g.style.display='none'};
   const authed=new Promise(res=>{ready.then(f=>{f.Au.onAuthStateChanged(f.auth,u=>{
-    if(u&&u.email===OWNER&&u.emailVerified){ungate();res(f)}
+    if(u&&OWNERS.includes(u.email)&&u.emailVerified){ungate();res(f)}
     else if(u){gate(u.email+' hesabının bu proqrama icazəsi yoxdur.');f.Au.signOut(f.auth)}
     else{const go=()=>gate();document.body?go():document.addEventListener('DOMContentLoaded',go)}
   })}).catch(e=>{const go=()=>gate('Firebase yüklənmədi. İnterneti yoxlayıb səhifəni yeniləyin.');document.body?go():document.addEventListener('DOMContentLoaded',go)})});
@@ -161,11 +161,11 @@
   window.claude={use:async k=>{
     if(k==='db')return dbApi(await authed);
     if(k==='downloads')return dl;
-    if(k==='user'){const f=await authed;return {isOwner:async()=>!!(f.auth.currentUser&&f.auth.currentUser.email===OWNER)}}
+    if(k==='user'){const f=await authed;return {isOwner:async()=>!!(f.auth.currentUser&&OWNERS.includes(f.auth.currentUser.email))}}
     return null; /* 'sample' (şəkildən VIN oxuma) bu versiyada yoxdur; ştrix-kod skaneri işləyir */
   }};
   /* keçidə qədər: sınaq versiyası xəbərdarlığı */
-  const TEST=true;
+  const TEST=false;
   if(TEST){const tb=()=>{if(document.getElementById('fbTest'))return;const b=document.createElement('div');b.id='fbTest';b.textContent='SINAQ VERSİYASI — real satışları hələ köhnə proqramda yazın. Buradakı dəyişikliklər keçid günü silinəcək.';b.style.cssText='position:sticky;top:0;z-index:95;background:#b3261e;color:#fff;text-align:center;font:700 14px system-ui,sans-serif;padding:6px 10px';document.body.prepend(b)};document.body?tb():document.addEventListener('DOMContentLoaded',tb)}
   window.lzSignOut=async()=>{const f=await ready;await f.Au.signOut(f.auth);location.reload()};
 })();
