@@ -147,4 +147,4 @@ button.vis::after{content:"›";font-size:22px;color:var(--mut)}
 /* ana səhifə: hündür ekranda böyük görünür və ekranı doldurur, kiçik ekranda yığcam qalır */
 @media(min-height:780px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center;gap:6px;padding:14px 16px;margin-bottom:12px}.hero img{width:60px;height:60px}.hero h2{font-size:24px;text-wrap:balance}.hero p{font-size:15px}.abt{margin-bottom:12px}.abt h3{font-size:18px}.abt p{font-size:15.5px}.why{gap:10px;margin-bottom:0}.why div{padding:12px 10px}.why b{font-size:23px}}
 @media(min-height:860px){.hero{padding:18px 16px;gap:8px}.hero img{width:74px;height:74px}.hero h2{font-size:26px}.hero p{font-size:16px}.abt{padding:14px 16px}.abt h3{font-size:19px}.abt p{font-size:16.5px}.why div{padding:14px 10px}.why h3{font-size:16px}.why p{font-size:14px}}
-.dpic{width:100%;height:100%}.dcap{position:absolute;right:10px;bottom:8px;font-size:12px;color:#5b6f69;background:#ffffffcc;border-radius:8px;padding:2px 8px}
+.pic[hidden]{display:none}.nop #pX{top:12px;right:14px}.nop #pName{margin:6px 56px 8px 0}

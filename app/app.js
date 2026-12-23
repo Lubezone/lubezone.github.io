@@ -18,6 +18,7 @@ const visBody = v => {
 const fmtD = t => { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
 const fmtKm = (k, u) => k == null || k === '' ? '' : Number(k).toLocaleString('az-AZ').replace(/,/g, ' ') + (u === 'mi' ? ' mil' : ' km');
 const koL = k => k === 'hev' ? 'HEV ' : k === 'odo' ? 'ODO ' : ''; // sahib seçibsə göstərilir
+const ssG = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, ssS = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) { } };
 const show = id => { ['vLogin', 'vMain', 'vOwner'].forEach(v => $(v).hidden = v !== id); $('load').hidden = true; };
 
 /* ---------- axtarış: satış proqramındakı qayda ilə eyni ---------- */
@@ -446,26 +447,6 @@ $('more').onclick = () => { N += 40; drawShop(); };
 const waUrl = t => 'https://wa.me/' + WA + (t ? '?text=' + encodeURIComponent(t) : '');
 xidDraw();
 const PIC = {}; let pOpen = null;
-const noPic = '<div class="nopic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v3h-1v2l3 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10l3-3V5H9zm3 9c-1.4 1.9-2 2.9-2 3.9a2 2 0 0 0 4 0c0-1-.6-2-2-3.9z"/></svg><span>Şəkil hələ yoxdur</span></div>';
-/* şəkli olmayan mal üçün çəkilmiş şərti şəkil: qab litrə görə, filtr növünə görə; üstündə brend, özlülük/kod, həcm */
-const PALT = [['#0d6b57', '#08493b'], ['#1f4e8c', '#143560'], ['#a3282d', '#741a1e'], ['#c97a12', '#94570a'], ['#4a4f57', '#2d3137'], ['#5b3f8f', '#3f2a66'], ['#17798a', '#0e5562'], ['#7a5a2e', '#573f1e']];
-const volN = p => { const x = (String(p.n).match(/(\d+(?:[.,]\d+)?)\s*L\b(?!.*\d\s*L\b)/i) || [])[1]; return x ? x.replace(',', '.') : ''; };
-function drawPic(p) {
-  const n = String(p.n).trim(), br = String(p.br || '').trim(), c = String(p.c || ''), U = n.toUpperCase(); let h = 0; for (const ch of br || n) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const [A, B] = PALT[h % PALT.length];
-  const T = (t, x, y, s, w, o = '') => { const f = Math.min(s, w / Math.max(1, t.length) / .62); return `<text x="${x}" y="${y}" font-size="${f.toFixed(1)}" text-anchor="middle" font-weight="800" ${o}>${esc(t)}</text>`; };
-  const rest = (br && U.startsWith(br.toUpperCase()) ? n.slice(br.length) : n).trim(), sh = '<ellipse cx="200" cy="358" rx="112" ry="10" fill="#0002"/>'; let g = '';
-  if (/filt/i.test(c)) {
-    const code = rest.split(/\s+/).slice(0, 3).join(' ').slice(0, 18), lab = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="74" rx="8" fill="#fff"/>` + T(br || code, x + w / 2, y + 32, 26, w - 14, `fill="${B}"`) + (br ? T(code, x + w / 2, y + 60, 19, w - 14, 'fill="#333"') : '');
-    if (/hava|salon|mikro/i.test(c)) { const s = /hava/i.test(c), fr = s ? '#d9822b' : '#5c636b', pl = s ? '#f6ecd6' : '#e6eaed'; g = `<ellipse cx="200" cy="318" rx="140" ry="9" fill="#0002"/><rect x="58" y="112" width="284" height="196" rx="12" fill="${fr}"/><rect x="74" y="128" width="252" height="164" rx="4" fill="${pl}"/>` + Array.from({ length: 20 }, (_, i) => `<path d="M${80 + i * 12.6} 128v164" stroke="${s ? '#d3bf93' : '#b9c1c8'}" stroke-width="4"/>`).join('') + lab(110, 173, 180); }
-    else { const y = /yanacaq/i.test(c); g = sh + (y ? '<rect x="188" y="40" width="24" height="60" rx="6" fill="#9aa2aa"/><rect x="188" y="326" width="24" height="34" rx="6" fill="#9aa2aa"/>' : `<ellipse cx="200" cy="350" rx="62" ry="8" fill="#222"/>`) + `<rect x="122" y="84" width="156" height="262" rx="22" fill="${A}"/>` + Array.from({ length: 11 }, (_, i) => `<path d="M${135 + i * 13} 92v50" stroke="${B}" stroke-width="5" stroke-linecap="round"/>`).join('') + '<rect x="134" y="150" width="12" height="186" rx="6" fill="#fff3"/>' + lab(128, 194, 144); }
-  } else {
-    const v = volN(p), big = +v >= 3, vis = (U.match(/\b\d{1,2}W-?\d{1,2}\b/) || [])[0] || rest.replace(/\d+(?:[.,]\d+)?\s*L\b.*/i, '').trim().slice(0, 14), md = vis && rest.toUpperCase().includes(vis) ? rest.slice(0, rest.toUpperCase().indexOf(vis)).trim() : '';
-    g = big ? sh + `<rect x="146" y="40" width="62" height="38" rx="7" fill="${B}"/><rect x="154" y="74" width="46" height="26" fill="${A}"/><path fill-rule="evenodd" d="M124 98H216L268 126Q290 139 290 164V334Q290 354 270 354H130Q108 354 108 332V114Q108 98 124 98ZM236 146Q224 146 224 158V206Q224 218 236 218H248Q262 218 262 204V164Q262 146 246 146Z" fill="${A}"/><rect x="118" y="112" width="12" height="100" rx="6" fill="#fff3"/><rect x="118" y="230" width="162" height="112" rx="8" fill="#fff"/>` + T(br || 'YAĞ', 199, 260, 26, 146, `fill="${B}"`) + (md ? T(md, 199, 281, 16, 146, 'fill="#444"') : '') + T(vis || c, 199, 318, 34, 146, 'fill="#111"')
-      : `<ellipse cx="200" cy="358" rx="76" ry="9" fill="#0002"/><rect x="172" y="44" width="56" height="42" rx="7" fill="${B}"/><rect x="180" y="82" width="40" height="22" fill="${A}"/><path d="M180 102H220Q256 116 260 150V334Q260 354 240 354H160Q140 354 140 334V150Q144 116 180 102Z" fill="${A}"/><rect x="150" y="150" width="10" height="60" rx="5" fill="#fff3"/><rect x="146" y="218" width="108" height="118" rx="8" fill="#fff"/>` + T(br || 'YAĞ', 200, 248, 22, 98, `fill="${B}"`) + (md ? T(md, 200, 268, 13, 98, 'fill="#444"') : '') + T(vis || c, 200, 304, 27, 98, 'fill="#111"');
-    if (v) g += `<circle cx="${big ? 296 : 272}" cy="118" r="38" fill="#f4b400"/>` + T(v + ' L', big ? 296 : 272, 128, 28, 62, 'fill="#111"');
-  }
-  return `<svg class="dpic" viewBox="0 0 400 400" role="img" aria-label="${esc(n)}: şərti şəkil" font-family="system-ui,Roboto,sans-serif">${g}</svg><span class="dcap">Şərti şəkil</span>`;
-}
 /* məhsul haqqında: spec.json — b: brendin ölkəsi, s: ad başlanğıcına görə rəsmi məlumat (istehsalçının saytından) */
 let SPEC = null;
 async function specDraw(p) {
@@ -479,11 +460,11 @@ async function specDraw(p) {
 async function openP(p) {
   pOpen = p; $('pWa').href = waUrl('Salam! Bu məhsul haqqında soruşmaq istəyirəm: ' + p.n + ' (' + m(p.p) + ')'); $('pName').textContent = p.n; $('pPrice').textContent = m(p.p); const b = $('pPic'); $('pD').hidden = false; document.body.style.overflow = 'hidden'; $('pX').focus();
   history.pushState({ p: 1 }, ''); specDraw(p);
-  if (!p.i || !PH[p.i]) { b.innerHTML = drawPic(p); return; }
+  b.innerHTML = ''; b.hidden = !p.i || !PH[p.i]; $('pD').classList.toggle('nop', b.hidden); if (b.hidden) return; // şəkli olmayanda şəkil yeri görünmür
   b.innerHTML = '<div class="spin"></div>';
   try { const d = PIC[p.i] || (PIC[p.i] = await api.photo(p.i)); if (pOpen !== p) return;
-    if (/^data:image\/(jpeg|png|webp);base64,/.test(d)) { const im = new Image(); im.alt = p.n; im.src = d; b.replaceChildren(im); } else b.innerHTML = drawPic(p);
-  } catch (x) { if (pOpen === p) b.innerHTML = drawPic(p); }
+    if (/^data:image\/(jpeg|png|webp);base64,/.test(d)) { const im = new Image(); im.alt = p.n; im.src = d; b.replaceChildren(im); } else { b.hidden = true; $('pD').classList.add('nop'); }
+  } catch (x) { if (pOpen === p) { b.hidden = true; $('pD').classList.add('nop'); } }
 }
 const hideP = () => { pOpen = null; $('pD').hidden = true; if (!cOpen) document.body.style.overflow = ''; };
 const closeP = () => { if (pOpen) history.back(); };
@@ -575,12 +556,13 @@ $('mInfo').addEventListener('click', e => { const pb = e.target.closest('[data-p
   setHid([...new Set([...hidPl(), pl])]); drawCars(CARS.filter((_, i) => i !== +b.dataset.rm)); });
 /* sahib: satış proqramı və ya müştəri görünüşü */
 $('oSale').onclick = () => { location.href = '../satis/'; };
-$('oCust').onclick = () => { show('vMain'); kLoad(); };
-$('bSale').onclick = () => show('vOwner');
+$('oCust').onclick = () => { ssS('lzView', 'm'); show('vMain'); kLoad(); };
+$('bSale').onclick = () => { ssS('lzView', null); show('vOwner'); };
 $('oOut').onclick = () => $('bOut').click();
+let reT = ''; try { const a = JSON.parse(ssG('lzRe') || 'null'); if (a && $(a[0])) reT = a[0]; } catch (e) { }
 function start(u) {
   USER = u; if (kilMust && !lsG('lzPin') && $('kil').hidden) kilView('yeni'); whoDraw(); $('bSale').hidden = true; avDraw();
-  show('vMain'); api.isOwner().then(o => { if (o && USER === u) { $('bSale').hidden = false; $('oWho').textContent = u.email || ''; show('vOwner'); } if (USER !== u) return; let ask = !!o; if (!o) { try { ask = !localStorage.getItem('lzAsk'); localStorage.setItem('lzAsk', '1'); } catch (e) { } } pushReg(!!o, ask).then(() => { kSub(); if (!o) remind().catch(() => { }); }); if (!o) kLoad(); }); if (unMe) unMe();
+  show('vMain'); if (reT) { goT(reT); reT = ''; } api.isOwner().then(o => { if (o && USER === u) { $('bSale').hidden = false; $('oWho').textContent = u.email || ''; if (ssG('lzView') !== 'm') show('vOwner'); } if (USER !== u) return; let ask = !!o; if (!o) { try { ask = !localStorage.getItem('lzAsk'); localStorage.setItem('lzAsk', '1'); } catch (e) { } } pushReg(!!o, ask).then(() => { kSub(); if (!o) remind().catch(() => { }); }); if (!o) kLoad(); }); if (unMe) unMe();
   unMe = api.watchMe(u.uid, me => {
     const req = $('fReq'), w = $('wait'), box = $('cars'), add = $('fPl');
     if (me === undefined) { req.hidden = true; w.hidden = true; add.hidden = true; box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
@@ -618,7 +600,7 @@ async function verChk() {
   const go = async () => {
     const idle = document.hidden || !$('vMain').contains(document.activeElement) || Date.now() - inT > 2e4; // axtarış yerində qalan kursor yenilənməni saxlamasın
     if (mOpen || cOpen || pOpen || kNow || !$('kil').hidden || (!idle && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ''))) { setTimeout(go, 3000); return; }
-    try { sessionStorage.setItem('lzVer', String(n)); await fetch(location.href, { cache: 'reload' }); } catch (e) { return; } location.reload();
+    try { sessionStorage.setItem('lzVer', String(n)); await fetch(location.href, { cache: 'reload' }); } catch (e) { return; } ssS('lzRe', JSON.stringify([document.querySelector('.bar .on')?.dataset.t, $('q').value])); location.reload();
   }; go();
 }
-setTimeout(verChk, 1500); document.addEventListener('visibilitychange', () => { if (!document.hidden) verChk(); }); setInterval(verChk, 3e5);
+{ let a = null; try { a = JSON.parse(ssG('lzRe') || 'null'); } catch (e) { } ssS('lzRe', null); if (a && a[1]) $('q').value = a[1]; } setTimeout(verChk, 300); document.addEventListener('visibilitychange', () => { if (!document.hidden) verChk(); }); setInterval(verChk, 3e5);
