@@ -145,14 +145,19 @@ document.querySelector('.bar').addEventListener('click', e => {
   if (b.dataset.t === 'tInfo') loadInfo();
 });
 
-/* yağ dəyişmə vaxtının təxmini: əvvəlki gəlişlərə görə gündəlik yürüş (azı 20 gün fərqli iki gəliş), yoxdursa gündə 40 km */
+/* yağ dəyişmə vaxtının təxmini: əvvəlki gəlişlərə görə gündəlik yürüş (azı 20 gün fərqli iki gəliş), yoxdursa gündə 77 km (köhnə tarixçənin medianı); müştəri indiki yürüşü yazıbsa, ondan */
 const DAY = 864e5, toKm = (v, u) => v == null || v === '' ? null : +v * (u === 'mi' ? 1.609344 : 1);
+const kmAll = () => { try { return JSON.parse(localStorage.getItem('lzKm_' + USER.uid) || '{}'); } catch (e) { return {}; } };
+const kmMy = (c, v) => { const x = USER && kmAll()[normPl(c.plate || c.id)]; return x && x.v === v.t ? x : null; }; // yalnız həmin gəlişdən sonrakı yürüş sayılır
 function due(c) {
   const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), v = V.find(x => x.km && x.nx); if (!v || v !== V.find(x => x.nx) || (v.ko === 'hev') !== (v.nko === 'hev')) return null;
   const k = toKm(v.km, v.ku), n = toKm(v.nx, v.nu || v.ku); if (!(n > k) || n - k > 40000) return null;
-  const o = [...V].reverse().find(x => x.km && (x.ko === 'hev') === (v.ko === 'hev') && toKm(x.km, x.ku) < k && v.t - x.t >= 20 * DAY);
-  const r = Math.min(200, Math.max(8, o ? (k - toKm(o.km, o.ku)) / ((v.t - o.t) / DAY) : 40));
-  return { at: v.t + Math.min(365, (n - k) / r) * DAY, warn: v.t + Math.min(350, Math.max(0, n - k - 500) / r) * DAY, key: normPl(c.plate || c.id) + '_' + v.t, plate: c.plate || c.id, nx: koL(v.nko) + fmtKm(v.nx, v.nu || v.ku) };
+  const o = V.find(x => x.km && (x.ko === 'hev') === (v.ko === 'hev') && toKm(x.km, x.ku) < k && v.t - x.t >= 20 * DAY && v.t - x.t < 730 * DAY);
+  let q = o ? (k - toKm(o.km, o.ku)) / ((v.t - o.t) / DAY) : 0; if (!(q >= 8 && q <= 300)) q = 77;
+  const my = kmMy(c, v); let t = v.t, from = k; // müştərinin yazdığı indiki yürüş
+  if (my) { const w = toKm(my.km, v.ku), dd = (my.t - v.t) / DAY; if (dd >= 10 && (w - k) / dd >= 3) q = Math.min(300, (w - k) / dd); t = my.t; from = w; }
+  const left = n - from;
+  return { at: t + Math.min(365, Math.max(0, left) / q) * DAY, warn: t + Math.min(350, Math.max(0, left - 500) / q) * DAY, key: normPl(c.plate || c.id) + '_' + v.t + (my ? '_' + my.t : ''), plate: c.plate || c.id, nx: koL(v.nko) + fmtKm(v.nx, v.nu || v.ku), v, my, left: Math.round(v.ku === 'mi' ? left / 1.609344 : left) };
 }
 /* telefonda xatırlatma: tətbiq bağlı olanda da gəlir, internet lazım deyil */
 const LN = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.LocalNotifications;
@@ -164,11 +169,11 @@ const remSet = async on => { try { on ? localStorage.removeItem('lzRemOff') : lo
 async function remDraw(asked) {
   let p = 'denied'; try { p = (await LN.checkPermissions()).display; } catch (e) { } if (mOpen !== 'rem') return;
   const on = p === 'granted' && !remOff();
-  $('mInfo').innerHTML = `<p style="margin:0">Vəziyyət: <b>${on ? 'açıqdır' : 'bağlıdır'}</b></p><p class="mut">${on ? 'Yağ dəyişmə vaxtı yaxınlaşanda telefonunuza bildiriş gələcək.' : 'Bildiriş gəlmir. Açsanız, yağ dəyişmə vaxtı yaxınlaşanda sizə xəbər verəcəyik.'}</p>${asked && !on ? '<p class="err">Telefon icazə vermədi. Telefonun ayarlarında Lubezone üçün bildirişləri açın.</p>' : ''}<button type="button" class="${on ? 'ghost wide' : 'pri'}" data-rem="${on ? 0 : 1}">${on ? 'Xatırlatmanı bağla' : 'Xatırlatmanı aç'}</button>`;
+  $('mInfo').innerHTML = `<p style="margin:0">Vəziyyət: <b>${on ? 'açıqdır' : 'bağlıdır'}</b></p><p class="mut">${on ? 'Yağ dəyişmə vaxtı yaxınlaşanda bildiriş gələcək. Ayda bir dəfə də yürüşə baxmağı xatırladacağıq.' : 'Bildiriş gəlmir. Açsanız, yağ dəyişmə vaxtı yaxınlaşanda sizə xəbər verəcəyik.'}</p>${asked && !on ? '<p class="err">Telefon icazə vermədi. Telefonun ayarlarında Lubezone üçün bildirişləri açın.</p>' : ''}<button type="button" class="${on ? 'ghost wide' : 'pri'}" data-rem="${on ? 0 : 1}">${on ? 'Xatırlatmanı bağla' : 'Xatırlatmanı aç'}</button>`;
 }
 async function remind(ask) {
   const box = $('rem'); $('mRem').hidden = !LN; if (!LN || remOff()) { box.hidden = true; return; }
-  const D = CARS.map(due).filter(Boolean); if (!D.length) { box.hidden = true; return; }
+  const D = CARS.map(due).filter(Boolean); if (!CARS.length) { box.hidden = true; return; }
   let p = 'denied'; try { p = (await LN.checkPermissions()).display; if (ask && p !== 'granted') p = (await LN.requestPermissions()).display; } catch (e) { box.hidden = true; return; }
   if (p !== 'granted') { box.hidden = true; if (ask) return; box.innerHTML = '<p><b>Yağ dəyişmə vaxtını xatırladaq?</b></p><p class="mut">Vaxt yaxınlaşanda telefonunuza bildiriş gələcək.</p><button class="pri" type="button" id="bRem">Xatırlat</button><button class="lnk" type="button" id="bRemNo">Lazım deyil</button>'; box.hidden = false; $('bRem').onclick = () => remind(true); $('bRemNo').onclick = () => remSet(false); return; }
   let done = {}; try { done = JSON.parse(localStorage.getItem('lzRem') || '{}'); } catch (e) { }
@@ -178,6 +183,9 @@ async function remind(ask) {
     if (now < d.at) { add(d.key + 'a', d.warn, d.plate + ': növbəti yağ dəyişmə ' + d.nx + '. Təxminən 500 km qalıb, spidometrə baxın.'); add(d.key + 'b', d.at, d.plate + ': yağ dəyişmə vaxtı çatıb (' + d.nx + '). Lubezone sizi gözləyir.'); }
     else add(d.key + 'b', d.at, d.plate + ': yağ dəyişmə vaxtı keçmiş ola bilər (' + d.nx + '). Spidometrə baxın.');
   }
+  // ayda bir: yürüşə baxmağı xatırlat (başqa bildirişə 7 gündən yaxındırsa, həmin ay getmir)
+  let mon = 0; try { mon = +localStorage.getItem('lzMon') || 0; if (!mon) { mon = now; localStorage.setItem('lzMon', String(mon)); } } catch (e) { mon = now; }
+  for (let i = Math.floor((now - mon) / (30 * DAY)) + 1, e = i + 6; i < e; i++) { const w = at11(mon + i * 30 * DAY); if (w <= now || N.some(x => Math.abs(x.schedule.at.getTime() - w) < 7 * DAY)) continue; N.push({ id: nid('mon' + i), title: 'Yürüşə baxdınız?', body: CARS.length > 1 ? 'Maşınlarınızın yağ dəyişmə vaxtını unutmayın. Spidometrə baxın, indiki yürüşü tətbiqdə yazın.' : (CARS[0].plate || CARS[0].id) + ': yağ dəyişmə vaxtını unutmayın. Spidometrə baxın, indiki yürüşü tətbiqdə yazın.', isExactNotification: false, schedule: { at: new Date(w), allowWhileIdle: true } }); }
   try { const old = (await LN.getPending()).notifications || []; const keep = new Set(Object.entries(done).filter(([, w]) => w > now).map(([k]) => nid(k))); const rm = old.filter(x => !keep.has(x.id)).map(x => ({ id: x.id })); if (rm.length) await LN.cancel({ notifications: rm }); if (N.length) await LN.schedule({ notifications: N }); localStorage.setItem('lzRem', JSON.stringify(done)); } catch (e) { box.hidden = true; return; }
   box.hidden = true;
 }
@@ -189,9 +197,9 @@ function drawCars(L) {
   const box = $('cars');
   if (!L.length) { box.innerHTML = '<div class="card empty">Sizin nömrənizə bağlı maşın hələ yoxdur.<br>Yuxarıda maşınınızın nömrə nişanını yazın. Hələ servisimizdə olmamısınızsa, ilk xidmətdən sonra tarixçə burada görünəcək.</div>'; return; }
   box.innerHTML = L.map((c, ci) => {
-    const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0];
+    const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0], du = due(c);
     return `<div class="card car"><button type="button" class="hd" data-car="${ci}" aria-label="Maşının bütün məlumatları"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}<small>Məlumatlara bax ›</small></span></button>
-      ${last && last.nx ? `<div class="nx">Növbəti yağ dəyişmə: <b>${koL(last.nko)}${fmtKm(last.nx, last.nu)}</b>${due(c) ? `<br><small>Təxminən: <b>${fmtD(due(c).at)}</b></small>` : ''}${last.km ? `<br><small class="mut">Son dəyişmə ${fmtD(last.t)} — ${koL(last.ko)}${fmtKm(last.km, last.ku)}</small>` : ''}</div>` : ''}
+      ${last && last.nx ? `<div class="nx">Növbəti yağ dəyişmə: <b>${koL(last.nko)}${fmtKm(last.nx, last.nu)}</b>${du ? `<br><small>${du.left > 0 ? `Təxminən: <b>${fmtD(du.at)}</b>${du.my ? ` · qalıb <b>${fmtKm(du.left, du.v.ku)}</b>` : ''}` : '<b class="late">Yağ dəyişmə vaxtı çatıb</b>'}</small>` : ''}${last.km ? `<br><small class="mut">Son dəyişmə ${fmtD(last.t)} — ${koL(last.ko)}${fmtKm(last.km, last.ku)}</small>` : ''}${du ? `${du.my ? `<br><small class="mut">Sizin yazdığınız ${fmtD(du.my.t)} — ${fmtKm(du.my.km, du.v.ku)}</small>` : ''}<button type="button" class="kmb" data-km="${ci}">✎ İndiki yürüşü yaz</button>` : ''}</div>` : ''}
       ${V.length ? `<div class="vh"><b>Servis tarixçəsi</b><small>${V.length} gəliş</small></div><div class="vl">${V.map((v, vi) => `<button type="button" class="vis"${vi > 2 ? ' hidden' : ''} data-vis="${ci}|${v.t}"><span class="vs"><span class="d">${fmtD(v.t)}</span>${v.km ? `<span class="km">${koL(v.ko)}${fmtKm(v.km, v.ku)}</span>` : ''}</span>${v.tot != null ? `<span class="am">${m(v.tot)}</span>` : ''}</button>`).join('')}${V.length > 3 ? `<button type="button" class="lnk" data-all>Bütün gəlişlər (${V.length}) ›</button>` : ''}</div>` : '<div class="empty">Hələ xidmət yoxdur</div>'}
     </div>`;
   }).join('');
@@ -214,6 +222,7 @@ function openVis(c, v) {
 const hideCar = () => { cOpen = false; $('cD').hidden = true; document.body.style.overflow = ''; };
 const closeCar = () => { if (cOpen) history.back(); };
 $('cars').addEventListener('click', e => { const all = e.target.closest('[data-all]'); if (all) { all.parentElement.querySelectorAll('.vis').forEach(x => x.hidden = false); all.remove(); return; }
+  const kb = e.target.closest('[data-km]'); if (kb) { kmCar = CARS[+kb.dataset.km]; openM('km'); return; }
   const h = e.target.closest('[data-vis]');
   if (h) { const [i, t] = h.dataset.vis.split('|'), c = CARS[+i], v = c && c.visits.find(x => String(x.t) === t); if (v) openVis(c, v); return; }
   const b = e.target.closest('[data-car]'); if (b) openCar(CARS[+b.dataset.car]); });
@@ -298,11 +307,12 @@ $('bAv').onclick = () => openM('prof');
 $('avF').onchange = async () => { const f = $('avF').files[0]; $('avF').value = ''; if (!f) return; const er = $('avE'); if (er) er.hidden = true;
   try { const im = await createImageBitmap(f), S = Math.min(im.width, im.height), c = document.createElement('canvas'); c.width = c.height = 320; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 320, 320); g.drawImage(im, (im.width - S) / 2, (im.height - S) / 2, S, S, 0, 0, 320, 320); localStorage.setItem('lzAv_' + USER.uid, c.toDataURL('image/jpeg', .85)); avDraw(); }
   catch (x) { if (er) { er.textContent = 'Şəkil açılmadı. Başqa şəkil seçin.'; er.hidden = false; } } };
-let mOpen = '';
+let mOpen = '', kmCar = null;
 function openM(k) {
   const reg = ME && ME.st !== 'redd';
-  if (k !== 'prof' && k !== 'rem' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); if (!$('fReq').hidden) $('inPhone').focus(); return; }
-  mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım', rem: 'Xatırlatma' }[k]; if (k === 'rem') remDraw();
+  if (k !== 'prof' && k !== 'rem' && k !== 'km' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); if (!$('fReq').hidden) $('inPhone').focus(); return; }
+  mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım', rem: 'Xatırlatma', km: 'İndiki yürüş' }[k];
+  if (k === 'km') { const d = due(kmCar); $('mInfo').innerHTML = `<form id="fKm" class="login" novalidate><p class="mut">${esc(d.plate)}: spidometrdə yazılan rəqəm. Son servisdə ${fmtKm(d.v.km, d.v.ku)} idi.</p><label for="inKm">Yürüş, ${d.v.ku === 'mi' ? 'mil' : 'km'}</label><input id="inKm" type="text" inputmode="numeric" autocomplete="off" maxlength="9" value="${d.my ? d.my.km : ''}"><p class="err" id="eKm" hidden></p><button class="pri" type="submit">Yadda saxla</button></form>`; } if (k === 'rem') remDraw();
   if (k === 'prof') { const row = (l, v) => `<div class="w"><span>${l}</span>${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="avb"><button type="button" class="av big" data-av aria-label="Şəkil seç"></button><div><button type="button" class="ghost" data-av>Şəkil seç</button><button type="button" class="lnk" id="avX" hidden>Şəkli sil</button></div></div><p class="err" id="avE" hidden></p><div class="cg">${row('Ad', USER.displayName)}${row('E-poçt', USER.email)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '')}${row('Maşınlarım', CARS.map(c => c.plate || c.id).join(', '))}</div>`; avDraw(); }
   if (k === 'phone') { $('mInfo').innerHTML = `<p class="mut">İndiki nömrə: <b>${esc(nice(ME.ph))}</b></p>`; $('mForm').append($('fReq')); $('fReq').hidden = false; }
   if (k === 'cars') { carList(); $('mForm').append($('fPl')); $('fPl').hidden = false; $('ePl').hidden = true; }
@@ -314,6 +324,10 @@ const hideM = () => { const k = mOpen; mOpen = ''; $('mD').hidden = true; docume
 const closeM = () => { if (mOpen) history.back(); };
 $('menu').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) openM(b.dataset.m); });
 $('mX').onclick = closeM; $('mD').addEventListener('click', e => { if (e.target.id === 'mD') closeM(); });
+$('mInfo').addEventListener('submit', e => { if (e.target.id !== 'fKm') return; e.preventDefault(); const d = due(kmCar), n = +$('inKm').value.replace(/\D/g, ''), er = $('eKm');
+  if (!n || n < d.v.km) { er.textContent = 'Rəqəm son servisdəkindən (' + fmtKm(d.v.km, d.v.ku) + ') az ola bilməz.'; er.hidden = false; return; }
+  if (n - d.v.km > 60000) { er.textContent = 'Rəqəm çox böyükdür. Yenidən yoxlayın.'; er.hidden = false; return; }
+  const A = kmAll(); A[normPl(kmCar.plate || kmCar.id)] = { v: d.v.t, t: Date.now(), km: n }; try { localStorage.setItem('lzKm_' + USER.uid, JSON.stringify(A)); } catch (x) { } closeM(); drawCars(CARS); });
 $('mInfo').addEventListener('click', e => { const rb = e.target.closest('[data-rem]'); if (rb) { rb.disabled = true; remSet(rb.dataset.rem === '1'); return; }
   if (e.target.closest('[data-av]')) { $('avF').click(); return; } if (e.target.closest('#avX')) { localStorage.removeItem('lzAv_' + USER.uid); avDraw(); return; }
   const b = e.target.closest('[data-rm]'); if (!b) return; const pl = normPl(CARS[+b.dataset.rm].plate || CARS[+b.dataset.rm].id);

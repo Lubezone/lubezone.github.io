@@ -212,6 +212,7 @@ input.need{border-color:var(--cor);box-shadow:0 0 0 1px var(--cor)}
 .qmes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.qmes small{color:var(--mut);font-size:13px}.qme{cursor:default}
 .slsum{margin-top:10px;color:var(--mut);font-size:15px}.slrng{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:flex-end;margin-top:8px}.slrng input{width:auto}.slsum b{color:var(--ink)}
 .stabs{display:flex;flex-wrap:wrap;gap:8px}.stabs~div:not([hidden]){margin-top:14px}.stabs button{border:2px solid var(--line);background:transparent;font-weight:700;font-size:17px;min-height:50px;padding:0 18px}
+.sg input.need{border:2px solid #b3261e;background:#fdecea}.duen{display:inline-grid;place-items:center;min-width:24px;height:24px;margin-left:8px;padding:0 6px;border-radius:12px;background:#b3261e;color:#fff;font-size:14px}.duef{display:flex;gap:8px;margin-bottom:10px}.duef button.on{background:var(--g);color:#fff}.due{display:grid;grid-template-columns:1fr auto auto;gap:6px 18px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.due small{display:block;color:var(--mut)}.due.w{opacity:.65}.due .dp{font-size:18px}.due .dr{text-align:right}.due .da{min-width:160px;text-align:center}@media(max-width:640px){.due{grid-template-columns:1fr auto}.due .da{grid-column:1/-1;text-align:left}}
 .stabs button.on{background:var(--g);border-color:var(--g);color:#fff}
 .stabs .newb{margin-left:auto}.stabs .sclr{min-width:34px;padding:0 !important;font-size:16px !important;border-color:light-dark(#b3261e,#f2b8b5);color:light-dark(#b3261e,#f2b8b5)}.stabs .newb:not(.on){border-color:light-dark(#00463c,#7fc4ad);color:light-dark(#00463c,#bfe9d6)}
 @media(max-width:640px){.stabs .newb{margin-left:0}}
@@ -449,7 +450,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 23.12.2026 · 315 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 23.12.2026 · 316 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -517,6 +518,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
         <button type="button" data-st="car" aria-pressed="false">Maşına görə axtarış</button>
         <button type="button" data-st="date" aria-pressed="false">Tarixə görə axtarış</button>
         <button type="button" data-st="park" aria-pressed="false">Parklar</button>
+        <button type="button" data-st="due" aria-pressed="false">Vaxtı çatanlar<span id="dueN" class="duen" hidden></span></button>
         <button type="button" data-st="new" aria-pressed="false" class="newb">+ Yeni qəbul</button>
         <button type="button" id="sClr" class="sclr" hidden title="Axtarışı təmizlə" aria-label="Axtarışı təmizlə">✕</button>
       </div>
@@ -530,6 +532,11 @@ tr.det td{padding:0 0 12px;background:var(--card)}
         <div class="row" id="tdRow" style="flex-wrap:wrap;margin-top:12px"><h3 style="margin:0" id="tdH">Bu gün gələn maşınlar</h3><span id="tdSum" class="tds"></span></div>
         <p class="note" id="tdHint" style="margin:4px 0 0">Maşının üzərinə basın: görülən bütün işlər və qiymətlər açılacaq.</p><div id="tdL" class="tcl"></div>
         <button type="button" id="tdMore" hidden style="margin-top:10px">Daha çox göstər</button>
+      </div>
+      <div id="sp-due" hidden>
+        <p class="note" style="margin:0 0 10px">Tarix təxminidir: maşının əvvəlki gəlişlərindəki yürüşə görə hesablanır. Yalnız "Növbəti dəyişmə" yazılmış maşınlar çıxır.</p>
+        <div class="duef" role="group" aria-label="Siyahı"><button type="button" data-duf="1" class="on">Vaxtı çatanlar</button><button type="button" data-duf="0">Hamısı</button></div>
+        <div id="dueL"></div>
       </div>
       <div id="sp-park" hidden>
         <div style="display:flex;gap:16px;align-items:flex-start;margin-top:4px">
@@ -1685,6 +1692,10 @@ function svcHist(){
 function svcReset(){SW=null;svAn=null;xAn=null;editSvc=null;cpSrc=null;svcMode();$('sf').reset();usNUI();delete $('vPk').dataset.ed;delete $('vNu').dataset.ed;ex=[];xF='';xOpen=false;xUI();GH=[];ghUI();SL=slInit();svOpen.clear();Object.keys(svF).forEach(k=>delete svF[k]);sRowsUI();$('vLab').value=0;delete $('vNx').dataset.ed;$('vHist').hidden=true;svcTot()}
 async function svcPay(type){
   const plate=plN($('vPl').value).toUpperCase();if(!plate){$('vPl').focus();return toast('Maşının nömrəsini yazın')}
+  if(!(editSvc&&S[editSvc])){const ms=[['vKm','yürüş',$('vKm').value],['vPh','müştərinin telefonu',duePh($('vPh').value)]].filter(x=>!x[2]),w=plate+ms.map(x=>x[0]);
+    ['vKm','vPh'].forEach(i=>$(i).classList.toggle('need',ms.some(x=>x[0]===i)));
+    if(ms.length&&svcPay.w!==w){svcPay.w=w;$(ms[0][0]).focus();toast('Yazılmayıb: '+ms.map(x=>x[1]).join(', ')+'. Yazın. Yoxdursa, bir də "Yadda saxla" basın.');clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').classList.remove('on'),5000);return}
+    svcPay.w='';['vKm','vPh'].forEach(i=>$(i).classList.remove('need'))}
   const old=editSvc&&S[editSvc],oq={};if(old)old.items.forEach(i=>{if(i.id)oq[i.id]=(oq[i.id]||0)+(+i.q||0)});
   const items=[],fc=id=>{const p=P[id];return p&&p.cost!=null?+p.cost:null};
   for(const l of SL){const id=l.pid;if(!id)continue;const p=P[id];if(!p)continue;
@@ -2399,10 +2410,27 @@ function svRange(){const a=$('svF').value?dIn($('svF').value):0,b=$('svT').value
   const lbl=!a&&b===Infinity?'Bütün gələn maşınlar':($('svF').value===t&&$('svT').value===t?'Bu gün gələn maşınlar':'Seçilmiş tarixlərdə gələn maşınlar');return[a,b,lbl]}
 function svGo(t){svTab=t;todayUI();if(t==='car')$('cq').focus();if(t==='park')$('pkQ').focus();if(t==='new'){$('sp-new').scrollIntoView({behavior:'smooth'});if(!editSvc)$('vPl').focus({preventScroll:true})}}
 let svInit=false;
+/* vaxtı çatanlar: növbəti yağ dəyişmənin təxmini tarixi (əvvəlki gəlişlərdəki gündəlik yürüş; yoxdursa gündə 77 km — köhnə tarixçənin medianı) */
+let dueF=1;const DU=864e5,kmN=(v,u)=>v==null||v===''?null:+v*(u==='mi'?1.609344:1);
+function dueEst(L){const A=[...L].sort((a,b)=>b.t-a.t),s=A.find(x=>x.svc.next&&x.svc.km);if(!s||s!==A.find(x=>x.svc.next))return null;const v=s.svc,k=kmN(v.km,v.ku),n=kmN(v.next,nuOf(v));
+  if(!(n>k)||n-k>40000||(v.ko==='hev')!==(v.nko==='hev'))return null;const o=A.find(x=>x.t<=s.t-20*DU&&x.svc.km&&(x.svc.ko==='hev')===(v.ko==='hev')&&kmN(x.svc.km,x.svc.ku)<k&&s.t-x.t<730*DU);
+  const q=o?(k-kmN(o.svc.km,o.svc.ku))/((s.t-o.t)/DU):0,ok=q>=8&&q<=300;return{s,at:s.t+Math.min(365,(n-k)/(ok?q:77))*DU,sure:ok,rate:Math.round(ok?q:77)}}
+function dueData(){const G={},SA=Object.values(S);SA.forEach(s=>{if(s.svc&&s.svc.next&&s.svc.plate)G[normPl(s.svc.plate)]=[]});SA.forEach(s=>{if(s.svc&&s.svc.plate){const g=G[normPl(s.svc.plate)];if(g)g.push(s)}});const L=[];
+  for(const [pl,A] of Object.entries(G)){if(!A.some(s=>s.svc.next))continue;const d=dueEst(A);if(!d)continue;const last=A.reduce((a,b)=>b.t>a.t?b:a);if(last.t>d.s.t+20*DU&&(last.items||[]).some(i=>i.k==='oil'))continue;const c=carInf(pl,A);L.push({pl,...d,car:[c.mk,c.md].filter(Boolean).join(' ')||d.s.svc.car||'',cn:c.cn,ph:c.ph})}
+  return L.sort((a,b)=>a.at-b.at)}
+const duePh=v=>{let d=String(v||'').replace(/\D/g,'');if(d.startsWith('00'))d=d.slice(2);if(d.startsWith('994'))d=d.slice(3);if(d.startsWith('0'))d=d.slice(1);return /^\d{9}$/.test(d)?'994'+d:''};
+const dueW=()=>((X.cfg||{}).yazildi||{}).L||{};
+const dueTx=x=>`Salam${x.cn?', '+x.cn:''}! Lubezone-dan yazırıq. Hesabımıza görə ${x.s.svc.plate} nömrəli maşınınızın yağ dəyişmə vaxtı yaxınlaşır (növbəti dəyişmə: ${koL(x.s.svc.nko)}${km(x.s.svc.next,nuOf(x.s.svc))}). Spidometrə baxın, vaxtıdırsa, sizi gözləyirik. Hər gün 09:00-18:00.`;
+function dueUI(){const A=dueData(),now=Date.now(),W=dueW(),wr=x=>W[x.pl]>x.s.t?W[x.pl]:0,near=A.filter(x=>x.at<=now+14*DU),nw=near.filter(x=>!wr(x)).length;$('dueN').hidden=!nw;$('dueN').textContent=nw;if($('sp-due').hidden)return;
+  const L=(dueF?near:A).slice().sort((a,b)=>(wr(a)?1:0)-(wr(b)?1:0)||a.at-b.at);
+  $('dueL').innerHTML=L.map(x=>{const p=duePh(x.ph),d=Math.round((x.at-now)/DU),w=wr(x);return `<div class="due${w?' w':''}"><div class="dl"><b class="dp">${esc(x.s.svc.plate)}</b> ${esc(x.car)}<small>${esc([x.cn,x.ph].filter(Boolean).join(' · ')||'telefon yazılmayıb')}</small></div><div class="dr"><b class="${d<0?'dbt':''}">${d<0?-d+' gün keçib':d===0?'bu gün':d+' gün qalıb'}</b><small>təxminən ${fmtD(x.at)}${x.sure?'':' · zəif təxmin'}</small><small>növbəti: ${koL(x.s.svc.nko)}${km(x.s.svc.next,nuOf(x.s.svc))}</small></div><div class="da">${p?`<a class="wa" data-duw="${esc(x.pl)}" href="https://wa.me/${p}?text=${encodeURIComponent(dueTx(x))}" target="_blank" rel="noopener">WhatsApp-da yaz</a>`:`<button type="button" data-dup="${esc(x.pl)}">Telefon yaz</button>`}${w?`<small>✓ ${fmtD(w)} yazılıb</small>`:''}</div></div>`}).join('')||`<p class="note">${dueF?'Yaxın 14 gündə vaxtı çatan maşın yoxdur.':'Hələ "Növbəti dəyişmə" yazılmış maşın yoxdur.'}</p>`}
+$('sp-due').addEventListener('click',async e=>{const f=e.target.closest('[data-duf]');if(f){dueF=+f.dataset.duf;document.querySelectorAll('[data-duf]').forEach(b=>b.classList.toggle('on',b===f));dueUI();return}
+  const w=e.target.closest('[data-duw]');if(w){const pl=w.dataset.duw;setTimeout(async()=>{await save('cfg','yazildi',{L:{...dueW(),[pl]:Date.now()}});dueUI()},400);return}
+  const p=e.target.closest('[data-dup]');if(p)ciOpen(p.dataset.dup)});
 function todayUI(){
   if(!svInit){svInit=true;$('svF').value=isoD(Date.now());$('svT').value=isoD(Date.now())}
   [...$('sTabs').children].forEach(b=>{const on=b.dataset.st===svTab;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
-  $('sp-date').hidden=svTab!=='date';$('sp-car').hidden=svTab!=='car';$('sp-park').hidden=svTab!=='park';if(svTab==='park')pkUI();$('sp-new').hidden=svTab!=='new';{const t0=isoD(Date.now());$('sClr').hidden=!(svTab==='car'||svTab==='date'||svTab==='park'||$('cq').value.trim()||$('hq').value.trim()||$('svF').value!==t0||$('svT').value!==t0)}$('tdC').hidden=svTab==='date'||svTab==='car'||svTab==='park';
+  $('sp-date').hidden=svTab!=='date';$('sp-car').hidden=svTab!=='car';$('sp-park').hidden=svTab!=='park';if(svTab==='park')pkUI();$('sp-due').hidden=svTab!=='due';dueUI();$('sp-new').hidden=svTab!=='new';{const t0=isoD(Date.now());$('sClr').hidden=!(svTab==='car'||svTab==='date'||svTab==='park'||svTab==='due'||$('cq').value.trim()||$('hq').value.trim()||$('svF').value!==t0||$('svT').value!==t0)}$('tdC').hidden=svTab==='date'||svTab==='car'||svTab==='park'||svTab==='due';
   const [a,b,lbl]=svRange(),q=$('hq').value.trim().toLowerCase(),qn=normPl(q);
   const L=Object.entries(S).filter(([,s])=>s.svc&&s.t>=a&&s.t<b&&(!q||normPl(s.svc.plate||'').includes(qn)||(s.svc.car||'').toLowerCase().includes(q)||(s.svc.ustaN||'').toLowerCase().includes(q)||(s.svc.cn||'').toLowerCase().includes(q)||(q.replace(/\D/g,'').length>=4&&String(s.svc.ph||'').replace(/\D/g,'').includes(q.replace(/\D/g,''))))).sort((x,y)=>y[1].t-x[1].t);
   {const t0=isoD(Date.now()),onlyToday=false;$('tdTip').hidden=!onlyToday;$('tdRow').hidden=onlyToday;$('tdL').hidden=onlyToday;$('tdHint').hidden=onlyToday;if(onlyToday){$('tdL').innerHTML='';$('tdMore').hidden=true;return}}
