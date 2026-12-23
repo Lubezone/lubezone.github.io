@@ -222,7 +222,7 @@ function yzDraw() {
   b.className = 'card yzc ' + (YZ.off ? 'no' : ok ? 'ok' : 'gz');
   b.innerHTML = YZ.off ? `<b>✕ İmtina olundu</b><p>${esc(yzTx(YZ.t))}. Bu vaxta gəlməyin. Başqa vaxt seçin və ya bizə yazın.</p><div class="yza">${wa('Salam! ' + yzTx(YZ.t) + ' üçün yazılmam qəbul olunmadı. Nə vaxt gələ bilərəm?', 'WhatsApp ilə yaz')}<button type="button" class="ghost" data-yzok>Bağla</button></div>`
     : ok ? `<b>✓ Təsdiqləndi: ${esc(yzTx(YZ.t))}</b><p>${inf}. Sizi gözləyirik.</p><button type="button" class="ghost" data-yzx>Ləğv et</button>`
-    : `<b>⏳ Təsdiq gözlənilir</b><p>${esc(yzTx(YZ.t))}. ${inf}. Biz təsdiqləməyincə gəlməyin. Cavab burada görünəcək.</p><div class="yza">${wa('Salam! Tətbiqdən servisə yazılmaq istəyirəm: ' + yzTx(YZ.t) + '. Maşın: ' + YZ.pl + '. ' + YZ.is + '. Təsdiqləyin, zəhmət olmasa.', 'WhatsApp ilə xəbər ver')}<button type="button" class="ghost" data-yzx>Ləğv et</button></div>`;
+    : `<b>⏳ Təsdiq gözlənilir</b><p>${esc(yzTx(YZ.t))}. ${inf}. Biz təsdiqləməyincə gəlməyin. Cavab burada görünəcək.</p><button type="button" class="ghost" data-yzx>Ləğv et</button>`;
 }
 let yzUn = null;
 const yzOnv = () => { if (yzUn) yzUn(); yzUn = null; if (YZ && !YZ.off) { const t = YZ.t; yzUn = api.yzWatch(t, x => { if (!YZ || YZ.t !== t) return; YZ = x; yzDraw(); remind().catch(() => { }); }); } };
