@@ -8,11 +8,11 @@ const WA = '994518484444'; // müştərilərin yazdığı WhatsApp nömrəsi
 const m = n => (Math.round((+n || 0) * 100) / 100).toFixed(2) + ' ₼';
 // servis tarixçəsi: məhsullar, qiymətlər, işçilik, endirim, cəmi (ustaya verilən pul yoxdur)
 const visBody = v => {
-  const L = (v.items || []).map(x => typeof x === 'string' ? `<tr><td>${esc(x)}</td><td></td></tr>`
-    : `<tr><td>${x.c ? `<span class="ct">${esc(x.c)}</span>` : ''}${esc(x.n)}${(x.c ? x.l : x.x) ? ` <small class="mut">— ${esc(x.c ? x.l : x.x)}</small>` : ''}</td><td class="num">${x.s != null ? m(x.s) : ''}</td></tr>`);
-  if (v.lab) L.push(`<tr><td>İşçilik</td><td class="num">${m(v.lab)}</td></tr>`);
-  if (v.dm) L.push(`<tr class="dsc"><td>Endirim</td><td class="num">− ${m(v.dm)}</td></tr>`);
-  if (v.tot != null) L.push(`<tr class="tot"><td>Cəmi</td><td class="num">${m(v.tot)}</td></tr>`);
+  const L = (v.items || []).map(x => { if (typeof x === 'string') x = { n: x }; const nm = x.c ? (x.m || x.n) : x.n;
+    return `<tr>${x.c ? `<td class="ct">${esc(x.c)}</td><td>` : '<td colspan="2">'}${esc(nm)}${x.x ? ` <small class="mut">${esc(x.x)}</small>` : ''}</td><td class="num">${x.s != null ? m(x.s) : ''}</td></tr>`; });
+  if (v.lab) L.push(`<tr><td colspan="2">İşçilik</td><td class="num">${m(v.lab)}</td></tr>`);
+  if (v.dm) L.push(`<tr class="dsc"><td colspan="2">Endirim</td><td class="num">− ${m(v.dm)}</td></tr>`);
+  if (v.tot != null) L.push(`<tr class="tot"><td colspan="2">Cəmi</td><td class="num">${m(v.tot)}</td></tr>`);
   return `<table class="vt">${L.join('')}</table>`;
 };
 const fmtD = t => { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
@@ -85,7 +85,7 @@ function demoApi() {
     async cars() {
       return [
         { id: '10-AA-001', plate: '10-AA-001', mk: 'Toyota', md: 'Camry', yr: 2018, vin: 'NUMUNE00000000001', visits: [
-          { t: now - 20 * day, km: 128400, nx: 138400, items: [{ c: 'Mühərrik yağı', n: 'RAVENOL HLS 5W-30', x: 'Mühərrik yağı · 4.5 L', l: '4.5 L', s: 83 }, { c: 'Yağ filtri', n: 'MANN W 712/75', x: 'Yağ filtri', s: 15 }, { c: 'Hava filtri', n: 'BOSCH F 026 400 220', x: 'Hava filtri', s: 20 }], lab: 10, dm: 8, tot: 120 },
+          { t: now - 20 * day, km: 128400, nx: 138400, items: [{ c: 'Mühərrik yağı', n: 'Mühərrik yağı: RAVENOL HLS 5W-30', m: 'RAVENOL HLS 5W-30', x: '4.5 L', s: 83 }, { c: 'Yağ filtri', n: 'Yağ filtri: MANN W 712/75', m: 'MANN W 712/75', s: 15 }, { c: 'Hava filtri', n: 'Hava filtri: BOSCH F 026 400 220', m: 'BOSCH F 026 400 220', s: 20 }], lab: 10, dm: 8, tot: 120 },
           { t: now - 190 * day, km: 118650, nx: 128650, items: ['Mühərrik yağı 5W-30 — 4.5 L', 'Yağ filtri', 'Salon filtri'] },
           { t: now - 380 * day, km: 108900, nx: 118900, items: ['Mühərrik yağı 5W-30 — 4.5 L', 'Yağ filtri'] }] },
         { id: '90-BB-002', plate: '90-BB-002', mk: 'Hyundai', md: 'Elantra', yr: 2020, visits: [
@@ -184,7 +184,7 @@ function drawCars(L) {
     return `<div class="card car"><button type="button" class="hd" data-car="${ci}" aria-label="Maşının bütün məlumatları"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}${c.yr ? '<br>' + esc(c.yr) : ''}<small>Məlumatlara bax ›</small></span></button>
       ${c.vin ? `<div class="vin"><span>VIN kodu</span><b>${esc(c.vin)}</b></div>` : ''}
       ${last && last.nx ? `<div class="nx">Növbəti yağ dəyişmə: <b>${fmtKm(last.nx, last.nu)}</b>${due(c) ? `<br><small>Təxminən: <b>${fmtD(due(c).at)}</b></small>` : ''}${last.km ? `<br><small class="mut">Son dəyişmə ${fmtD(last.t)} — ${fmtKm(last.km, last.ku)}</small>` : ''}</div>` : ''}
-      ${V.length ? `<div class="vh"><b>Servis tarixçəsi</b><small>${V.length} gəliş</small></div><div class="vl">${V.map(v => `<details class="vis"><summary><span class="vs"><span class="d">${fmtD(v.t)}</span>${v.km ? `<span class="km">${fmtKm(v.km, v.ku)}</span>` : ''}</span>${v.tot != null ? `<span class="am">${m(v.tot)}</span>` : ''}</summary>${visBody(v)}</details>`).join('')}</div>` : '<div class="empty">Hələ xidmət yoxdur</div>'}
+      ${V.length ? `<div class="vh"><b>Servis tarixçəsi</b><small>${V.length} gəliş</small></div><div class="vl">${V.map(v => `<button type="button" class="vis" data-vis="${ci}|${v.t}"><span class="vs"><span class="d">${fmtD(v.t)}</span>${v.km ? `<span class="km">${fmtKm(v.km, v.ku)}</span>` : ''}</span>${v.tot != null ? `<span class="am">${m(v.tot)}</span>` : ''}</button>`).join('')}</div>` : '<div class="empty">Hələ xidmət yoxdur</div>'}
     </div>`;
   }).join('');
 }
@@ -198,9 +198,16 @@ function openCar(c) {
     <h3>Servis</h3><div class="cg">${row('Son yürüş', k ? fmtKm(k.km, k.ku) : '')}${row('Növbəti yağ dəyişmə', n ? fmtKm(n.nx, n.nu) : '')}${row('Son gəliş', last ? fmtD(last.t) : '')}${row('İlk gəliş', last ? fmtD(V[V.length - 1].t) : '')}${row('Gəliş sayı', V.length ? V.length + ' dəfə' : '')}${row('Ümumi xərc', sum ? m(sum) : '')}</div>`;
   cOpen = true; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
 }
+/* gəlişin pəncərəsi: solda nə dəyişilib, sağda malın adı */
+function openVis(c, v) {
+  $('cBody').innerHTML = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><div class="vhd"><b>${fmtD(v.t)}</b>${v.km ? `<span>${fmtKm(v.km, v.ku)}</span>` : ''}</div>${visBody(v)}`;
+  cOpen = true; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
+}
 const hideCar = () => { cOpen = false; $('cD').hidden = true; document.body.style.overflow = ''; };
 const closeCar = () => { if (cOpen) history.back(); };
-$('cars').addEventListener('click', e => { const b = e.target.closest('[data-car]'); if (b) openCar(CARS[+b.dataset.car]); });
+$('cars').addEventListener('click', e => { const h = e.target.closest('[data-vis]');
+  if (h) { const [i, t] = h.dataset.vis.split('|'), c = CARS[+i], v = c && c.visits.find(x => String(x.t) === t); if (v) openVis(c, v); return; }
+  const b = e.target.closest('[data-car]'); if (b) openCar(CARS[+b.dataset.car]); });
 $('cX').onclick = closeCar; $('cD').addEventListener('click', e => { if (e.target.id === 'cD') closeCar(); });
 
 /* kataloq */
