@@ -156,7 +156,7 @@ $('fReq').addEventListener('submit', async e => {
   e.preventDefault(); const p = normPhone($('inPhone').value), er = $('ePhone'); er.hidden = true;
   if (!p) { er.textContent = 'Nömrəni 9 rəqəmlə yazın. Məsələn: 50 123 45 67'; er.hidden = false; return; }
   const b = $('bReq'); b.disabled = true;
-  try { await api.request(USER, p); closeM(); } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
+  try { await api.request(USER, p); if (!DEMO) oyat(); closeM(); } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
 });
 $('goShop').onclick = e => { e.preventDefault(); document.querySelector('.bar [data-t=tShop]').click(); };
 $('bOut').onclick = async () => { lsS('lzPin', null); lsS('lzPinAsk', null); lsS('lzFp', null); $('kil').hidden = true; if (tokNow) { try { await api.tokDel(...tokNow); } catch (e) { } tokNow = null; } await api.signOut(); if (DEMO) location.reload(); };
@@ -333,6 +333,7 @@ function yzDraw() {
 let yzUn = null;
 const yzOnv = () => { if (yzUn) yzUn(); yzUn = null; if (YZ && !YZ.off) { const t = YZ.t; yzUn = api.yzWatch(t, x => { if (!YZ || YZ.t !== t) return; YZ = x; yzDraw(); remind().catch(() => { }); }); } };
 async function yzLoad() { try { YZON = await api.yzOn(); YZ = await api.yzMine(USER.uid); yzOnv(); } catch (e) { } }
+const oyat = () => { try { fetch('https://script.google.com/macros/s/AKfycbySUHkih-kw8ORXdLa7mXv8R1PzuJVhaU4WWcKmp4-Ovznh_Doi2k_sIeZq0X7rFFyamw/exec?t=' + Date.now(), { mode: 'no-cors', keepalive: true, cache: 'no-store' }).catch(() => { }); } catch (e) { } }; // bildiriş göndərəni dərhal oyadır (yoxsa dəqiqədə bir baxır)
 let yzS = null; const YZI = ['Yağ dəyişmə', 'Filtr dəyişmə', 'Sürətlər qutusu yağı', 'Antifriz', 'Əyləc', 'Baxış', 'Digər'];
 async function openYz(c, is0) {
   const head = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><div class="vhd"><b>Servisə yazıl</b></div>`;
@@ -353,7 +354,7 @@ function yzForm(err) {
 }
 async function yzGo() {
   const { c, t, is } = yzS, o = { t, uid: USER.uid, ph: ME.ph, ad: String(USER.displayName || '').slice(0, 60), pl: String(c.plate || c.id).slice(0, 15), is, c: Date.now() }; $('yzGo').disabled = true; $('yzGo').textContent = 'Göndərilir…';
-  try { await api.yzBook(o); YZ = o; yzOnv(); closeCar(); yzDraw(); if ($('tCars').hidden) goT('tCars'); if ($('bSale').hidden) pushReg(false, true); remind().catch(() => { }); window.scrollTo({ top: 0 }); }
+  try { await api.yzBook(o); if (!DEMO) oyat(); YZ = o; yzOnv(); closeCar(); yzDraw(); if ($('tCars').hidden) goT('tCars'); if ($('bSale').hidden) pushReg(false, true); remind().catch(() => { }); window.scrollTo({ top: 0 }); }
   catch (x) { try { const b = new Set(await api.yzBusy()); yzS.days.forEach(S => S.forEach(y => y.b = b.has(y.t))); } catch (e) { } const tk = yzS.days.some(S => S.some(y => y.t === t && y.b)); yzS.t = 0; yzForm(tk ? 'Bu saatı indicə başqası götürdü. Başqa saat seçin.' : 'Yazılmaq alınmadı. İnterneti yoxlayıb yenidən cəhd edin.'); }
 }
 /* bonus: ayarlanan tarixdən bəri yağ dəyişilən gəlişlər (gündə bir dəfə) */

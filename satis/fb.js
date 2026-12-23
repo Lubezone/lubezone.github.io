@@ -125,7 +125,8 @@
   let KL=[],kpE=null,kpPic=null;const kd=t=>isoL(t),kpD=t=>{const d=new Date(t);return p2(d.getDate())+'.'+p2(d.getMonth()+1)+'.'+d.getFullYear()},kpIn='min-height:42px;font:16px system-ui;padding:8px 10px;border:1px solid #ccc;border-radius:8px;width:100%;box-sizing:border-box',kpBt='min-height:42px;border-radius:9px;padding:0 14px;border:1px solid #cfdad6;background:#fff;color:#10201c;font:600 15px system-ui';
   const kpSt=k=>{const n=Date.now();return !k.on?'Dayandırılıb':k.f&&k.f>n?'Başlamayıb':k.u&&k.u+DY<=n?'Vaxtı bitib':'Müştərilər görür'};
   const kpSave=async L=>{const f=await authed;await f.Fs.setDoc(f.Fs.doc(f.db,'dukan','kampaniya'),{L})};
-  const kpPush=async k=>{const f=await authed;await f.Fs.setDoc(f.Fs.doc(f.db,'dukan','kmp_bild'),{n:Date.now(),id:k.id,t:k.t,x:String(k.x||'').slice(0,300)})};
+  const oyat = () => { try { fetch('https://script.google.com/macros/s/AKfycbySUHkih-kw8ORXdLa7mXv8R1PzuJVhaU4WWcKmp4-Ovznh_Doi2k_sIeZq0X7rFFyamw/exec?t=' + Date.now(), { mode: 'no-cors', keepalive: true, cache: 'no-store' }).catch(() => { }); } catch (e) { } }; // bildiriş göndərəni dərhal oyadır (yoxsa dəqiqədə bir baxır)
+  const kpPush=async k=>{const f=await authed;await f.Fs.setDoc(f.Fs.doc(f.db,'dukan','kmp_bild'),{n:Date.now(),id:k.id,t:k.t,x:String(k.x||'').slice(0,300)});oyat()};
   function kpOpen(){let w=document.getElementById('kpW');if(!w){w=document.createElement('div');w.id='kpW';w.style.cssText='position:fixed;inset:0;z-index:96;background:#0008;display:grid;place-items:center;padding:12px';w.innerHTML='<div id="kpB" style="background:#fff;color:#10201c;border-radius:16px;padding:18px;width:min(620px,100%);max-height:90vh;overflow:auto;font:15px system-ui,sans-serif;box-sizing:border-box"></div>';document.body.appendChild(w);
       w.addEventListener('click',kpClick);w.addEventListener('change',async e=>{if(e.target.id!=='kpF'||!e.target.files[0])return;try{kpPic=await picShrink(e.target.files[0],true);const i=w.querySelector('#kpI');i.src=kpPic;i.hidden=false;w.querySelector('#kpX').hidden=false}catch(er){alert('Şəkil açılmadı. Başqa şəkil seçin.')}})}
     kpE=null;w.style.display='grid';kpUI()}
@@ -212,8 +213,8 @@
   document.addEventListener('click',async e=>{const q=s=>e.target.closest&&e.target.closest(s);let b;
     if(q('#yzT')){acOn();setTimeout(yzBell,150);try{if(!NAT&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(x){}return}
     if((b=q('[data-yzq]'))){const x=YZ.find(y=>y.t===+b.dataset.yzq);if(x&&window.lzYzNew)window.lzYzNew(x)}
-    else if((b=q('[data-yzd]'))){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Əminsiniz?';return}const f=await authed,w=f.Fs.writeBatch(f.db),t=b.dataset.yzd;x=YZ.find(y=>y.t===+t);w.delete(f.Fs.doc(f.db,'yazilma',t));w.delete(f.Fs.doc(f.db,'yz_dolu',t));w.commit().then(()=>{if(x){yzR.push(x);yzUI()}}).catch(er=>alert('Alınmadı: '+er.code))}
-    else if((b=q('[data-yza]'))){b.disabled=true;const f=await authed;f.Fs.updateDoc(f.Fs.doc(f.db,'yazilma',b.dataset.yza),{st:'ok'}).catch(er=>{b.disabled=false;alert('Alınmadı: '+er.code)})}
+    else if((b=q('[data-yzd]'))){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Əminsiniz?';return}const f=await authed,w=f.Fs.writeBatch(f.db),t=b.dataset.yzd;x=YZ.find(y=>y.t===+t);w.delete(f.Fs.doc(f.db,'yazilma',t));w.delete(f.Fs.doc(f.db,'yz_dolu',t));w.commit().then(()=>{oyat();if(x){yzR.push(x);yzUI()}}).catch(er=>alert('Alınmadı: '+er.code))}
+    else if((b=q('[data-yza]'))){b.disabled=true;const f=await authed;f.Fs.updateDoc(f.Fs.doc(f.db,'yazilma',b.dataset.yza),{st:'ok'}).then(oyat).catch(er=>{b.disabled=false;alert('Alınmadı: '+er.code)})}
     else if((b=q('[data-yzrx]'))){yzR=yzR.filter(y=>y.t!==+b.dataset.yzrx);yzUI()}
     else if((b=q('[data-yzb]'))){const f=await authed,t=+b.dataset.yzb,r=f.Fs.doc(f.db,'yz_dolu',String(t));b.disabled=true;(YB.has(t)?f.Fs.deleteDoc(r):f.Fs.setDoc(r,{t,b:1})).catch(er=>alert('Alınmadı: '+er.code))}});
   const BON0={on:false,n:3,t:'10% endirim',pc:10,from:new Date(2026,11,23).getTime()};let BON=BON0;
