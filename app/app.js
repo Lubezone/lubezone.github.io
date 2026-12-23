@@ -157,11 +157,19 @@ function due(c) {
 const LN = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.LocalNotifications;
 const at11 = t => { const d = new Date(t); d.setHours(11, 0, 0, 0); return d.getTime(); };
 const nid = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) % 2e9 + 1; };
+const remOff = () => { try { return localStorage.getItem('lzRemOff') === '1'; } catch (e) { return false; } };
+const remClear = async () => { try { const p = (await LN.getPending()).notifications || []; if (p.length) await LN.cancel({ notifications: p.map(x => ({ id: x.id })) }); } catch (e) { } };
+const remSet = async on => { try { on ? localStorage.removeItem('lzRemOff') : localStorage.setItem('lzRemOff', '1'); } catch (e) { } if (!on) { $('rem').hidden = true; await remClear(); } else await remind(true); if (mOpen === 'rem') await remDraw(on); };
+async function remDraw(asked) {
+  let p = 'denied'; try { p = (await LN.checkPermissions()).display; } catch (e) { } if (mOpen !== 'rem') return;
+  const on = p === 'granted' && !remOff();
+  $('mInfo').innerHTML = `<p style="margin:0">Vəziyyət: <b>${on ? 'açıqdır' : 'bağlıdır'}</b></p><p class="mut">${on ? 'Yağ dəyişmə vaxtı yaxınlaşanda telefonunuza bildiriş gələcək.' : 'Bildiriş gəlmir. Açsanız, yağ dəyişmə vaxtı yaxınlaşanda sizə xəbər verəcəyik.'}</p>${asked && !on ? '<p class="err">Telefon icazə vermədi. Telefonun ayarlarında Lubezone üçün bildirişləri açın.</p>' : ''}<button type="button" class="${on ? 'ghost wide' : 'pri'}" data-rem="${on ? 0 : 1}">${on ? 'Xatırlatmanı bağla' : 'Xatırlatmanı aç'}</button>`;
+}
 async function remind(ask) {
-  const box = $('rem'); if (!LN) { box.hidden = true; return; }
+  const box = $('rem'); $('mRem').hidden = !LN; if (!LN || remOff()) { box.hidden = true; return; }
   const D = CARS.map(due).filter(Boolean); if (!D.length) { box.hidden = true; return; }
   let p = 'denied'; try { p = (await LN.checkPermissions()).display; if (ask && p !== 'granted') p = (await LN.requestPermissions()).display; } catch (e) { box.hidden = true; return; }
-  if (p !== 'granted') { box.innerHTML = ask ? '<p class="mut">Bildirişə icazə verilmədi. Telefonun ayarlarında Lubezone üçün bildirişləri aça bilərsiniz.</p>' : '<p><b>Yağ dəyişmə vaxtını xatırladaq?</b></p><p class="mut">Vaxt yaxınlaşanda telefonunuza bildiriş gələcək.</p><button class="pri" type="button" id="bRem">Xatırlat</button>'; box.hidden = false; const b = $('bRem'); if (b) b.onclick = () => remind(true); return; }
+  if (p !== 'granted') { box.hidden = true; if (ask) return; box.innerHTML = '<p><b>Yağ dəyişmə vaxtını xatırladaq?</b></p><p class="mut">Vaxt yaxınlaşanda telefonunuza bildiriş gələcək.</p><button class="pri" type="button" id="bRem">Xatırlat</button><button class="lnk" type="button" id="bRemNo">Lazım deyil</button>'; box.hidden = false; $('bRem').onclick = () => remind(true); $('bRemNo').onclick = () => remSet(false); return; }
   let done = {}; try { done = JSON.parse(localStorage.getItem('lzRem') || '{}'); } catch (e) { }
   const now = Date.now(), N = [];
   for (const d of D) {
@@ -170,7 +178,7 @@ async function remind(ask) {
     else add(d.key + 'b', d.at, d.plate + ': yağ dəyişmə vaxtı keçmiş ola bilər (' + d.nx + '). Spidometrə baxın.');
   }
   try { const old = (await LN.getPending()).notifications || []; const keep = new Set(Object.entries(done).filter(([, w]) => w > now).map(([k]) => nid(k))); const rm = old.filter(x => !keep.has(x.id)).map(x => ({ id: x.id })); if (rm.length) await LN.cancel({ notifications: rm }); if (N.length) await LN.schedule({ notifications: N }); localStorage.setItem('lzRem', JSON.stringify(done)); } catch (e) { box.hidden = true; return; }
-  if (ask) { box.innerHTML = '<p class="mut">✓ Xatırlatma açıqdır.</p>'; box.hidden = false; } else box.hidden = true;
+  box.hidden = true;
 }
 
 /* maşınlar */
@@ -292,8 +300,8 @@ $('avF').onchange = async () => { const f = $('avF').files[0]; $('avF').value = 
 let mOpen = '';
 function openM(k) {
   const reg = ME && ME.st !== 'redd';
-  if (k !== 'prof' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); if (!$('fReq').hidden) $('inPhone').focus(); return; }
-  mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım' }[k];
+  if (k !== 'prof' && k !== 'rem' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); if (!$('fReq').hidden) $('inPhone').focus(); return; }
+  mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım', rem: 'Xatırlatma' }[k]; if (k === 'rem') remDraw();
   if (k === 'prof') { const row = (l, v) => `<div class="w"><span>${l}</span>${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="avb"><button type="button" class="av big" data-av aria-label="Şəkil seç"></button><div><button type="button" class="ghost" data-av>Şəkil seç</button><button type="button" class="lnk" id="avX" hidden>Şəkli sil</button></div></div><p class="err" id="avE" hidden></p><div class="cg">${row('Ad', USER.displayName)}${row('E-poçt', USER.email)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '')}${row('Maşınlarım', CARS.map(c => c.plate || c.id).join(', '))}</div>`; avDraw(); }
   if (k === 'phone') { $('mInfo').innerHTML = `<p class="mut">İndiki nömrə: <b>${esc(nice(ME.ph))}</b></p>`; $('mForm').append($('fReq')); $('fReq').hidden = false; }
   if (k === 'cars') { carList(); $('mForm').append($('fPl')); $('fPl').hidden = false; $('ePl').hidden = true; }
@@ -305,7 +313,8 @@ const hideM = () => { const k = mOpen; mOpen = ''; $('mD').hidden = true; docume
 const closeM = () => { if (mOpen) history.back(); };
 $('menu').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) openM(b.dataset.m); });
 $('mX').onclick = closeM; $('mD').addEventListener('click', e => { if (e.target.id === 'mD') closeM(); });
-$('mInfo').addEventListener('click', e => { if (e.target.closest('[data-av]')) { $('avF').click(); return; } if (e.target.closest('#avX')) { localStorage.removeItem('lzAv_' + USER.uid); avDraw(); return; }
+$('mInfo').addEventListener('click', e => { const rb = e.target.closest('[data-rem]'); if (rb) { rb.disabled = true; remSet(rb.dataset.rem === '1'); return; }
+  if (e.target.closest('[data-av]')) { $('avF').click(); return; } if (e.target.closest('#avX')) { localStorage.removeItem('lzAv_' + USER.uid); avDraw(); return; }
   const b = e.target.closest('[data-rm]'); if (!b) return; const pl = normPl(CARS[+b.dataset.rm].plate || CARS[+b.dataset.rm].id);
   setHid([...new Set([...hidPl(), pl])]); drawCars(CARS.filter((_, i) => i !== +b.dataset.rm)); });
 /* sahib: satış proqramı və ya müştəri görünüşü */
