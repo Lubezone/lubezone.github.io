@@ -154,7 +154,7 @@ select{appearance:auto;cursor:pointer}
 #moreB{background:#ffffff1f;color:#fff;font-size:24px;line-height:1;width:48px;padding:0}
 #moreB[aria-expanded=true]{background:#fff;color:var(--g)}
 .menu{position:absolute;right:0;top:54px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px;display:grid;min-width:200px;z-index:8;box-shadow:0 10px 30px #0003}
-.menu button{background:transparent;text-align:start;color:var(--ink);white-space:nowrap}.fpn{display:none}.fpo .fpn{display:block;width:100%;margin-top:8px;background:none;color:var(--mut);font-size:14px}.fpo #lkP,.fpo .pri,.fpo label{display:none!important}#rpF.fpo #rpX{width:100%}.menu .mi{display:inline-block;width:1.9em}.menu button:hover{background:var(--card)}
+.menu button{background:transparent;text-align:start;color:var(--ink);white-space:nowrap}.lkq .lkb,.rpq .box{visibility:hidden}.dlg.rpq{background:none}.fpn{display:none}.fpo .fpn{display:block;width:100%;margin-top:8px;background:none;color:var(--mut);font-size:14px}.fpo #lkP,.fpo .pri,.fpo label{display:none!important}#rpF.fpo #rpX{width:100%}.menu .mi{display:inline-block;width:1.9em}.menu button:hover{background:var(--card)}
 .cur{background:var(--bg);color:var(--ink);border-radius:10px 10px 0 0;padding:10px 16px;font-weight:600;flex:none}
 .rl{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:8px}
 .rl .n{font-weight:500;line-height:1.25}.rl .n small{display:block;color:var(--mut);font-size:13px}
@@ -458,7 +458,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 23.12.2026 · 342 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 23.12.2026 · 343 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -863,6 +863,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
   <div id="lkWait"><p>Yüklənir…</p></div>
   <form id="lkF" hidden action="#" method="post"><p>Daxil olmaq üçün parolu yazın</p><input type="text" name="username" autocomplete="username" value="Lubezone" readonly hidden aria-hidden="true"><input id="lkP" name="password" type="password" autocomplete="current-password" aria-label="Parol"><div class="lkerr" id="lkE"></div><button class="pri" type="submit">Daxil ol</button><button type="button" id="lkB" hidden style="width:100%;margin-top:10px;min-height:50px;font-weight:700">👆 Barmaq izi ilə aç</button><button type="button" class="fpn">PIN və ya parolla aç</button></form>
 </div></div>
+<script>/* tətbiqdə PIN/barmaq izi ilə girilibsə, çərçivə heç görünmür */try{if(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&localStorage.getItem('lzPin')&&(sessionStorage.getItem('lzUn')==='1'||localStorage.getItem('lzFp')==='1'))document.getElementById('lk').classList.add('lkq')}catch(e){}</script>
 <div class="dlg" id="pwD" role="dialog" aria-modal="true" aria-labelledby="pwH"><div class="box" style="width:min(440px,100%)">
   <h3 id="pwH" style="margin-top:0">🔒 Parol</h3><p class="note" id="pwT"></p>
   <form id="pwF" class="pwf" autocomplete="off">
@@ -2786,6 +2787,7 @@ const KLD=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.
 const NAT=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
 const natPin=()=>{try{return NAT&&localStorage.getItem('lzPin')||''}catch(e){return ''}};
 const natUn=()=>{try{return !!natPin()&&sessionStorage.getItem('lzUn')==='1'}catch(e){return false}};
+const fpYes=()=>{try{return !!(KLD&&natPin()&&localStorage.getItem('lzFp')==='1')}catch(e){return false}};
 const natSet=()=>{try{sessionStorage.setItem('lzUn','1')}catch(e){}};
 let natX=0,natW=0;async function natOk(p){const v=natPin().split('.');if(v.length!==2||Date.now()<natW)return false;if(await pwHash(v[0],p)===v[1]){natX=0;natSet();return true}if(++natX>=5){natX=0;natW=Date.now()+3e4}return false}
 const natErr=()=>Date.now()<natW?'5 dəfə səhv yazıldı. 30 saniyə gözləyin':natPin()?'PIN səhvdir':'Parol səhvdir';
@@ -2794,8 +2796,8 @@ const natInp=i=>{if(natPin())i.setAttribute('inputmode','numeric');else i.remove
 const bioHas=(k,pw)=>{if(k!=='sec'&&natPin()){let f='';try{f=localStorage.getItem('lzFp')}catch(e){}return !!(KLD&&pw&&f==='1')}try{return !!(KLD&&pw&&localStorage.getItem('lz_bio_'+k)===pw.h)}catch(e){return false}};
 let bioBusy=false;async function bioAsk(t){if(!KLD||bioBusy)return false;bioBusy=true;try{await KLD.ac({basliq:t});return true}catch(e){return false}finally{setTimeout(()=>bioBusy=false,400)}}
 async function bioOffer(k,pw){if(!KLD||!pw||bioHas(k,pw)||(k!=='sec'&&natPin()))return;try{if(!(await KLD.yoxla()).var)return}catch(e){return}if(await bioAsk('Bundan sonra parolsuz açılsın?')){try{localStorage.setItem('lz_bio_'+k,pw.h)}catch(e){}toast('Hazırdır: növbəti dəfə barmaq izi ilə açılacaq')}}
-async function bioLogin(){const pw=pwCur();if(!bioHas('app',pw)||$('lk').hidden)return;let un=false;try{un=sessionStorage.getItem('lzUn')==='1'}catch(e){}if(un||await bioAsk('Lubezone satış proqramı')){natSet();try{sessionStorage.setItem(LKS,pw.h)}catch(e){}$('lkE').textContent='';lockChk()}}
-let bioT=0;
+async function bioLogin(){const pw=pwCur();if(!bioHas('app',pw)||$('lk').hidden)return;let un=false;try{un=sessionStorage.getItem('lzUn')==='1'}catch(e){}if(un||await bioAsk('Lubezone satış proqramı')){natSet();try{sessionStorage.setItem(LKS,pw.h)}catch(e){}$('lkE').textContent='';lockChk()}else{bioQ=false;lockChk()}}
+let bioT=0,bioQ=true; /* bioQ: barmaq izi pəncərəsi ləğv edilməyibsə, altında çərçivə göstərilmir */
 async function pwHash(salt,pw){const t=new TextEncoder().encode(salt+':'+pw);
   if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',t);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
   let h1=0x811c9dc5,h2=5381;for(const c of t){h1=Math.imul(h1^c,16777619)>>>0;h2=(Math.imul(h2,33)+c)>>>0}return 'f'+h1.toString(16)+h2.toString(16)}
@@ -2803,7 +2805,7 @@ const pwCur=()=>X.cfg&&X.cfg.pw&&X.cfg.pw.h?X.cfg.pw:null;
 function lockChk(){const pw=pwCur();let ok=false;if(pw&&natUn())try{sessionStorage.setItem(LKS,pw.h)}catch(e){}$('lkF').querySelector('p').textContent=natPin()?'Tətbiqin PIN kodunu yazın':'Daxil olmaq üçün parolu yazın';natInp($('lkP'));try{ok=!pw||sessionStorage.getItem(LKS)===pw.h}catch(e){ok=!pw}
   const show=!lkReady||!ok;$('lk').hidden=!show;$('lkWait').hidden=lkReady;$('lkF').hidden=!lkReady||ok;
   const mn=document.querySelector('main');if(mn){if(show)mn.setAttribute('inert','');else if($('bye').hidden)mn.removeAttribute('inert')}
-  {const bh=bioHas('app',pw);$('lkB').hidden=!bh;if(!bh||!show)$('lkF').classList.remove('nofp');$('lkF').classList.toggle('fpo',bh&&!$('lkF').classList.contains('nofp'));if(bh&&!$('lkF').classList.contains('nofp'))$('lkF').querySelector('p').textContent='Barmaq izi ilə daxil olun';if(show&&lkReady&&!ok){if(bh){if(!bioT){bioT=1;setTimeout(bioLogin,350)}}else setTimeout(()=>$('lkP').focus(),30)}if(!show)bioT=0}}
+  {const bh=bioHas('app',pw);$('lkB').hidden=!bh;if(!bh||!show)$('lkF').classList.remove('nofp');$('lkF').classList.toggle('fpo',bh&&!$('lkF').classList.contains('nofp'));if(bh&&!$('lkF').classList.contains('nofp'))$('lkF').querySelector('p').textContent='Barmaq izi ilə daxil olun';$('lk').classList.toggle('lkq',!!natUn()||(bioQ&&(bh||(!lkReady&&fpYes()))));if(show&&lkReady&&!ok){if(bh){if(!bioT){bioT=1;setTimeout(bioLogin,350)}}else setTimeout(()=>$('lkP').focus(),30)}if(!show)bioT=0}}
 document.addEventListener('click',e=>{const pn=e.target.closest('.fpn');if(pn){const F=pn.closest('form'),lk=F.id==='lkF',t=lk?F.querySelector('p'):$('rpT');F.classList.remove('fpo');if(lk)F.classList.add('nofp');t.textContent=natPin()&&(lk||rpFor!=='sec')?'Tətbiqin PIN kodunu yazın':'Parolu yazın';$(lk?'lkP':'rpP').focus()}if(e.target.closest('#lkB'))bioLogin();if(e.target.closest('#rpB'))bioRep()});
 window.lockChk=lockChk;if(!(window.claude&&claude.use))lkReady=true;
 $('lkF').addEventListener('submit',async e=>{e.preventDefault();const pw=pwCur();if(!pw)return lockChk();
@@ -2825,9 +2827,9 @@ $('pwDel').onclick=async()=>{if(!await pwOk())return;const rp=pwM==='rep',sc=pwM
 /* --- hesabat parolu --- */
 const RKS='lz_rok',rpwCur=()=>X.cfg&&X.cfg.rpw&&X.cfg.rpw.h?X.cfg.rpw:null;
 let rpFor='rep';
-function rpAsk(f){rpFor=f||'rep';const sc=rpFor==='sec';const ks=rpFor==='ks';$('rpH').textContent=sc?'🔒 Təhlükəsizlik':ks?'🔒 Kassa':'🔒 Hesabat';$('rpT').textContent=sc?'Təhlükəsizlik bölməsinə girmək üçün parolu yazın.':ks?'Kassaya girmək üçün parolu yazın.':'Hesabata girmək üçün parolu yazın.';if(!sc&&natPin())$('rpT').textContent='Tətbiqin PIN kodunu yazın.';if(sc)$('rpP').removeAttribute('inputmode');else natInp($('rpP'));if(!sc&&curView==='rep')$('v-rep').hidden=true;$('rpP').value='';$('rpE').textContent='';menu(false);$('rpD').classList.add('on');const bh=bioHas(sc?'sec':'rep',sc?spwCur():rpwCur());$('rpB').hidden=!bh;$('rpF').classList.toggle('fpo',bh);if(bh)$('rpT').textContent='Barmaq izi ilə daxil olun.';if(bh)setTimeout(bioRep,200);else setTimeout(()=>$('rpP').focus(),30)}
+function rpAsk(f){rpFor=f||'rep';const sc=rpFor==='sec';const ks=rpFor==='ks';$('rpH').textContent=sc?'🔒 Təhlükəsizlik':ks?'🔒 Kassa':'🔒 Hesabat';$('rpT').textContent=sc?'Təhlükəsizlik bölməsinə girmək üçün parolu yazın.':ks?'Kassaya girmək üçün parolu yazın.':'Hesabata girmək üçün parolu yazın.';if(!sc&&natPin())$('rpT').textContent='Tətbiqin PIN kodunu yazın.';if(sc)$('rpP').removeAttribute('inputmode');else natInp($('rpP'));if(!sc&&curView==='rep')$('v-rep').hidden=true;$('rpP').value='';$('rpE').textContent='';menu(false);$('rpD').classList.add('on');const bh=bioHas(sc?'sec':'rep',sc?spwCur():rpwCur());$('rpB').hidden=!bh;$('rpF').classList.toggle('fpo',bh);$('rpD').classList.toggle('rpq',bh);if(bh)$('rpT').textContent='Barmaq izi ilə daxil olun.';if(bh)setTimeout(bioRep,200);else setTimeout(()=>$('rpP').focus(),30)}
 const rpDone=()=>{$('rpP').value='';$('rpD').classList.remove('on');if(rpFor==='sec')return secOpen();rpPass=true;show(rpFor)};
-async function bioRep(){if($('rpD').classList.contains('on')&&await bioAsk($('rpH').textContent.replace('🔒 ',''))&&$('rpD').classList.contains('on')){if(rpFor!=='sec')natSet();rpDone()}}
+async function bioRep(){if($('rpD').classList.contains('on')&&await bioAsk($('rpH').textContent.replace('🔒 ',''))&&$('rpD').classList.contains('on')){if(rpFor!=='sec')natSet();rpDone()}else $('rpD').classList.remove('rpq')}
 const rpClose=()=>{$('rpD').classList.remove('on');if(rpFor==='rep'&&curView==='rep')show('svc')};
 $('rpX').onclick=rpClose;
 $('rpD').addEventListener('keydown',e=>{if(e.key==='Escape')rpClose()});
