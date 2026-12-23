@@ -169,7 +169,6 @@ document.querySelector('.bar').addEventListener('click', e => {
   window.scrollTo({ top: 0 });
   if (b.dataset.t === 'tShop' && !$('cats').children.length) loadShop();
   if (b.dataset.t === 'tInfo') loadInfo();
-  if (b.dataset.t === 'tXid') xidDraw();
 });
 const goT = t => document.querySelector('.bar [data-t=' + t + ']').click();
 
@@ -182,8 +181,7 @@ const XID = [
   { i: '🔩', t: 'Ehtiyat hissələrinin satışı', x: 'Yağlar, filtrlər, antifriz və digər mallar. Axtardığınızı tapmasanız, bizə yazın.', c: 'Hamısı', w: 'Salam! Maşınıma ehtiyat hissəsi axtarıram: ' },
 ];
 function xidDraw() {
-  $('xid').innerHTML = XID.map((s, i) => `<div class="card xd"><span class="xi" aria-hidden="true">${s.i}</span><div><h3>${s.t}</h3><p>${s.x}</p><div class="xb">${s.is ? `<button type="button" class="pri" data-xy="${i}">📅 Yazıl</button>` : `<a class="wa" href="${waUrl(s.w)}" target="_blank" rel="noopener">WhatsApp</a>`}<button type="button" class="ghost" data-xc="${i}">Mallara bax</button></div></div></div>`).join('')
-    + `<div class="card xw"><h3>Niyə Lubezone?</h3><ul><li>Hər gəlişiniz tətbiqdə yazılır: nə dəyişilib, neçə km-də.</li><li>Növbəti yağ dəyişmə vaxtını sizə xatırladırıq.</li><li>Gələcəyiniz günü və saatı əvvəlcədən özünüz seçirsiniz.</li></ul></div>`;
+  $('xid').innerHTML = XID.map((s, i) => `<div class="card xd"><span class="xi" aria-hidden="true">${s.i}</span><div><h3>${s.t}</h3><p>${s.x}</p><div class="xb">${s.is ? `<button type="button" class="pri" data-xy="${i}">📅 Yazıl</button>` : `<a class="wa" href="${waUrl(s.w)}" target="_blank" rel="noopener">WhatsApp</a>`}<button type="button" class="ghost" data-xc="${i}">Mallara bax</button></div></div></div>`).join('');
 }
 function xidYz(is) {
   if (!YZON) { window.open(waUrl('Salam! ' + is + ' üçün yazılmaq istəyirəm.'), '_blank', 'noopener'); return; }
@@ -192,6 +190,9 @@ function xidYz(is) {
   $('cBody').innerHTML = `<h3 id="cName">Hansı maşın?</h3>${CARS.map((c, i) => `<button type="button" class="pr" data-xm="${i}"><div><div class="n">${esc(c.plate || c.id)}</div><small>${esc([c.mk, c.md].filter(Boolean).join(' '))}</small></div><div class="r">›</div></button>`).join('')}`;
   $('cBody').dataset.is = is; cOpen = true; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
 }
+$('hYz').onclick = () => xidYz('Yağ dəyişmə');
+document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goT(b.dataset.go); });
+const homeTip = () => { $('hTip').hidden = !!(ME && ME.st !== 'redd' && CARS.length); };
 $('xid').addEventListener('click', e => { const q = s => e.target.closest(s); let b;
   if ((b = q('[data-xy]'))) xidYz(XID[+b.dataset.xy].is);
   else if ((b = q('[data-xc]'))) { const c = XID[+b.dataset.xc].c; cat = c; N = 40; $('q').value = ''; const had = $('cats').children.length; goT('tShop'); if (had) { [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === c)); drawShop(); } } });
@@ -253,7 +254,7 @@ async function pushReg(own, ask) {
   } catch (e) { console.warn('push', e); }
 }
 if (FM) {
-  FM.addListener('notificationActionPerformed', e => { const d = e.notification?.data || {}; if (d.sehife === 'yazilma' || d.sehife === 'musteri') location.href = '../satis/#' + d.sehife; else if (d.sehife === 'kampaniya') { const go = () => $('vMain').hidden ? setTimeout(go, 600) : kLoad(d.id); go(); } else if (d.sehife === 'cavab') { document.querySelector('.bar [data-t=tCars]').click(); if (USER) yzLoad().then(yzDraw); } });
+  FM.addListener('notificationActionPerformed', e => { const d = e.notification?.data || {}; if (d.sehife === 'yazilma' || d.sehife === 'musteri') location.href = '../satis/#' + d.sehife; else if (d.sehife === 'kampaniya') { const go = () => $('vMain').hidden ? setTimeout(go, 600) : kLoad(d.id); go(); } else if (d.sehife === 'cavab') { goT('tHome'); if (USER) yzLoad().then(yzDraw); } });
   FM.addListener('notificationReceived', e => { const n = e.notification || {}; if (LN && n.title) LN.schedule({ notifications: [{ id: nid('fm' + Date.now()), title: n.title, body: n.body || '', channelId: 'yazilma', isExactNotification: false, extra: n.data || {}, schedule: { at: new Date(Date.now() + 500), allowWhileIdle: true } }] }).catch(() => { }); if (USER) yzLoad().then(yzDraw); });
   if (LN) LN.addListener('localNotificationActionPerformed', e => { const h = e.notification?.extra?.sehife; if (h === 'yazilma' || h === 'musteri') location.href = '../satis/#' + h; });
 }
@@ -354,7 +355,7 @@ function yzForm(err) {
 }
 async function yzGo() {
   const { c, t, is } = yzS, o = { t, uid: USER.uid, ph: ME.ph, ad: String(USER.displayName || '').slice(0, 60), pl: String(c.plate || c.id).slice(0, 15), is, c: Date.now() }; $('yzGo').disabled = true; $('yzGo').textContent = 'Göndərilir…';
-  try { await api.yzBook(o); if (!DEMO) oyat(); YZ = o; yzOnv(); closeCar(); yzDraw(); if ($('tCars').hidden) goT('tCars'); if ($('bSale').hidden) pushReg(false, true); remind().catch(() => { }); window.scrollTo({ top: 0 }); }
+  try { await api.yzBook(o); if (!DEMO) oyat(); YZ = o; yzOnv(); closeCar(); yzDraw(); if ($('tHome').hidden) goT('tHome'); if ($('bSale').hidden) pushReg(false, true); remind().catch(() => { }); window.scrollTo({ top: 0 }); }
   catch (x) { try { const b = new Set(await api.yzBusy()); yzS.days.forEach(S => S.forEach(y => y.b = b.has(y.t))); } catch (e) { } const tk = yzS.days.some(S => S.some(y => y.t === t && y.b)); yzS.t = 0; yzForm(tk ? 'Bu saatı indicə başqası götürdü. Başqa saat seçin.' : 'Yazılmaq alınmadı. İnterneti yoxlayıb yenidən cəhd edin.'); }
 }
 /* bonus: ayarlanan tarixdən bəri yağ dəyişilən gəlişlər (gündə bir dəfə) */
@@ -366,7 +367,7 @@ function bonHtml(c) {
   return `<div class="bon"><b>🎁 ${left === 1 ? 'Növbəti gəlişdə' : left + ' gəlişdən sonra'}: ${esc(B.t)}</b><span class="bd" aria-hidden="true">${Array.from({ length: B.n }, (_, i) => `<i class="${i < k ? 'on' : ''}">${i === B.n - 1 ? '🎁' : i + 1}</i>`).join('')}</span><small>Hər ${ordN(B.n)} yağ dəyişmədə. İndi: ${k} / ${B.n}</small></div>`;
 }
 function drawCars(L) {
-  CARS = L; remind().catch(() => { }); if (mOpen !== 'cars') $('tCars').insertBefore($('fPl'), $('cars')); $('fPl').hidden = mOpen !== 'cars' && L.length > 0; if (mOpen === 'cars') carList();
+  CARS = L; homeTip(); remind().catch(() => { }); if (mOpen !== 'cars') $('tCars').insertBefore($('fPl'), $('cars')); $('fPl').hidden = mOpen !== 'cars' && L.length > 0; if (mOpen === 'cars') carList();
   const box = $('cars'); yzDraw();
   if (!L.length) { box.innerHTML = '<div class="card empty">Sizin nömrənizə bağlı maşın hələ yoxdur.<br>Yuxarıda maşınınızın nömrə nişanını yazın. Hələ servisimizdə olmamısınızsa, ilk xidmətdən sonra tarixçə burada görünəcək.</div>'; return; }
   box.innerHTML = L.map((c, ci) => {
@@ -442,6 +443,7 @@ $('more').onclick = () => { N += 40; drawShop(); };
 
 /* məhsulun pəncərəsi: şəkil, ad, satış qiyməti */
 const waUrl = t => 'https://wa.me/' + WA + (t ? '?text=' + encodeURIComponent(t) : '');
+xidDraw();
 const PIC = {}; let pOpen = null;
 const noPic = '<div class="nopic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v3h-1v2l3 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10l3-3V5H9zm3 9c-1.4 1.9-2 2.9-2 3.9a2 2 0 0 0 4 0c0-1-.6-2-2-3.9z"/></svg><span>Şəkil hələ yoxdur</span></div>';
 async function openP(p) {
@@ -555,7 +557,7 @@ function start(u) {
     ME = me;
     if (!me || me.st === 'redd') {
       box.innerHTML = ''; add.hidden = true; w.hidden = !me; if (me) w.innerHTML = '<p class="err">' + esc(nice(me.ph)) + ' nömrəsi təsdiqlənmədi. Düzgün nömrəni yazın və ya dükana zəng edin.</p>';
-      req.hidden = false; return;
+      req.hidden = false; CARS = []; homeTip(); return;
     }
     if (mOpen !== 'phone') req.hidden = true; w.hidden = true;
     loadAll();

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#00463c">
 <title>Lubezone</title>
-<link rel="stylesheet" href="app.css?v=42">
+<link rel="stylesheet" href="app.css?v=43">
 </head>
 <body>
 <div id="app">
@@ -53,7 +53,23 @@
     </header>
 
     <main>
-      <div id="tCars" class="tab">
+      <div id="tHome" class="tab">
+        <div id="yz" class="card yzc" hidden></div>
+        <section class="hero"><img src="logo.svg" alt="" width="64" height="64"><h2>Yağ dəyişmə və ehtiyat hissələri</h2><p>Yüksək keyfiyyət, diqqətli xidmət, məmnun müştəri.</p><button type="button" class="pri" id="hYz">📅 Servisə yazıl</button></section>
+        <div id="hTip" class="card" hidden><p><b>Servis tarixçənizi görün</b></p><p class="mut">Telefon nömrənizi və maşının nişanını yazın, bütün gəlişləriniz burada görünsün.</p><button type="button" class="ghost wide" data-go="tCars">Maşınımı əlavə et</button></div>
+        <section class="card abt"><h3>Haqqımızda</h3><p>Lubezone Bakıda yağdəyişmə servisi və avtomobil ehtiyat hissələri mağazasıdır. Mühərrikin və sürətlər qutusunun yağını, filtrləri, antifrizi dəyişirik, maşınınıza uyğun olanını seçməyə kömək edirik.</p><p>Bizim üçün ən vacib olan sizin razılığınızdır: maşınınız servisdən qayğı görmüş çıxsın, siz isə növbəti dəfə də bizə arxayın gələsiniz.</p></section>
+        <div class="why">
+          <div><b>⭐</b><h3>Yüksək keyfiyyət</h3><p>Maşınınıza uyğun yağ və filtr</p></div>
+          <div><b>🤝</b><h3>Müştəri məmnuniyyəti</h3><p>Sizin razılığınız birinci yerdədir</p></div>
+          <div><b>🕘</b><h3>Vaxtınıza hörmət</h3><p>Gün və saatı özünüz seçirsiniz</p></div>
+          <div><b>📋</b><h3>Aydın tarixçə</h3><p>Nə dəyişilib, neçə km-də, hamısı yazılır</p></div>
+        </div>
+        <h2>Xidmətlərimiz</h2>
+        <div id="xid"></div>
+      </div>
+
+      <div id="tCars" class="tab" hidden>
+        <h2>Servis tarixçəsi</h2>
         <form id="fReq" class="card login" novalidate hidden>
           <p class="mut">Servisdə yazdırdığınız telefon nömrəsini yazın. Sonra maşınınızın nömrə nişanını yazın — nömrə və nişan servis qeydimizlə üst-üstə düşsə, tarixçə dərhal görünəcək.</p>
           <label for="inPhone">Telefon nömrəsi</label>
@@ -69,7 +85,6 @@
           <p class="err" id="ePl" hidden></p>
           <button class="pri" id="bPl" type="submit">Maşını göstər</button>
         </form>
-        <div id="yz" class="card yzc" hidden></div>
         <div id="cars"></div>
         <div id="rem" class="card login" hidden></div>
       </div>
@@ -82,11 +97,6 @@
         <button class="ghost wide" id="more" type="button" hidden>Daha çox göstər</button>
       </div>
 
-      <div id="tXid" class="tab" hidden>
-        <h2>Xidmətlərimiz</h2>
-        <div id="xid"></div>
-      </div>
-
       <div id="tInfo" class="tab" hidden>
         <h2>Əlaqə</h2>
         <div class="card" id="shop"></div>
@@ -94,9 +104,9 @@
     </main>
 
     <nav class="bar" aria-label="Bölmələr">
-      <button type="button" data-t="tCars" class="on"><svg viewBox="0 0 24 24"><path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11v7h-2v-2H7v2H5zm2.2-1h9.6l-1-3H8.2zM7.5 14a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4zm9 0a1.2 1.2 0 1 0 0-2.4 1.2 1.2 0 0 0 0 2.4z"/></svg>Maşınlarım</button>
+      <button type="button" data-t="tHome" class="on"><svg viewBox="0 0 24 24"><path d="M12 3.200L2.800 11.200l1.300 1.500L5.500 11.500V20h5v-5h3v5h5v-8.500l1.400 1.200 1.300-1.500z"/></svg>Ana səhifə</button>
+      <button type="button" data-t="tCars"><svg viewBox="0 0 24 24"><path d="M13 3a9 9 0 0 0-9 9H1l4 4 4-4H6a7 7 0 1 1 2 4.900l-1.400 1.400A9 9 0 1 0 13 3zm-1 5v5l4.300 2.500.7-1.200-3.500-2.100V8z"/></svg>Servis tarixçəsi</button>
       <button type="button" data-t="tShop"><svg viewBox="0 0 24 24"><path d="M9 3h6l1 3h3v2h-1l-1 12a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2L6 8H5V6h3zm.6 3h4.8l-.4-1h-4zM8 8l1 12h6l1-12z"/></svg>Məhsullar</button>
-      <button type="button" data-t="tXid"><svg viewBox="0 0 24 24"><path d="M21.700 18.600l-8.500-8.500a6 6 0 0 0-7.700-7.200l3.600 3.600-2.600 2.600-3.600-3.600a6 6 0 0 0 7.200 7.700l8.500 8.500a1.500 1.500 0 0 0 2.100 0l1-1a1.500 1.500 0 0 0 0-2.100z"/></svg>Xidmətlər</button>
       <button type="button" data-t="tInfo"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7c0 5-7 13-7 13S5 14 5 9a7 7 0 0 1 7-7zm0 4.5A2.5 2.5 0 1 0 12 11.5 2.5 2.5 0 0 0 12 6.5z"/></svg>Əlaqə</button>
     </nav>
   </section>
@@ -126,6 +136,6 @@
 
   <div id="load" class="load"><div class="spin"></div></div>
 </div>
-<script type="module" src="app.js?v=42"></script>
+<script type="module" src="app.js?v=43"></script>
 </body>
 </html>
