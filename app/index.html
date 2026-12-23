@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#00463c">
 <title>Lubezone</title>
-<link rel="stylesheet" href="app.css?v=16">
+<link rel="stylesheet" href="app.css?v=17">
 </head>
 <body>
 <div id="app">
@@ -41,12 +41,18 @@
   <section id="vMain" class="view" hidden>
     <header class="top">
       <div><b>Lubezone</b><small id="who"></small></div>
-      <div class="acts"><button class="ghost" id="bSale" type="button" hidden>İdarəetmə</button><button class="ghost" id="bOut" type="button">Çıxış</button></div>
+      <div class="mw"><button class="dots" id="bMenu" type="button" aria-label="Menyu" aria-haspopup="menu" aria-expanded="false"><i></i><i></i><i></i></button>
+        <div class="mn" id="menu" role="menu" hidden>
+          <button type="button" role="menuitem" data-m="prof">Profilim</button>
+          <button type="button" role="menuitem" data-m="phone">Nömrəni dəyiş</button>
+          <button type="button" role="menuitem" data-m="cars">Maşınlarımı dəyiş</button>
+          <button type="button" role="menuitem" id="bSale" hidden>İdarəetmə</button>
+          <button type="button" role="menuitem" id="bOut">Çıxış</button>
+        </div></div>
     </header>
 
     <main>
       <div id="tCars" class="tab">
-        <h2>Maşınlarım</h2>
         <form id="fReq" class="card login" novalidate hidden>
           <p class="mut">Servisdə yazdırdığınız telefon nömrəsini yazın. Sonra maşınınızın nömrə nişanını yazın — nömrə və nişan servis qeydimizlə üst-üstə düşsə, tarixçə dərhal görünəcək.</p>
           <label for="inPhone">Telefon nömrəsi</label>
@@ -62,8 +68,8 @@
           <p class="err" id="ePl" hidden></p>
           <button class="pri" id="bPl" type="submit">Maşını göstər</button>
         </form>
-        <div id="rem" class="card login" hidden></div>
         <div id="cars"></div>
+        <div id="rem" class="card login" hidden></div>
       </div>
 
       <div id="tShop" class="tab" hidden>
@@ -87,6 +93,10 @@
     </nav>
   </section>
 
+  <div class="pd" id="mD" role="dialog" aria-modal="true" aria-labelledby="mT" hidden><div class="pb">
+    <button class="px" id="mX" type="button" aria-label="Bağla">✕</button><h3 id="mT"></h3><div id="mInfo"></div><div id="mForm"></div>
+  </div></div>
+
   <div class="pd" id="cD" role="dialog" aria-modal="true" aria-labelledby="cName" hidden><div class="pb">
     <button class="px" id="cX" type="button" aria-label="Bağla">✕</button><div id="cBody"></div>
   </div></div>
@@ -98,6 +108,6 @@
 
   <div id="load" class="load"><div class="spin"></div></div>
 </div>
-<script type="module" src="app.js?v=16"></script>
+<script type="module" src="app.js?v=17"></script>
 </body>
 </html>

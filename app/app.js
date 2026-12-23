@@ -129,7 +129,7 @@ $('fReq').addEventListener('submit', async e => {
   e.preventDefault(); const p = normPhone($('inPhone').value), er = $('ePhone'); er.hidden = true;
   if (!p) { er.textContent = 'Nömrəni 9 rəqəmlə yazın. Məsələn: 50 123 45 67'; er.hidden = false; return; }
   const b = $('bReq'); b.disabled = true;
-  try { await api.request(USER, p); } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
+  try { await api.request(USER, p); closeM(); } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
 });
 $('goShop').onclick = e => { e.preventDefault(); document.querySelector('.bar [data-t=tShop]').click(); };
 $('bOut').onclick = async () => { await api.signOut(); if (DEMO) location.reload(); };
@@ -176,14 +176,14 @@ async function remind(ask) {
 /* maşınlar */
 let CARS = [];
 function drawCars(L) {
-  CARS = L; remind().catch(() => { });
+  CARS = L; remind().catch(() => { }); if (mOpen !== 'cars') $('tCars').insertBefore($('fPl'), $('cars')); $('fPl').hidden = mOpen !== 'cars' && L.length > 0; if (mOpen === 'cars') carList();
   const box = $('cars');
   if (!L.length) { box.innerHTML = '<div class="card empty">Sizin nömrənizə bağlı maşın hələ yoxdur.<br>Yuxarıda maşınınızın nömrə nişanını yazın. Hələ servisimizdə olmamısınızsa, ilk xidmətdən sonra tarixçə burada görünəcək.</div>'; return; }
   box.innerHTML = L.map((c, ci) => {
     const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0];
     return `<div class="card car"><button type="button" class="hd" data-car="${ci}" aria-label="Maşının bütün məlumatları"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}<small>Məlumatlara bax ›</small></span></button>
       ${last && last.nx ? `<div class="nx">Növbəti yağ dəyişmə: <b>${fmtKm(last.nx, last.nu)}</b>${due(c) ? `<br><small>Təxminən: <b>${fmtD(due(c).at)}</b></small>` : ''}${last.km ? `<br><small class="mut">Son dəyişmə ${fmtD(last.t)} — ${fmtKm(last.km, last.ku)}</small>` : ''}</div>` : ''}
-      ${V.length ? `<div class="vh"><b>Servis tarixçəsi</b><small>${V.length} gəliş</small></div><div class="vl">${V.map(v => `<button type="button" class="vis" data-vis="${ci}|${v.t}"><span class="vs"><span class="d">${fmtD(v.t)}</span>${v.km ? `<span class="km">${fmtKm(v.km, v.ku)}</span>` : ''}</span>${v.tot != null ? `<span class="am">${m(v.tot)}</span>` : ''}</button>`).join('')}</div>` : '<div class="empty">Hələ xidmət yoxdur</div>'}
+      ${V.length ? `<div class="vh"><b>Servis tarixçəsi</b><small>${V.length} gəliş</small></div><div class="vl">${V.map((v, vi) => `<button type="button" class="vis"${vi > 2 ? ' hidden' : ''} data-vis="${ci}|${v.t}"><span class="vs"><span class="d">${fmtD(v.t)}</span>${v.km ? `<span class="km">${fmtKm(v.km, v.ku)}</span>` : ''}</span>${v.tot != null ? `<span class="am">${m(v.tot)}</span>` : ''}</button>`).join('')}${V.length > 3 ? `<button type="button" class="lnk" data-all>Bütün gəlişlər (${V.length}) ›</button>` : ''}</div>` : '<div class="empty">Hələ xidmət yoxdur</div>'}
     </div>`;
   }).join('');
 }
@@ -204,7 +204,8 @@ function openVis(c, v) {
 }
 const hideCar = () => { cOpen = false; $('cD').hidden = true; document.body.style.overflow = ''; };
 const closeCar = () => { if (cOpen) history.back(); };
-$('cars').addEventListener('click', e => { const h = e.target.closest('[data-vis]');
+$('cars').addEventListener('click', e => { const all = e.target.closest('[data-all]'); if (all) { all.parentElement.querySelectorAll('.vis').forEach(x => x.hidden = false); all.remove(); return; }
+  const h = e.target.closest('[data-vis]');
   if (h) { const [i, t] = h.dataset.vis.split('|'), c = CARS[+i], v = c && c.visits.find(x => String(x.t) === t); if (v) openVis(c, v); return; }
   const b = e.target.closest('[data-car]'); if (b) openCar(CARS[+b.dataset.car]); });
 $('cX').onclick = closeCar; $('cD').addEventListener('click', e => { if (e.target.id === 'cD') closeCar(); });
@@ -244,10 +245,10 @@ async function openP(p) {
 }
 const hideP = () => { pOpen = null; $('pD').hidden = true; document.body.style.overflow = ''; };
 const closeP = () => { if (pOpen) history.back(); };
-window.addEventListener('popstate', () => { if (pOpen) hideP(); if (cOpen) hideCar(); });
+window.addEventListener('popstate', () => { if (pOpen) hideP(); if (cOpen) hideCar(); if (mOpen) hideM(); });
 $('prods').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) openP(SHOWN[+b.dataset.p]); });
 $('pX').onclick = closeP; $('pD').addEventListener('click', e => { if (e.target.id === 'pD') closeP(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeP(); closeCar(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { closeP(); closeCar(); closeM(); menuOff(); } });
 
 /* əlaqə */
 async function loadInfo() {
@@ -268,17 +269,42 @@ async function loadAll() {
     if (ME.st === 'tesdiq') L = await api.cars(USER.uid);
     const have = new Set(L.map(c => normPl(c.plate))), keep = [];
     for (const pl of myPl()) { if (have.has(pl)) { keep.push(pl); continue; } const c = await api.carByPlate(pl); if (c) { L.push(c); have.add(pl); keep.push(pl); } }
-    setPl(keep);
+    setPl(keep); const hd = new Set(hidPl()); L = L.filter(c => !hd.has(normPl(c.plate)));
   } catch (x) { box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
   drawCars(L);
 }
+/* ⋮ menyusu: profil, nömrə, maşınlar */
+const hidPl = () => { try { return JSON.parse(localStorage.getItem('lzHd_' + USER.uid) || '[]'); } catch (e) { return []; } };
+const setHid = L => { try { localStorage.setItem('lzHd_' + USER.uid, JSON.stringify(L)); } catch (e) { } };
+const menuOff = () => { $('menu').hidden = true; $('bMenu').setAttribute('aria-expanded', 'false'); };
+$('bMenu').onclick = e => { e.stopPropagation(); const o = $('menu').hidden; $('menu').hidden = !o; $('bMenu').setAttribute('aria-expanded', String(o)); };
+document.addEventListener('click', e => { if (!$('menu').hidden && (!e.target.closest('#menu') || e.target.closest('button'))) menuOff(); });
+const carList = () => { $('mInfo').innerHTML = CARS.map((c, i) => `<div class="crow"><span class="plate">${esc(c.plate || c.id)}</span><span>${esc([c.mk, c.md].filter(Boolean).join(' '))}</span><button type="button" class="ghost" data-rm="${i}">Çıxart</button></div>`).join('') || '<p class="mut">Siyahıda maşın yoxdur.</p>'; };
+let mOpen = '';
+function openM(k) {
+  const reg = ME && ME.st !== 'redd';
+  if (k !== 'prof' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); if (!$('fReq').hidden) $('inPhone').focus(); return; }
+  mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım' }[k];
+  if (k === 'prof') { const row = (l, v) => `<div class="w"><span>${l}</span>${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="cg">${row('Ad', USER.displayName)}${row('E-poçt', USER.email)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '')}${row('Maşınlarım', CARS.map(c => c.plate || c.id).join(', '))}</div>`; }
+  if (k === 'phone') { $('mInfo').innerHTML = `<p class="mut">İndiki nömrə: <b>${esc(nice(ME.ph))}</b></p>`; $('mForm').append($('fReq')); $('fReq').hidden = false; }
+  if (k === 'cars') { carList(); $('mForm').append($('fPl')); $('fPl').hidden = false; $('ePl').hidden = true; }
+  $('mD').hidden = false; document.body.style.overflow = 'hidden'; $('mX').focus(); history.pushState({ m: 1 }, '');
+}
+const hideM = () => { const k = mOpen; mOpen = ''; $('mD').hidden = true; document.body.style.overflow = '';
+  if (k === 'phone') { $('tCars').prepend($('fReq')); $('fReq').hidden = !!(ME && ME.st !== 'redd'); }
+  if (k === 'cars') { $('tCars').insertBefore($('fPl'), $('cars')); $('fPl').hidden = CARS.length > 0; } };
+const closeM = () => { if (mOpen) history.back(); };
+$('menu').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) openM(b.dataset.m); });
+$('mX').onclick = closeM; $('mD').addEventListener('click', e => { if (e.target.id === 'mD') closeM(); });
+$('mInfo').addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; const pl = normPl(CARS[+b.dataset.rm].plate || CARS[+b.dataset.rm].id);
+  setHid([...new Set([...hidPl(), pl])]); drawCars(CARS.filter((_, i) => i !== +b.dataset.rm)); });
 /* sahib: satış proqramı və ya müştəri görünüşü */
 $('oSale').onclick = () => { location.href = '../satis/'; };
 $('oCust').onclick = () => show('vMain');
 $('bSale').onclick = () => show('vOwner');
 $('oOut').onclick = () => $('bOut').click();
 function start(u) {
-  USER = u; $('who').textContent = u.email || u.displayName || ''; $('bSale').hidden = true;
+  USER = u; { const ad = String(u.displayName || '').trim().split(/\s+/)[0]; $('who').textContent = ad ? 'Salam, ' + ad : 'Salam!'; } $('bSale').hidden = true;
   show('vMain'); api.isOwner().then(o => { if (o && USER === u) { $('bSale').hidden = false; $('oWho').textContent = u.email || ''; show('vOwner'); } }); if (unMe) unMe();
   unMe = api.watchMe(u.uid, me => {
     const req = $('fReq'), w = $('wait'), box = $('cars'), add = $('fPl');
@@ -288,9 +314,7 @@ function start(u) {
       box.innerHTML = ''; add.hidden = true; w.hidden = !me; if (me) w.innerHTML = '<p class="err">' + esc(nice(me.ph)) + ' nömrəsi təsdiqlənmədi. Düzgün nömrəni yazın və ya dükana zəng edin.</p>';
       req.hidden = false; return;
     }
-    req.hidden = true; add.hidden = false; w.hidden = false;
-    w.innerHTML = '<p class="mut">Nömrə: <b>' + esc(nice(me.ph)) + '</b> <button class="lnk" type="button" id="bChg">dəyiş</button></p>';
-    $('bChg').onclick = () => { req.hidden = false; $('inPhone').focus(); };
+    if (mOpen !== 'phone') req.hidden = true; w.hidden = true;
     loadAll();
   });
 }
@@ -301,12 +325,12 @@ $('fPl').addEventListener('submit', async e => {
   try {
     const c = await api.carByPlate(pl);
     if (!c) { er.textContent = 'Bu nişanlı maşın ' + nice(ME.ph) + ' nömrəsi ilə tapılmadı. Servisdə yazdırdığınız nömrəni yoxlayın.'; er.hidden = false; return; }
-    const L = myPl(); if (!L.includes(pl)) L.push(pl); setPl(L); $('inPl').value = ''; loadAll();
+    const L = myPl(); if (!L.includes(pl)) L.push(pl); setPl(L); setHid(hidPl().filter(x => x !== pl)); $('inPl').value = ''; closeM(); loadAll();
   } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
 });
 (async () => {
   try { api = DEMO ? demoApi() : await firebaseApi(); }
   catch (x) { $('load').innerHTML = '<div class="empty">Tətbiq açılmadı. İnterneti yoxlayıb yenidən açın.</div>'; return; }
   if (DEMO) { const d = document.createElement('div'); d.className = 'demo'; d.textContent = 'SINAQ REJİMİ'; document.body.append(d); }
-  api.onUser(u => { if (!u) { USER = null; CARS = []; if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(x => ({ id: x.id })) })).catch(() => { }); show('vLogin'); return; } start(u); });
+  api.onUser(u => { if (!u) { USER = null; CARS = []; if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(x => ({ id: x.id })) })).catch(() => { }); ME = null; menuOff(); show('vLogin'); return; } start(u); });
 })();
