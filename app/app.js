@@ -82,6 +82,8 @@ async function firebaseApi() {
     async yzBusy() { const s = await F.getDocsFromServer(F.query(F.collection(db, 'yz_dolu'), F.where('t', '>=', Date.now()))); return s.docs.map(x => x.data().t); },
     async yzMine(uid) { const m = await F.getDocFromServer(F.doc(db, 'yz_me', uid)); const t = m.exists() ? m.data().t : 0; if (!(t > Date.now() - 36e5)) return null;
       try { const b = await F.getDocFromServer(F.doc(db, 'yazilma', String(t))); return b.exists() ? b.data() : { t, off: 1 }; } catch (e) { if (e && e.code === 'permission-denied') return { t, off: 1 }; throw e; } },
+    // sahibin cavabı: st 'ok' = təsdiq; sənəd yoxdursa = imtina
+    yzWatch(t, cb) { return F.onSnapshot(F.doc(db, 'yazilma', String(t)), { includeMetadataChanges: true }, d => { if (!d.metadata.fromCache && !d.metadata.hasPendingWrites) cb(d.exists() ? d.data() : { t, off: 1 }); }, e => { if (e && e.code === 'permission-denied') cb({ t, off: 1 }); }); },
     async yzBook(o) { const b = F.writeBatch(db), id = String(o.t); b.set(F.doc(db, 'yazilma', id), o); b.set(F.doc(db, 'yz_dolu', id), { t: o.t }); b.set(F.doc(db, 'yz_me', o.uid), { t: o.t }); await b.commit(); },
     async yzCancel(uid, t) { const b = F.writeBatch(db); if (t) { b.delete(F.doc(db, 'yazilma', String(t))); b.delete(F.doc(db, 'yz_dolu', String(t))); } b.set(F.doc(db, 'yz_me', uid), { t: 0 }); await b.commit(); },
     async bonus() { const d = await F.getDoc(F.doc(db, 'dukan', 'bonus')); return d.exists() ? d.data() : null; },
@@ -118,7 +120,7 @@ function demoApi() {
     async photos() { return {}; },
     async isOwner() { return sessionStorage.getItem('demoOwner') === '1'; },
     async photo() { return ''; },
-    async yzOn() { return true; }, async yzBusy() { return (window.demoBusy || []).concat(this._b ? [this._b.t] : []); }, async yzMine() { return this._b || null; }, async yzBook(o) { if (window.demoTaken) throw { code: 'permission-denied' }; this._b = o; }, async yzCancel() { this._b = null; },
+    async yzOn() { return true; }, async yzBusy() { return (window.demoBusy || []).concat(this._b ? [this._b.t] : []); }, async yzMine() { return this._b || null; }, yzWatch(t, cb) { window.demoYz = cb; return () => { }; }, async yzBook(o) { if (window.demoTaken) throw { code: 'permission-denied' }; this._b = o; }, async yzCancel() { this._b = null; },
     async bonus() { return window.demoBonus || { on: true, n: 3, t: '10% endirim', pc: 10, from: Date.now() - 200 * 864e5 }; },
     async shop() { return { ad: 'Lubezone', unvan: 'Ünvan burada yazılacaq', tel: '+994 50 000 00 00', saat: 'Hər gün 09:00–19:00', xerite: '' }; },
     async signOut() { sessionStorage.removeItem('demoIn'); sessionStorage.removeItem('demoReq'); sessionStorage.removeItem('demoMode'); }
@@ -200,7 +202,7 @@ async function remind(ask) {
     if (now < d.at) { add(d.key + 'a', d.warn, d.plate + ': növbəti yağ dəyişmə ' + d.nx + '. Təxminən 500 km qalıb, spidometrə baxın.'); add(d.key + 'b', d.at, d.plate + ': yağ dəyişmə vaxtı çatıb (' + d.nx + '). Lubezone sizi gözləyir.'); }
     else add(d.key + 'b', d.at, d.plate + ': yağ dəyişmə vaxtı keçmiş ola bilər (' + d.nx + '). Spidometrə baxın.');
   }
-  if (YZ && !YZ.off && YZ.t - 72e5 > now) N.push({ id: nid('yz' + YZ.t), title: 'Bu gün servisə yazılmısınız', body: yzTx(YZ.t) + '. ' + YZ.pl + ' · Lubezone', isExactNotification: false, schedule: { at: new Date(YZ.t - 72e5), allowWhileIdle: true } });
+  if (YZ && !YZ.off && YZ.st === 'ok' && YZ.t - 72e5 > now) N.push({ id: nid('yz' + YZ.t), title: 'Bu gün servisə yazılmısınız', body: yzTx(YZ.t) + '. ' + YZ.pl + ' · Lubezone', isExactNotification: false, schedule: { at: new Date(YZ.t - 72e5), allowWhileIdle: true } });
   // ayda bir: yürüşə baxmağı xatırlat (başqa bildirişə 7 gündən yaxındırsa, həmin ay getmir)
   let mon = 0; try { mon = +localStorage.getItem('lzMon') || 0; if (!mon) { mon = now; localStorage.setItem('lzMon', String(mon)); } } catch (e) { mon = now; }
   for (let i = Math.floor((now - mon) / (30 * DAY)) + 1, e = i + 6; i < e; i++) { const w = at11(mon + i * 30 * DAY); if (w <= now || N.some(x => Math.abs(x.schedule.at.getTime() - w) < 7 * DAY)) continue; N.push({ id: nid('mon' + i), title: 'Yürüşə baxdınız?', body: CARS.length > 1 ? 'Maşınlarınızın yağ dəyişmə vaxtını unutmayın. Spidometrə baxın, indiki yürüşü tətbiqdə yazın.' : (CARS[0].plate || CARS[0].id) + ': yağ dəyişmə vaxtını unutmayın. Spidometrə baxın, indiki yürüşü tətbiqdə yazın.', isExactNotification: false, schedule: { at: new Date(w), allowWhileIdle: true } }); }
@@ -216,15 +218,20 @@ const yzD = t => { const d = new Date(t + BK); return { g: GUN[d.getUTCDay()], d
 const yzTx = t => { const x = yzD(t); return x.g + ', ' + x.d + ', saat ' + x.h; };
 function yzDraw() {
   const b = $('yz'); if (!b) return; b.hidden = !YZ; if (!YZ) return;
-  b.innerHTML = YZ.off ? `<b>Yazılmanız ləğv olunub</b><p class="mut">${esc(yzTx(YZ.t))}. Başqa vaxt seçin və ya bizə yazın.</p><button type="button" class="ghost" data-yzok>Bağla</button>`
-    : `<b>📅 ${esc(yzTx(YZ.t))}</b><p class="mut">${esc([YZ.pl, YZ.is].filter(Boolean).join(' · '))}. Sizi gözləyirik.</p><div class="yza"><a class="wa" href="${waUrl('Salam! Tətbiqdən servisə yazıldım: ' + yzTx(YZ.t) + '. Maşın: ' + YZ.pl + '. ' + YZ.is)}" target="_blank" rel="noopener">WhatsApp ilə xəbər ver</a><button type="button" class="ghost" data-yzx>Ləğv et</button></div>`;
+  const wa = (t, l) => `<a class="wa" href="${waUrl(t)}" target="_blank" rel="noopener">${l}</a>`, inf = esc([YZ.pl, YZ.is].filter(Boolean).join(' · ')), ok = YZ.st === 'ok';
+  b.className = 'card yzc ' + (YZ.off ? 'no' : ok ? 'ok' : 'gz');
+  b.innerHTML = YZ.off ? `<b>✕ İmtina olundu</b><p>${esc(yzTx(YZ.t))}. Bu vaxta gəlməyin. Başqa vaxt seçin və ya bizə yazın.</p><div class="yza">${wa('Salam! ' + yzTx(YZ.t) + ' üçün yazılmam qəbul olunmadı. Nə vaxt gələ bilərəm?', 'WhatsApp ilə yaz')}<button type="button" class="ghost" data-yzok>Bağla</button></div>`
+    : ok ? `<b>✓ Təsdiqləndi: ${esc(yzTx(YZ.t))}</b><p>${inf}. Sizi gözləyirik.</p><button type="button" class="ghost" data-yzx>Ləğv et</button>`
+    : `<b>⏳ Təsdiq gözlənilir</b><p>${esc(yzTx(YZ.t))}. ${inf}. Biz təsdiqləməyincə gəlməyin. Cavab burada görünəcək.</p><div class="yza">${wa('Salam! Tətbiqdən servisə yazılmaq istəyirəm: ' + yzTx(YZ.t) + '. Maşın: ' + YZ.pl + '. ' + YZ.is + '. Təsdiqləyin, zəhmət olmasa.', 'WhatsApp ilə xəbər ver')}<button type="button" class="ghost" data-yzx>Ləğv et</button></div>`;
 }
-async function yzLoad() { try { YZON = await api.yzOn(); YZ = await api.yzMine(USER.uid); } catch (e) { } }
+let yzUn = null;
+const yzOnv = () => { if (yzUn) yzUn(); yzUn = null; if (YZ && !YZ.off) { const t = YZ.t; yzUn = api.yzWatch(t, x => { if (!YZ || YZ.t !== t) return; YZ = x; yzDraw(); remind().catch(() => { }); }); } };
+async function yzLoad() { try { YZON = await api.yzOn(); YZ = await api.yzMine(USER.uid); yzOnv(); } catch (e) { } }
 let yzS = null;
 async function openYz(c) {
   const head = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><div class="vhd"><b>Servisə yazıl</b></div>`;
   $('cBody').innerHTML = head + '<div class="empty">Yüklənir…</div>'; cOpen = c; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
-  if (YZ && !YZ.off && YZ.t > Date.now()) { $('cBody').innerHTML = head + `<p>Siz artıq yazılmısınız: <b>${esc(yzTx(YZ.t))}</b>. Vaxtı dəyişmək üçün əvvəlcə onu ləğv edin.</p>`; return; }
+  if (YZ && !YZ.off && YZ.t > Date.now()) { $('cBody').innerHTML = head + `<p>Sizin yazılmanız var: <b>${esc(yzTx(YZ.t))}</b> (${YZ.st === 'ok' ? 'təsdiqlənib' : 'təsdiq gözləyir'}). Vaxtı dəyişmək üçün əvvəlcə onu ləğv edin.</p>`; return; }
   let busy; try { busy = new Set(await api.yzBusy()); } catch (x) { if (cOpen === c) $('cBody').innerHTML = head + '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
   if (cOpen !== c) return; const d0 = Math.floor((Date.now() + BK) / DAY) * DAY - BK, days = [];
   for (let i = 0; i < 14; i++) { const S = []; for (let k = 18; k < 36; k++) { const t = d0 + i * DAY + k * HALF; if (t > Date.now() + 36e5) S.push({ t, b: busy.has(t) }); } if (S.length) days.push(S); }
@@ -235,12 +242,12 @@ function yzForm(err) {
   $('cBody').innerHTML = head + `<h3>Gün</h3><div class="chips yzd">${days.map((S, i) => { const x = yzD(S[0].t), f = S.filter(y => !y.b).length; return `<button type="button" data-yd="${i}" class="${i === di ? 'on' : ''}"${f ? '' : ' disabled'}>${x.g}<small>${x.d}${f ? '' : ' · dolu'}</small></button>`; }).join('')}</div>
     <h3>Saat</h3><div class="yzt">${days[di].map(y => `<button type="button" data-yt="${y.t}" class="${y.t === t ? 'on' : ''}"${y.b ? ' disabled aria-label="' + yzD(y.t).h + ' doludur"' : ''}>${yzD(y.t).h}</button>`).join('')}</div>
     <h3>Nə edək?</h3><div class="chips yzi">${['Yağ dəyişmə', 'Filtr dəyişmə', 'Əyləc', 'Baxış', 'Digər'].map(n => `<button type="button" data-yi="${n}" class="${n === is ? 'on' : ''}">${n}</button>`).join('')}</div>
-    ${err ? `<p class="err">${esc(err)}</p>` : ''}<button type="button" class="pri" id="yzGo"${t ? '' : ' disabled'}>${t ? esc(yzTx(t)) + ' — yazıl' : 'Saat seçin'}</button>`;
+    ${err ? `<p class="err">${esc(err)}</p>` : ''}<p class="mut" style="margin:14px 0 0">Sorğunu biz təsdiqləyəndən sonra gəlin.</p><button type="button" class="pri" id="yzGo"${t ? '' : ' disabled'}>${t ? esc(yzTx(t)) + ' — sorğu göndər' : 'Saat seçin'}</button>`;
   const on = $('cBody').querySelector('.yzd .on'); if (on) on.scrollIntoView({ block: 'nearest', inline: 'center' });
 }
 async function yzGo() {
-  const { c, t, is } = yzS, o = { t, uid: USER.uid, ph: ME.ph, ad: String(USER.displayName || '').slice(0, 60), pl: String(c.plate || c.id).slice(0, 15), is, c: Date.now() }; $('yzGo').disabled = true; $('yzGo').textContent = 'Yazılır…';
-  try { await api.yzBook(o); YZ = o; closeCar(); yzDraw(); remind().catch(() => { }); window.scrollTo({ top: 0 }); }
+  const { c, t, is } = yzS, o = { t, uid: USER.uid, ph: ME.ph, ad: String(USER.displayName || '').slice(0, 60), pl: String(c.plate || c.id).slice(0, 15), is, c: Date.now() }; $('yzGo').disabled = true; $('yzGo').textContent = 'Göndərilir…';
+  try { await api.yzBook(o); YZ = o; yzOnv(); closeCar(); yzDraw(); remind().catch(() => { }); window.scrollTo({ top: 0 }); }
   catch (x) { try { const b = new Set(await api.yzBusy()); yzS.days.forEach(S => S.forEach(y => y.b = b.has(y.t))); } catch (e) { } const tk = yzS.days.some(S => S.some(y => y.t === t && y.b)); yzS.t = 0; yzForm(tk ? 'Bu saatı indicə başqası götürdü. Başqa saat seçin.' : 'Yazılmaq alınmadı. İnterneti yoxlayıb yenidən cəhd edin.'); }
 }
 /* bonus: ayarlanan tarixdən bəri yağ dəyişilən gəlişlər (gündə bir dəfə) */
@@ -307,7 +314,8 @@ $('cBody').addEventListener('click', e => { const q = s => e.target.closest(s); 
   if ((x = q('[data-yd]'))) { yzS.di = +x.dataset.yd; yzS.t = 0; yzForm(); } else if ((x = q('[data-yt]'))) { yzS.t = +x.dataset.yt; yzForm(); } else if ((x = q('[data-yi]'))) { yzS.is = x.dataset.yi; yzForm(); } else if (q('#yzGo')) yzGo(); });
 $('yz').addEventListener('click', async e => { const x = e.target.closest('[data-yzx]'), k = e.target.closest('[data-yzok]'); if (!x && !k) return;
   if (x && !x.dataset.sure) { x.dataset.sure = 1; x.textContent = 'Əminsiniz? Bir də basın'; return; } (x || k).disabled = true;
-  try { await api.yzCancel(USER.uid, x ? YZ.t : 0); YZ = null; yzDraw(); remind().catch(() => { }); } catch (er) { (x || k).disabled = false; (x || k).textContent = 'Alınmadı, yenidən basın'; } });
+  const old = YZ; YZ = null; yzOnv();
+  try { await api.yzCancel(USER.uid, x ? old.t : 0); yzDraw(); remind().catch(() => { }); } catch (er) { YZ = old; yzOnv(); (x || k).disabled = false; (x || k).textContent = 'Alınmadı, yenidən basın'; } });
 $('cBody').addEventListener('click', e => { const b = e.target.closest('[data-up]'); if (b) openP(UYL[+b.dataset.up]); });
 async function loadShop() {
   $('prods').innerHTML = '<div class="empty">Yüklənir…</div>';
@@ -447,5 +455,5 @@ $('fPl').addEventListener('submit', async e => {
   try { api = DEMO ? demoApi() : await firebaseApi(); }
   catch (x) { $('load').innerHTML = '<div class="empty">Tətbiq açılmadı. İnterneti yoxlayıb yenidən açın.</div>'; return; }
   if (DEMO) { const d = document.createElement('div'); d.className = 'demo'; d.textContent = 'SINAQ REJİMİ'; document.body.append(d); }
-  api.onUser(u => { if (!u) { USER = null; CARS = []; YZ = null; yzDraw(); if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(x => ({ id: x.id })) })).catch(() => { }); ME = null; menuOff(); show('vLogin'); return; } start(u); });
+  api.onUser(u => { if (!u) { USER = null; CARS = []; YZ = null; yzOnv(); yzDraw(); if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(x => ({ id: x.id })) })).catch(() => { }); ME = null; menuOff(); show('vLogin'); return; } start(u); });
 })();
