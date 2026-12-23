@@ -26,6 +26,13 @@ const VRX = /(\d+(?:[.,]\d+)?)\s*(ml|мл|l|lt|ltr|litr|litrlik|л)(?![a-zəöü
 function pVolB(n) { n = String(n || ''); const mt = n.match(VRX); if (!mt) return [n, null]; const v = +mt[1].replace(',', '.') / (/^(ml|мл)$/i.test(mt[2]) ? 1000 : 1); return [(n.slice(0, mt.index) + ' ' + n.slice(mt.index + mt[0].length)).replace(/\s+/g, ' ').trim(), v]; }
 const pVis = n => { const mt = String(n || '').match(/(?:^|[^\d])(\d{1,2})\s*W\s*-?\s*(\d{2})(?!\d)/i); return mt ? (+mt[1]) * 1000 + (+mt[2]) : 1e9; };
 function pCmp(a, b) { const [x, u] = pVolB(a.n), [y, w] = pVolB(b.n); return pVis(a.n) - pVis(b.n) || x.localeCompare(y, 'az') || (u == null ? 1 : w == null ? -1 : w - u) || String(a.n).localeCompare(String(b.n), 'az'); }
+// siyahı: əvvəl yağlar; firma → özlülük (0W-16, 0W-20, 5W-20…) → yağın adı → 5L, 4L, 1L
+const OIL = 'Mühərrik yağı', CORD = [OIL, 'Yağ filtri', 'Hava filtri', 'Salon filtri', 'Yanacaq filtri'], cOrd = p => { const i = CORD.indexOf(p.c); return i < 0 ? 99 : i; };
+function lCmp(a, b) {
+  const k = cOrd(a) - cOrd(b) || String(a.c || '').localeCompare(String(b.c || ''), 'az') || String(a.br || 'yyy').localeCompare(String(b.br || 'yyy'), 'az'); if (k) return k;
+  const vb = n => { const [x, v] = pVolB(n); return [x.replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim(), v]; }, [x, u] = vb(a.n), [y, w] = vb(b.n);
+  return pVis(a.n) - pVis(b.n) || x.localeCompare(y, 'az', { numeric: true }) || (u == null ? 1 : w == null ? -1 : w - u);
+}
 const nc = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
 function search(q, all) {
   const ql = pLo(q).replace(/^\s+/, ''); if (!ql.trim()) return all;
@@ -35,7 +42,7 @@ function search(q, all) {
   let r = all.filter(p => re ? re.test(txt(p)) : txt(p).includes(ql));
   if (!r.length) { const qn = nc(q); if (qn.length >= 4 && /\d/.test(qn)) r = all.filter(p => nc(p.n).includes(qn)); }
   const rk = p => { const n = pLo(p.n) + ' '; return n.startsWith(ql) ? 0 : n.includes(ql) ? 1 : 2; };
-  return r.sort((a, b) => rk(a) - rk(b) || pCmp(a, b));
+  return r.sort((a, b) => rk(a) - rk(b) || lCmp(a, b));
 }
 
 /* ---------- məlumat mənbəyi ---------- */
@@ -253,9 +260,9 @@ async function loadShop() {
 }
 function drawShop() {
   const q = $('q').value, base = CAT.filter(p => cat === 'Hamısı' || p.c === cat);
-  const L = q.trim() ? search(q, base) : [...base].sort(pCmp);
+  const L = q.trim() ? search(q, base) : [...base].sort(lCmp);
   SHOWN = L.slice(0, N);
-  $('prods').innerHTML = SHOWN.map((p, i) => `<button type="button" class="pr" data-p="${i}"><div><div class="n">${esc(p.n)}</div><small>${esc(p.c || '')}${p.i && PH[p.i] ? ' · 📷 şəkil' : ''}</small></div><div class="r"><div class="p">${m(p.p)}</div><div class="st ${p.v ? 'ok' : 'no'}">${p.v ? 'Stokda var' : 'Stokda yoxdur'}</div></div></button>`).join('') || '<div class="empty">Heç nə tapılmadı</div>';
+  $('prods').innerHTML = SHOWN.map((p, i) => (p.c === OIL && p.br && (!i || SHOWN[i - 1].br !== p.br || SHOWN[i - 1].c !== p.c) ? `<h3 class="brh">${esc(p.br)}</h3>` : '') + `<button type="button" class="pr" data-p="${i}"><div><div class="n">${esc(p.n)}</div><small>${esc(p.c || '')}${p.i && PH[p.i] ? ' · 📷 şəkil' : ''}</small></div><div class="r"><div class="p">${m(p.p)}</div><div class="st ${p.v ? 'ok' : 'no'}">${p.v ? 'Stokda var' : 'Stokda yoxdur'}</div></div></button>`).join('') || '<div class="empty">Heç nə tapılmadı</div>';
   $('more').hidden = L.length <= N;
 }
 let qT = 0; $('q').addEventListener('input', () => { N = 40; clearTimeout(qT); qT = setTimeout(drawShop, 120); });
