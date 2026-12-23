@@ -421,7 +421,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
 #v-sale .li .q{gap:5px}#v-sale .li .q button{min-height:32px;height:32px;width:32px;padding:0}#v-sale .li .lt{font-size:15px;white-space:nowrap}
 #v-sale .tot{gap:4px;margin:10px 0}#v-sale .tot .row{font-size:15px}#v-sale .tot .big{font-size:22px}
 #v-sale label.custh{font-size:15px}#v-sale .cust small,#v-sale .upw small{font-size:13px}#v-sale .cust{margin-top:6px}
-#v-sale .pay{grid-template-columns:1fr 1fr 1fr}#v-sale .pay button{min-height:46px;font-size:17px}#v-sale .pay .nisb{background:#b45309;border-color:#b45309}
+#v-sale .pay{grid-template-columns:1fr 1fr 1fr}#v-sale .pay button{min-height:46px;font-size:17px}#v-sale .pay .nisb{background:#b45309;border-color:#b45309}#v-sale .pay #umk{grid-column:1/-1;background:#7c3aed;border-color:#7c3aed;color:#fff}.umi{font-size:15px;margin:4px 0 0;padding:0;list-style:none}.umi li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-bottom:1px solid var(--line,#ddd)}.umg{font-size:14px;margin:8px 0 0}.umg b{white-space:nowrap}#v-umk{padding-top:8px}#moreM{min-width:270px}#moreM [data-v=umk]{white-space:nowrap}#v-umk .kpi b{font-size:22px}#v-umk .nsp .dan{margin-left:auto}.umn{background:#7c3aed;color:#fff;border-radius:20px;padding:1px 8px;margin-left:8px;font-size:13px;font-weight:700}
 #nisD .box label{display:block;margin:10px 0;font-size:15px}#nisD .box input{display:block;width:100%;font-size:17px;margin-top:4px}#nisD .row{gap:8px}
 #v-nis{padding-top:8px}#v-nis .kpi b{font-size:22px}.nsl{display:grid;gap:8px;margin-top:10px}.nsi{border:1px solid var(--line,#ddd);border-radius:10px;padding:10px 12px;background:var(--card)}.nsh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;cursor:pointer}.nsh b.nn{font-size:18px;flex:1 1 200px}.nsh .nd{font-size:20px;font-weight:700}.nsh .nd.dbt{color:var(--cor,#c0392b)}.nsb{margin-top:10px}.nsb table{width:100%;font-size:15px}.nsp{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:10px}.nsp input{width:140px;font-size:16px}
 #v-svc .svt tr.spr td{padding:2px 6px}#v-svc .svt .pnm{font-size:13px;line-height:1.2}#v-svc .svt .pnm small{font-size:11px}#v-svc .svt .pp{font-size:12px}#v-svc .svt .cbx input{width:18px;height:18px;min-height:18px}
@@ -458,7 +458,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 23.12.2026 · 349 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 23.12.2026 · 350 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -516,7 +516,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
           <small>Bu pul satışın qazancından çıxılır, müştərinin çekinə yazılmır.</small>
           <div class="row" id="uNetR" hidden><span>Bu satışdan qazancım</span><b id="uNet"></b></div></div>
       </div>
-      <div class="pay"><button class="pri" id="cash">Nağd</button><button class="pri" id="card">Kart</button><button class="pri nisb" id="nis">Nisyə</button></div>
+      <div class="pay"><button class="pri" id="cash">Nağd</button><button class="pri" id="card">Kart</button><button class="pri nisb" id="nis">Nisyə</button><button class="pri" id="umk">Umiko</button></div>
     </aside>
   </section>
 
@@ -686,6 +686,12 @@ tr.det td{padding:0 0 12px;background:var(--card)}
     <div class="nsl" id="nsL"></div>
   </section>
 
+  <section id="v-umk" hidden>
+    <div class="kpi" id="umK"></div>
+    <p class="note">Umiko-da satılan mal stokdan çıxıb, amma satışa yazılmayıb. Pul gələndə "Pul gəldi" basın: həmin gün satışa düşəcək. Mal geri qayıtsa, "Mal qayıtdı" basın: stoka qayıdacaq.</p>
+    <div class="nsl" id="umL"></div>
+  </section>
+
   <section id="v-ms" hidden>
     <form class="card sg" id="msf">
       <label>Ustanın adı<input id="msN" required></label>
@@ -853,6 +859,12 @@ tr.det td{padding:0 0 12px;background:var(--card)}
   <label>Müştərinin adı<input id="nisN" autocomplete="off" list="nisNL"></label><datalist id="nisNL"></datalist>
   <label>Telefon nömrəsi<input id="nisP" inputmode="tel" autocomplete="off"></label>
   <div class="row"><button type="button" id="nisX">Ləğv et</button><button type="button" class="pri" id="nisOk">Nisyə yaz</button></div>
+</div></div>
+<div class="dlg" id="umD" role="dialog" aria-modal="true" aria-labelledby="umH"><div class="box">
+  <h2 id="umH" style="margin-top:0">Umiko satışı</h2>
+  <p class="note" id="umT" style="margin:0"></p>
+  <label>Sifariş nömrəsi <small>(istəyə görə)</small><input id="umO" autocomplete="off"></label>
+  <div class="row"><button type="button" id="umX">Ləğv et</button><button type="button" class="pri" id="umOk">Gözləyənlərə yaz</button></div>
 </div></div>
 <div class="dlg" id="qtD" role="dialog" aria-modal="true" aria-labelledby="qtH"><div class="box" style="width:min(540px,100%)">
   <h2 id="qtH" style="margin-top:0">Proqramdan çıxış</h2>
@@ -1083,7 +1095,7 @@ function cartTot(){
   $('sub').textContent=m(sub);$('tot').textContent=m(sub-dm);
   {const ua=r2(Math.max(0,+$('uA').value||0)),cg=cart.reduce((a,l)=>{if(l.ext)return a+(+l.cost||0)*l.q;const pp=P[l.id];return a+(pp&&pp.cost!=null?fifoCost(l.id,l.q,-eq(l.id))*l.q:0)},0);
    $('uNetR').hidden=!cart.length;$('uNet').textContent=m(sub-dm-cg-ua);$('uNet').className=sub-dm-cg-ua<0?'dbt':'';$('uS').classList.toggle('need',ua>0&&!$('uS').value)}$('disc').classList.toggle('need',(+$('disc').value||0)>sub+0.004);
-  $('cash').disabled=$('card').disabled=$('nis').disabled=!cart.length;
+  $('cash').disabled=$('card').disabled=$('nis').disabled=!cart.length;$('umk').disabled=!cart.length||!!editSale||!cart.some(l=>!l.ext);
 }
 let sPkId=null;
 function sPick(id){const p=P[id];if(!p)return;sPkId=id;const g=$('grid');g.hidden=true;g.innerHTML='';const k=$('sPk'),inC=cart.filter(x=>x.id===id).reduce((a,x)=>a+(+x.q||0),0);
@@ -1131,7 +1143,7 @@ function rcHtml(s){const e=esc,row=(a,b)=>b?`<span>${a}</span><b>${e(b)}</b>`:''
   return `<div class="rch"><div class="lg"><span>LUBE</span>ZONE</div><small>Yağ və ehtiyat hissələri</small><div class="ty">${s.svc?'SERVİS ÇEKİ':'SATIŞ QAİMƏSİ'+(s.no?' № '+e(s.no):'')}</div><div style="font-size:13px;color:var(--mut)">${new Date(s.t).toLocaleString('az-AZ')}</div></div>
   <div class="rci">${s.svc?row('Nömrə',v.plate)+row('Maşın',(v.car||'')+(v.yr?' ('+v.yr+')':''))+row('VIN',v.vin)+row('Yürüş',v.km?koL(v.ko)+km(v.km,v.ku):'')+row('Müştəri',v.cn)+row('Telefon',v.ph)+row('Usta',v.ustaN):row('Qaimə adı',qName(s))}</div>
   <table class="rct">${body}</table>
-  <div class="rcs"><div><span>Cəm</span><span>${m(s.sub)}</span></div>${s.dm?`<div><span>Endirim</span><span>− ${m(s.dm)}</span></div>`:s.d?`<div><span>Endirim</span><span>${s.d}%</span></div>`:''}<div class="tt"><span>CƏMİ</span><span>${m(s.total)}</span></div><div><span>Ödəniş</span><span>${payL(s)}${s.pay==='nisye'&&s.nis?' · '+e(s.nis.n):''}</span></div></div>
+  <div class="rcs"><div><span>Cəm</span><span>${m(s.sub)}</span></div>${s.dm?`<div><span>${s.um?'Umiko komissiyası':'Endirim'}</span><span>− ${m(s.dm)}</span></div>`:s.d?`<div><span>Endirim</span><span>${s.d}%</span></div>`:''}<div class="tt"><span>CƏMİ</span><span>${m(s.total)}</span></div><div><span>Ödəniş</span><span>${payL(s)}${s.pay==='nisye'&&s.nis?' · '+e(s.nis.n):''}</span></div></div>
   ${s.svc&&v.next?`<div class="rcn">Növbəti yağ dəyişmə<b>${koL(v.nko)+km(v.next,nuOf(v))}</b></div>`:''}<div class="rcf">Təşəkkür edirik! Yenə gözləyirik.</div>`}
 function rcText(s){
   const L=[s.svc?'SERVİS ÇEKİ':'SATIŞ QAİMƏSİ'+(s.no?' № '+s.no:''),'Tarix: '+new Date(s.t).toLocaleString('az-AZ'),'-'.repeat(30)];
@@ -1172,12 +1184,12 @@ let pN=100;
 function prodUI(){
   const st={};const g=id=>st[id]=st[id]||{recv:0,sold:0,sups:{},last:0};
   Object.values(X.purchases).forEach(pu=>pu.items.forEach(i=>{if(!i.id)return;const o=g(i.id);o.recv+=(pu.ret?-1:1)*(+i.q||0);const nm=(X.suppliers[pu.sup]||{}).n||pu.supN||'';if(nm)o.sups[nm]=Math.max(o.sups[nm]||0,pu.t);o.last=Math.max(o.last,pu.t)}));
-  const AD={};Object.entries(S).forEach(([sid,s])=>{if(s.adj){s.items.forEach(i=>{if(i.id){g(i.id).adj=(g(i.id).adj||0)+(+i.q||0);(AD[i.id]=AD[i.id]||[]).push([sid,s,i])}});return}if(usesStock(s))s.items.forEach(i=>{if(i.id)g(i.id).sold+=+i.q||0})});
+  const UMQ=umQ(),AD={};Object.entries(S).forEach(([sid,s])=>{if(s.adj){s.items.forEach(i=>{if(i.id){g(i.id).adj=(g(i.id).adj||0)+(+i.q||0);(AD[i.id]=AD[i.id]||[]).push([sid,s,i])}});return}if(usesStock(s))s.items.forEach(i=>{if(i.id)g(i.id).sold+=+i.q||0})});
   {const cnt={};Object.values(P).forEach(p=>{const c=(p.c||'').trim();if(c)cnt[c]=(cnt[c]||0)+1});Object.values(X.cats||{}).map(c=>(c.n||'').trim()).forEach(n=>{if(n&&!Object.keys(cnt).some(k=>sN(k)===sN(n)))cnt[n]=0});
    const cur=sN($('pq').value).trim(),ks=Object.keys(cnt).sort((a,b)=>a.localeCompare(b,'az')),on=ks.find(c=>sN(c).trim()===cur);$('pCats').innerHTML=`<option value="">Bütün kateqoriyalar (${Object.keys(P).length})</option>`+ks.map(c=>`<option value="${esc(c)}">${esc(c)} (${cnt[c]})</option>`).join('');$('pCats').value=on||''}
   if(pAn&&!P[pAn])pAn=null;const rows=pAn?[[pAn,P[pAn]],...analogs(pAn)]:$('pq').value.trim()?pSearch($('pq').value):[];const pqv=$('pq').value.trim();$('pqN').innerHTML=pAn?`<b>Oxşar mallar:</b> ${esc(pn(P[pAn]))} — <b>${rows.length-1}</b> oxşar məhsul<button type="button" class="anx" id="pAnX">✕ Bütün məhsullara qayıt</button>`:pqv?(rows.length?`<b>${rows.length}</b> məhsul tapıldı`+(pSearch.cats.length?' · kateqoriya: <b>'+pSearch.cats.map(esc).join(', ')+'</b>':''):pSearch.cats.length?'<b>'+pSearch.cats.map(esc).join(', ')+'</b> kateqoriyasında hələ məhsul yoxdur. "+ Yeni məhsul əlavə et" ilə əlavə edin.':'Heç nə tapılmadı. Başqa söz və ya kod yazın.'):`Məhsulu görmək üçün yuxarıda adını, OEM kodunu, brendini və ya avtomarkasını yazın, ya da kateqoriya seçin. Cəmi <b>${Object.keys(P).length}</b> məhsul var.`;
   const rowsAll=rows.length;$('pMore').hidden=rowsAll<=pN;$('pMore').textContent='Daha çox göstər ('+Math.min(100,rowsAll-pN)+' məhsul, cəmi '+rowsAll+')';
-  $('ptb').innerHTML=rows.slice(0,pN).map(([id,p])=>{const o=g(id),an=analogs(id).length,sel=id===selP,sups=Object.keys(o.sups),oem=oemOf(p);o.recv=Math.max(o.recv,r2((+p.s||0)+o.sold+(o.adj||0)));
+  $('ptb').innerHTML=rows.slice(0,pN).map(([id,p])=>{const o=g(id),an=analogs(id).length,sel=id===selP,sups=Object.keys(o.sups),oem=oemOf(p);o.recv=Math.max(o.recv,r2((+p.s||0)+o.sold+(o.adj||0)+(UMQ[id]||0)));
     const row=`<tr data-pr="${esc(id)}" class="${sel?'sel':''}${id===pAn?' anm':''}"><td class="pnmc"><b>${esc(p.n)}</b></td><td class="num">${m(p.p)}</td><td class="num">${p.cost!=null?m(p.cost):'—'}</td><td class="num">${r2(o.recv)}</td><td class="num">${r2(o.sold)}</td><td class="num" style="${p.s<=5?'color:var(--cor);font-weight:600':''}">${p.s}</td><td>${esc(p.c||'—')}</td><td>${esc(p.am||'—')}</td><td>${esc(sups.join(', ')||'—')}</td><td class="num" style="white-space:nowrap"><button type="button" class="an" data-an="${esc(id)}" ${an?'':'disabled title="Bu məhsulun oxşar malı yoxdur"'}>Oxşar mal (${an})</button> <button data-e="${esc(id)}">Düzəlt</button> <button class="dan" data-x="${esc(id)}">Sil</button></td></tr>`;
     if(!sel)return row;
     const pr=p.cost!=null?r2(p.p-p.cost):null;
@@ -1192,6 +1204,7 @@ function prodUI(){
         <div><span>Maya qiyməti</span><b>${p.cost!=null?m(p.cost):'—'}</b></div>
         <div><span>1 ədəddən qazanc</span><b class="${pr!=null&&pr<0?'dbt':''}">${pr!=null?m(pr):'—'}</b></div>
         <div><span>Gəlib / satılıb / qalıq</span><b>${r2(o.recv)} / ${r2(o.sold)} / ${p.s}</b></div>
+        ${UMQ[id]?`<div><span>Umiko-da pul gözləyir</span><b>${r2(UMQ[id])}</b></div>`:''}
         ${o.adj?`<div><span>Düzəlişlə ${o.adj>0?'azaldılıb':'artırılıb'}</span><b>${r2(Math.abs(o.adj))}</b></div>`:''}
       </div>
       <div class="pdo"><span>OEM kodları</span><div>${oem.length?oem.map(c=>`<i>${esc(c)}</i>`).join(''):'<em>OEM kodu yazılmayıb. "Düzəlt" ilə əlavə edin.</em>'}</div></div>
@@ -2214,14 +2227,14 @@ $('tcL').addEventListener('click',e=>{const r=e.target.closest('.tcb [data-r]');
 let selSup=null,supOpen=null,rr=[],editRec=null,rlN=30,rlOpen=null;
 /* --- təchizatçı malının satışı (maya dəyəri ilə, FIFO) --- */
 function consign(){
-  const lots={},sold={},R={};
+  const lots={},sold={},R={},UMQ=umQ();
   const RT=[];Object.values(X.purchases).forEach(pu=>pu.items.forEach(i=>{if(!i.id)return;if(pu.ret)RT.push({pid:i.id,sup:pu.sup,q:+i.q||0});else (lots[i.id]=lots[i.id]||[]).push({t:pu.t,sup:pu.sup,q:+i.q||0,cost:+i.cost||0,n:i.n})}));
   RT.forEach(r=>{let q=r.q;(lots[r.pid]||[]).filter(l=>l.sup===r.sup).sort((a,b)=>b.t-a.t).forEach(l=>{const u=Math.min(l.q,q);l.q=r2(l.q-u);q=r2(q-u)})});
   Object.values(S).forEach(s=>{if(usesStock(s))s.items.forEach(i=>{if(i.id)sold[i.id]=(sold[i.id]||0)+(+i.q||0)})});
   for(const pid in lots){
     const L=lots[pid].sort((a,b)=>a.t-b.t),recv=L.reduce((a,l)=>a+l.q,0),p=P[pid];
     let left=sold[pid]||0;
-    left=Math.max(0,r2(left-(p?Math.max(0,r2(p.s+left-recv)):0)));
+    left=Math.max(0,r2(left-(p?Math.max(0,r2(p.s+(UMQ[pid]||0)+left-recv)):0)));
     for(const l of L){
       const u=Math.min(l.q,left);left=r2(left-u);
       const o=R[l.sup]=R[l.sup]||{prods:{},sc:0,rc:0};
@@ -2524,6 +2537,36 @@ $('nsL').addEventListener('click',async e=>{const pk=e.target.closest('[data-nsp
   const px=e.target.closest('[data-nspx]');if(px){if(!sureB(px))return;await del('nispay',px.dataset.nspx);render();nisUI();return toast('Ödəniş silindi')}
   if(e.target.closest('input,a,label'))return;
   const h=e.target.closest('[data-nso]');if(h){nsOpen=nsOpen===h.dataset.nso?null:h.dataset.nso;nisUI()}});
+/* --- Umiko gözləyənlər: mal stokdan çıxır, satışa pul gələndə yazılır (cfg/umk_ID) --- */
+const UMC=25;const umA=()=>Object.entries(X.cfg||{}).filter(([k,o])=>k.startsWith('umk_')&&o&&Array.isArray(o.items)).sort((a,b)=>a[1].t-b[1].t);
+function umQ(){const o={};umA().forEach(([,u])=>u.items.forEach(i=>{if(i.id)o[i.id]=r2((o[i.id]||0)+(+i.q||0))}));return o}
+const umNet=u=>r2(u.sum*(1-UMC/100)),umC=u=>u.items.reduce((a,i)=>a+(+i.c||0)*i.q,0);
+function umUI(){const L=umA(),n=$('umN');n.hidden=!L.length;n.textContent=L.length;if($('v-umk').hidden)return;
+  if($('umL').contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return;
+  const net=r2(L.reduce((a,[,u])=>a+umNet(u),0));
+  $('umK').innerHTML=`<div><span>Gözləyən sifariş</span><b>${L.length}</b></div><div><span>Market qiyməti ilə</span><b>${m(r2(L.reduce((a,[,u])=>a+u.sum,0)))}</b></div><div><span>Gələcək pul (${UMC}% komissiya çıxılıb)</span><b>${m(net)}</b></div>`;
+  $('umL').innerHTML=L.map(([k,u])=>{const d=Math.floor((dayAt(Date.now(),0)-dayAt(u.t,0))/864e5);
+    return `<div class="nsi" data-umk="${esc(k)}"><div class="nsh" style="cursor:default"><b class="nn">${u.no?'Sifariş № '+esc(u.no):'Umiko sifarişi'}</b><span class="${d>7?'dbt':''}">${fmtD(u.t)} · ${d<=0?'bu gün':d+' gün gözləyir'}</span><span class="nd">${m(u.sum)}</span></div>
+    <ul class="umi">${u.items.map(i=>`<li><span>${esc(i.n)}</span><b>${i.lit?fq(i.lit)+' L':i.q+' əd'} × ${m(i.lit&&i.vol?i.p/i.vol:i.p)}</b></li>`).join('')}</ul>
+    <p class="umg">Komissiyadan sonra gələcək: <b>${m(umNet(u))}</b> · qazanc: <b class="${umNet(u)-umC(u)<0?'dbt':''}">${m(r2(umNet(u)-umC(u)))}</b></p>
+    <div class="nsp"><label>Gələn pul (₼)<input type="number" min="0" step="0.01" inputmode="decimal" data-uma value="${umNet(u)}"></label><button type="button" class="pri" data-umg>Pul gəldi</button><button type="button" class="dan" data-umr>Mal qayıtdı</button></div></div>`}).join('')||'<div class="empty">Gözləyən sifariş yoxdur. Satış bölməsində malı səbətə atıb "Umiko" basın.</div>'}
+$('umk').onclick=()=>{if(!cart.length||editSale)return;if(cart.some(l=>l.ext))return toast('Kənar məhsulu Umiko-ya yazmaq olmur. Onu səbətdən çıxarın');
+  const sub=cart.reduce((a,l)=>a+l.p*l.q,0),s=r2(sub-discM(sub));$('umT').textContent='Müştəri ödəyir: '+m(s)+'. '+UMC+'% komissiyadan sonra sizə gələcək: '+m(r2(s*(1-UMC/100)))+'. Qiymət Umiko-dakı ilə eyni deyilsə, səbətdə düzəldin.';$('umO').value='';$('umD').classList.add('on');$('umO').focus()};
+$('umX').onclick=()=>$('umD').classList.remove('on');
+$('umO').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('umOk').click()}else if(e.key==='Escape')$('umD').classList.remove('on')});
+let umBusy=false;
+$('umOk').onclick=async()=>{if(umBusy||!cart.length)return;for(const l of cart){if(l.lit==null)continue;if(!(+l.vol>0))l.vol=volOf(P[l.id])||1;if(!(+l.lit>0))return toast(l.n+': neçə litr satıldığını yazın')}
+  const no=$('umO').value.trim();if(no&&umA().some(([,u])=>u.no===no))return toast('Bu nömrəli sifariş artıq gözləyənlərdədir');
+  umBusy=true;try{const sub=r2(cart.reduce((a,l)=>a+l.p*l.q,0)),u={},dq={};
+    const items=cart.map(l=>{const c=editCost(l.id,l.q,null,q=>fifoCost(l.id,q,u[l.id]||0));u[l.id]=(u[l.id]||0)+l.q;dq[l.id]=(dq[l.id]||0)+l.q;const o={id:l.id,n:l.n,p:l.p,q:l.q,c:c==null?null:c};if(l.lit!=null){o.lit=+l.lit;o.vol=+l.vol}return o});
+    const o={t:Date.now(),items,sub,sum:r2(sub-discM(sub))};if(no)o.no=no;$('umD').classList.remove('on');
+    await save('cfg','umk_'+uid(),o);
+    for(const [pid,q] of Object.entries(dq)){const p=P[pid];if(p)await save('products',pid,{...p,s:Math.round(((+p.s||0)-q)*1000)/1000})}
+    saleReset();render();toast('Umiko: gözləyənlərə yazıldı, stokdan çıxdı')}finally{umBusy=false}};
+$('umL').addEventListener('click',async e=>{const b=e.target.closest('[data-umg],[data-umr]');if(!b||umBusy)return;const box=b.closest('[data-umk]'),k=box.dataset.umk,u=X.cfg[k];if(!u)return umUI();
+  if('umg' in b.dataset){const a=r2(+box.querySelector('[data-uma]').value||0);if(!(a>0))return toast('Gələn pulu yazın');if(a>u.sub+0.004)return toast('Gələn pul satış məbləğindən çoxdur: '+m(u.sub));
+    umBusy=true;b.disabled=true;try{await save('sales','s'+k,{t:Date.now(),items:u.items,sub:u.sub,d:0,dm:r2(u.sub-a),total:a,pay:'card',no:nextNo(),nm:'Umiko'+(u.no?' № '+u.no:''),um:{no:u.no||'',t:u.t}});await del('cfg',k)}finally{umBusy=false}b.blur();render();umUI();return toast('Satışa yazıldı: '+m(a))}
+  if(!sureB(b))return;umBusy=true;try{await del('cfg',k);for(const i of u.items){const p=P[i.id];if(p)await save('products',i.id,{...p,s:Math.round(((+p.s||0)+(+i.q||0))*1000)/1000})}}finally{umBusy=false}render();umUI();toast('Mal stoka qaytarıldı')});
 let ctEd=null;
 function ctUI(){
   const ci=$('ctb').querySelector('[data-cten]'),cv=ci&&ci.dataset.cten===ctEd?ci.value:null,rows=Object.entries(X.cats).sort((a,b)=>a[1].n.localeCompare(b[1].n,'az'));
@@ -2637,7 +2680,7 @@ function ntPanel(A){A=A||ntScan();delete $('ntP').dataset.dirty;const srt=L=>L.s
   $('ntP').innerHTML=ntOnly?`<h4 style="color:#e5483b">⚠ Tam bitib — oxşarında da qalıq yoxdur (${ZA.length})</h4>`+(ZA.length?ZA.map(x=>`<div class="nti"><b><a href="#" class="ntoP" data-ntp="${esc(x.id)}">${esc(pn(P[x.id]))}</a></b></div>`).join(''):'<div class="nte">Hazırda belə mal yoxdur.</div>'):`<h4>🔔 Bildirişlər</h4>`+(A.length?(ZA.length?`<h4 class="ntall" style="margin-top:6px;color:#e5483b">⚠ Tam bitib — oxşarında da qalıq yoxdur (${ZA.length})</h4>`+ZA.map(it).join(''):'')+(Z.length?`<h4 style="margin-top:6px">Bitən məhsullar (${Z.length})</h4>`+Z.map(it).join(''):'')+(O.length?`<h4 style="margin-top:6px">1 ədəd qalan məhsullar (${O.length})</h4>`+O.map(it).join(''):''):'<div class="nte">Hazırda bildiriş yoxdur.</div>')}
 $('ntB').addEventListener('click',e=>{e.stopPropagation();const p=$('ntP'),o=p.hidden;ntPos();if(o&&(p.dataset.dirty||ntOnly)){ntOnly=false;ntPanel()}p.hidden=!o;$('ntB').setAttribute('aria-expanded',o)});
 document.addEventListener('click',e=>{if(!e.target.closest('.ntw')&&!$('ntP').hidden){$('ntP').hidden=true;$('ntB').setAttribute('aria-expanded','false')}});
-function render(){if(typeof slMode!=='undefined'&&slMode==='list')setTimeout(slLUI,0);ntUI();uOpts();slUI();rlUI();todayUI();tcUI();cats();cartUI();pLists();if(curView==='prod')prodUI();repUI();head();svcOpts();svcTot();carUI();supUI();msUI();ctUI();nisUI();if(curView==='ks')ksUI();if(!$('rRows').contains(document.activeElement))rUI();drRestore()}
+function render(){if(typeof slMode!=='undefined'&&slMode==='list')setTimeout(slLUI,0);ntUI();uOpts();slUI();rlUI();todayUI();tcUI();cats();cartUI();pLists();if(curView==='prod')prodUI();repUI();head();svcOpts();svcTot();carUI();supUI();msUI();ctUI();nisUI();umUI();if(curView==='ks')ksUI();if(!$('rRows').contains(document.activeElement))rUI();drRestore()}
 
 
 /* --- kassa --- */
@@ -2679,7 +2722,7 @@ $('ksSF').addEventListener('submit',async e=>{e.preventDefault();const c0=X.cfg&
 ['ksP','ksF','ksT'].forEach(i=>$(i).addEventListener('change',ksUI));
 
 /* --- hadisələr --- */
-const VN={nis:'Nisyə borclular',ms:'Ustalar',ct:'Kateqoriyalar',ks:'Kassa'};
+const VN={nis:'Nisyə borclular',umk:'Gözləyənlər · Umiko',ms:'Ustalar',ct:'Kateqoriyalar',ks:'Kassa'};
 const SQ=['q','slQ','hq','cq','rq','rlQ','suQ','nsQ','pq','pkQ'];
 let rpPass=false;
 /* telefonun geriyə düyməsi (tətbiqdə): açıq pəncərə → servisin alt bölməsi → əvvəlki bölmə → tətbiqin seçim pəncərəsi. true = burada həll olundu */
@@ -2697,9 +2740,9 @@ window.lzGeri=()=>{if(!$('lk').hidden)return false;
   location.href='../app/index.html';return true};
 function show(v){if((v==='rep'||v==='ks')&&!rpPass&&!natUn()&&X.cfg&&X.cfg.rpw&&X.cfg.rpw.h){rpAsk(v);return}rpPass=false;if(v!==curView)SQ.forEach(i=>{const e=$(i);if(e&&e.value){e.value='';e.dispatchEvent(new Event('input'))}});if(!geriN&&v!==curView){geriY.push(curView);if(geriY.length>20)geriY.shift()}curView=v;setTimeout(dimUpd,0);
   document.querySelectorAll('nav [data-v]').forEach(x=>x.setAttribute('aria-selected',x.dataset.v===v));
-  ['home','sale','svc','rec','sup','ms','ct','prod','rep','nis','ks'].forEach(k=>$('v-'+k).hidden=k!==v);hmTop();
+  ['home','sale','svc','rec','sup','ms','ct','prod','rep','nis','umk','ks'].forEach(k=>$('v-'+k).hidden=k!==v);hmTop();
   $('curV').hidden=!VN[v];$('curV').textContent=VN[v]||'';
-  menu(false);if(v==='rep')repUI();if(v==='prod'){prodUI();setTimeout(()=>$('pq').focus(),30)}if(v==='sup'){supOpen=null;supUI()}if(v==='nis')nisUI();if(v==='ks'){$('ksP').value='today';ksUI()}
+  menu(false);if(v==='rep')repUI();if(v==='prod'){prodUI();setTimeout(()=>$('pq').focus(),30)}if(v==='sup'){supOpen=null;supUI()}if(v==='nis')nisUI();if(v==='umk')umUI();if(v==='ks'){$('ksP').value='today';ksUI()}
 }
 function hmTop(){const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hmTop',Math.max(0,h.getBoundingClientRect().bottom)+'px')}
 addEventListener('resize',hmTop);setTimeout(hmTop,0);setTimeout(hmTop,800);
