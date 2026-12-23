@@ -173,5 +173,15 @@
   /* keçidə qədər: sınaq versiyası xəbərdarlığı */
   const TEST=false;
   if(TEST){const tb=()=>{if(document.getElementById('fbTest'))return;const b=document.createElement('div');b.id='fbTest';b.textContent='SINAQ VERSİYASI — real satışları hələ köhnə proqramda yazın. Buradakı dəyişikliklər keçid günü silinəcək.';b.style.cssText='position:sticky;top:0;z-index:95;background:#b3261e;color:#fff;text-align:center;font:700 14px system-ui,sans-serif;padding:6px 10px';document.body.prepend(b)};document.body?tb():document.addEventListener('DOMContentLoaded',tb)}
+  /* yeni versiya: səhifə açılanda köhnədirsə özü yenilənir; iş vaxtı çıxsa, zolaq göstərir */
+  const verOf=t=>+((String(t).match(/Versiya: [\d.]+ · (\d+)/)||[])[1]||0);let upT=0;
+  async function upChk(first){if(Date.now()-upT<60000)return;upT=Date.now();const cur=verOf((document.querySelector('.menu .ver')||{}).textContent);if(!cur)return;
+    let nw=0;try{nw=verOf(await (await fetch(location.pathname+'?t='+Date.now(),{cache:'no-store'})).text())}catch(e){return}if(!(nw>cur))return;
+    const go=async()=>{try{await fetch(location.href,{cache:'reload'})}catch(e){}location.reload()};
+    if(first&&sessionStorage.getItem('lzUp')!==String(nw)){sessionStorage.setItem('lzUp',String(nw));return go()}
+    if(document.getElementById('lzUpB'))return;const b=document.createElement('button');b.id='lzUpB';b.type='button';b.textContent='Yeni versiya hazırdır — yeniləmək üçün basın';b.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:97;background:#00463c;color:#fff;border:2px solid #f4b400;border-radius:999px;padding:12px 20px;font:700 15px system-ui,sans-serif;box-shadow:0 6px 18px #0006;cursor:pointer;max-width:92vw';
+    b.onclick=()=>{b.disabled=true;b.textContent='Yenilənir…';go()};document.body.appendChild(b)}
+  const upGo=()=>upChk(true);document.readyState==='loading'?document.addEventListener('DOMContentLoaded',upGo):upGo();
+  setInterval(()=>upChk(false),300000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)upChk(false)});
   window.lzSignOut=async()=>{const f=await ready;await f.Au.signOut(f.auth);location.reload()};
 })();
