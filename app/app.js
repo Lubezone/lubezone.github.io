@@ -436,9 +436,19 @@ const waUrl = t => 'https://wa.me/' + WA + (t ? '?text=' + encodeURIComponent(t)
 xidDraw();
 const PIC = {}; let pOpen = null;
 const noPic = '<div class="nopic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 2h6v3h-1v2l3 3v10a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V10l3-3V5H9zm3 9c-1.4 1.9-2 2.9-2 3.9a2 2 0 0 0 4 0c0-1-.6-2-2-3.9z"/></svg><span>Şəkil hələ yoxdur</span></div>';
+/* məhsul haqqında: spec.json — b: brendin ölkəsi, s: ad başlanğıcına görə rəsmi məlumat (istehsalçının saytından) */
+let SPEC = null;
+async function specDraw(p) {
+  const el = $('pSp'); el.hidden = true; el.innerHTML = '';
+  if (!SPEC) try { SPEC = await (await fetch('spec.json?v=1')).json(); } catch (e) { return; }
+  if (pOpen !== p) return; const n = String(p.n).toUpperCase(), k = Object.keys(SPEC.s).filter(x => n.startsWith(x + ' ')).sort((a, b) => b.length - a.length)[0], s = k ? SPEC.s[k] : {}, br = String(p.br || '').trim(), c = SPEC.b[br.toUpperCase()];
+  if (!k && !c) return; const oil = /yağı$/i.test(p.c || ''), liq = oil || /antifriz/i.test(p.c || ''), vis = oil && (n.match(/\b\d{1,2}W-?\d{1,2}\b/) || [])[0], vol = liq && (String(p.n).match(/(\d+(?:[.,]\d+)?)\s*L\b(?!.*\d\s*L\b)/i) || [])[1];
+  const row = (l, v) => v ? `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>` : '';
+  el.innerHTML = `<h4>Məhsul haqqında</h4>${s.x ? `<p>${esc(s.x)}</p>` : ''}<dl>${row('Brend', br)}${row('Brendin ölkəsi', c)}${row('Növü', p.c)}${row('Özlülük', vis)}${row('Tərkibi', s.t)}${row('Həcmi', vol && vol + ' L')}${row('Standart', s.st)}${row('Rəsmi icazələr', s.ap)}${row('İstehsalçı tövsiyə edir', s.rc)}</dl>${s.u ? `<small>Mənbə: <a href="${esc(s.u)}" target="_blank" rel="noopener">istehsalçının saytı</a>. ${s.cw ? 'Konsentrat və ya hazır qarışıq olduğu qabın üstündə yazılıb.' : 'Yağ seçəndə maşınınızın kitabçasındakı tələbə baxın.'}</small>` : ''}`; el.hidden = false;
+}
 async function openP(p) {
   pOpen = p; $('pWa').href = waUrl('Salam! Bu məhsul haqqında soruşmaq istəyirəm: ' + p.n + ' (' + m(p.p) + ')'); $('pName').textContent = p.n; $('pPrice').textContent = m(p.p); const b = $('pPic'); $('pD').hidden = false; document.body.style.overflow = 'hidden'; $('pX').focus();
-  history.pushState({ p: 1 }, '');
+  history.pushState({ p: 1 }, ''); specDraw(p);
   if (!p.i || !PH[p.i]) { b.innerHTML = noPic; return; }
   b.innerHTML = '<div class="spin"></div>';
   try { const d = PIC[p.i] || (PIC[p.i] = await api.photo(p.i)); if (pOpen !== p) return;
