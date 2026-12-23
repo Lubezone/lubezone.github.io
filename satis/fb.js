@@ -294,7 +294,7 @@
   window.claude={use:async k=>{
     if(k==='db')return dbApi(await authed);
     if(k==='downloads')return dl;
-    if(k==='user'){const f=await authed;return {isOwner:async()=>!!(f.auth.currentUser&&OWNERS.includes(f.auth.currentUser.email))}}
+    if(k==='user'){const f=await authed;return {isOwner:async()=>!!(f.auth.currentUser&&f.auth.currentUser.email===OWNERS[0])}}
     return null; /* 'sample' (şəkildən VIN oxuma) bu versiyada yoxdur; ştrix-kod skaneri işləyir */
   }};
   /* keçidə qədər: sınaq versiyası xəbərdarlığı */
