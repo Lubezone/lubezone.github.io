@@ -243,7 +243,8 @@ function kShow(k) {
 const hideK = () => { const k = kNow; kNow = null; $('kD').hidden = true; if (!cOpen && !mOpen && !pOpen) document.body.style.overflow = ''; if (k) try { localStorage.setItem('lzKmp', JSON.stringify([...new Set([...kSeen(), kKey(k)])].slice(-60))); } catch (e) { } setTimeout(kNext, 350); };
 const closeK = () => { if (kNow) history.back(); };
 function kNext() { if (kNow || cOpen || mOpen || pOpen || $('vMain').hidden) return; const S = new Set(kSeen()), k = KMP.find(x => !S.has(kKey(x))); if (k) kShow(k); }
-async function kLoad(id) { try { const now = Date.now(); KMP = (await api.kmp()).filter(k => k.on && k.t && (!k.f || k.f <= now) && (!k.u || k.u + DAY > now)); } catch (e) { return; } $('mKmp').hidden = !KMP.length; const k = id && KMP.find(x => x.id === id); if (k && !kNow) kShow(k); else kNext(); }
+async function kLoad(id) { try { const now = Date.now(); KMP = (await api.kmp()).filter(k => k.on && k.t && (!k.f || k.f <= now) && (!k.u || k.u + DAY > now)); } catch (e) { return; } $('mKmp').hidden = $('bKmp').hidden = !KMP.length; const k = id && KMP.find(x => x.id === id); if (k && !kNow) kShow(k); else kNext(); }
+$('bKmp').onclick = () => KMP.length === 1 ? kShow(KMP[0]) : openM('kmp');
 $('kC').onclick = closeK; $('kD').addEventListener('click', e => { if (e.target.id === 'kD') closeK(); });
 /* kampaniya bildirişləri: "hami" mövzusuna yazılma */
 const kOff = () => { try { return localStorage.getItem('lzKmpOff') === '1'; } catch (e) { return false; } };
@@ -290,7 +291,7 @@ async function yzGo() {
   catch (x) { try { const b = new Set(await api.yzBusy()); yzS.days.forEach(S => S.forEach(y => y.b = b.has(y.t))); } catch (e) { } const tk = yzS.days.some(S => S.some(y => y.t === t && y.b)); yzS.t = 0; yzForm(tk ? 'Bu saatı indicə başqası götürdü. Başqa saat seçin.' : 'Yazılmaq alınmadı. İnterneti yoxlayıb yenidən cəhd edin.'); }
 }
 /* bonus: ayarlanan tarixdən bəri yağ dəyişilən gəlişlər (gündə bir dəfə) */
-const BON0 = { on: true, n: 3, t: '10% endirim', pc: 10, from: new Date(2026, 11, 23).getTime() };
+const BON0 = { on: false, n: 3, t: '10% endirim', pc: 10, from: new Date(2026, 11, 23).getTime() };
 const ordN = n => n + '-' + (n % 10 === 0 ? { 10: 'cu', 30: 'cu', 40: 'cı' }[n] || 'ci' : ['', 'ci', 'ci', 'cü', 'cü', 'ci', 'cı', 'ci', 'ci', 'cu'][n % 10]);
 function bonHtml(c) {
   const B = BON; if (!B || !B.on || !(B.n >= 2) || !B.t) return '';

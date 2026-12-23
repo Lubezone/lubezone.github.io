@@ -193,7 +193,7 @@
     else if((b=q('[data-yza]'))){b.disabled=true;const f=await authed;f.Fs.updateDoc(f.Fs.doc(f.db,'yazilma',b.dataset.yza),{st:'ok'}).catch(er=>{b.disabled=false;alert('Alınmadı: '+er.code)})}
     else if((b=q('[data-yzrx]'))){yzR=yzR.filter(y=>y.t!==+b.dataset.yzrx);yzUI()}
     else if((b=q('[data-yzb]'))){const f=await authed,t=+b.dataset.yzb,r=f.Fs.doc(f.db,'yz_dolu',String(t));b.disabled=true;(YB.has(t)?f.Fs.deleteDoc(r):f.Fs.setDoc(r,{t,b:1})).catch(er=>alert('Alınmadı: '+er.code))}});
-  const BON0={on:true,n:3,t:'10% endirim',pc:10,from:new Date(2026,11,23).getTime()};let BON=BON0;
+  const BON0={on:false,n:3,t:'10% endirim',pc:10,from:new Date(2026,11,23).getTime()};let BON=BON0;
   function setBon(b){BON=b||BON0;window.lzBonus=BON;document.dispatchEvent(new Event('lzbonus'))}window.lzBonus=BON;
   const isoL=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
   /* ---- "Müştəri tətbiqi" pəncərəsi (⋯ menyusunda) ---- */
