@@ -184,8 +184,10 @@ function xidDraw() {
   $('xid').innerHTML = XID.map((s, i) => `<div class="card xd"><span class="xi" aria-hidden="true">${s.i}</span><div><h3>${s.t}</h3><p>${s.x}</p><div class="xb">${s.is ? `<button type="button" class="pri" data-xy="${i}">📅 Yazıl</button>` : `<a class="wa" href="${waUrl(s.w)}" target="_blank" rel="noopener">WhatsApp</a>`}<button type="button" class="ghost" data-xc="${i}">Mallara bax</button></div></div></div>`).join('');
 }
 function xidYz(is) {
+  if (!CARS.length || !ME || !ME.ph) { // maşını olmayan: əlavə etsin; servisdə ilk dəfədirsə, WhatsApp
+    $('cBody').innerHTML = `<h3 id="cName">Servisə yazıl</h3><p>Tətbiqdən yazılmaq üçün əvvəlcə maşınınızı əlavə edin.</p><button type="button" class="pri" data-xadd>Maşınımı əlavə et</button><p class="mut" style="margin:18px 0 0">Servisimizdə ilk dəfəsiniz? Bizə yazın, vaxtı birlikdə seçək.</p><a class="wa" style="margin-top:8px" href="${waUrl('Salam! ' + is + ' üçün yazılmaq istəyirəm.')}" target="_blank" rel="noopener">WhatsApp ilə yaz</a>`;
+    cOpen = true; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, ''); return; }
   if (!YZON) { window.open(waUrl('Salam! ' + is + ' üçün yazılmaq istəyirəm.'), '_blank', 'noopener'); return; }
-  if (!CARS.length || !ME || !ME.ph) { goT('tCars'); (!$('fReq').hidden ? $('inPhone') : !$('fPl').hidden ? $('inPl') : $('cars')).focus?.(); return; }
   if (CARS.length === 1) { openYz(CARS[0], is); return; }
   $('cBody').innerHTML = `<h3 id="cName">Hansı maşın?</h3>${CARS.map((c, i) => `<button type="button" class="pr" data-xm="${i}"><div><div class="n">${esc(c.plate || c.id)}</div><small>${esc([c.mk, c.md].filter(Boolean).join(' '))}</small></div><div class="r">›</div></button>`).join('')}`;
   $('cBody').dataset.is = is; cOpen = true; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
@@ -196,7 +198,7 @@ const homeTip = () => { $('hTip').hidden = !!(ME && ME.st !== 'redd' && CARS.len
 $('xid').addEventListener('click', e => { const q = s => e.target.closest(s); let b;
   if ((b = q('[data-xy]'))) xidYz(XID[+b.dataset.xy].is);
   else if ((b = q('[data-xc]'))) { const c = XID[+b.dataset.xc].c; cat = c; N = 40; $('q').value = ''; const had = $('cats').children.length; goT('tShop'); if (had) { [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === c)); drawShop(); } } });
-$('cBody').addEventListener('click', e => { const b = e.target.closest('[data-xm]'); if (!b) return; const c = CARS[+b.dataset.xm], is = $('cBody').dataset.is; window.addEventListener('popstate', () => setTimeout(() => openYz(c, is), 0), { once: true }); closeCar(); });
+$('cBody').addEventListener('click', e => { if (e.target.closest('[data-xadd]')) { window.addEventListener('popstate', () => setTimeout(() => { goT('tCars'); (!$('fReq').hidden ? $('inPhone') : $('inPl')).focus(); }, 0), { once: true }); closeCar(); return; } const b = e.target.closest('[data-xm]'); if (!b) return; const c = CARS[+b.dataset.xm], is = $('cBody').dataset.is; window.addEventListener('popstate', () => setTimeout(() => openYz(c, is), 0), { once: true }); closeCar(); });
 
 /* yağ dəyişmə vaxtının təxmini: əvvəlki gəlişlərə görə gündəlik yürüş (azı 20 gün fərqli iki gəliş), yoxdursa gündə 77 km (köhnə tarixçənin medianı); müştəri indiki yürüşü yazıbsa, ondan */
 const DAY = 864e5, toKm = (v, u) => v == null || v === '' ? null : +v * (u === 'mi' ? 1.609344 : 1);
