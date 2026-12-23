@@ -100,15 +100,14 @@
   const hsh=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
   function csKick(){clearTimeout(csT);csT=setTimeout(csRun,5000)}
   const CSV=4; /* müştəri məlumatının forması; dəyişəndə artır: hamısı yenidən yazılır, köhnə versiyalı pəncərə isə yazmır */
-  const f0own=()=>!!(F&&F.auth&&F.auth.currentUser&&F.auth.currentUser.email===OWNERS[0]&&document.getElementById('lk')&&document.getElementById('lk').hidden);
   async function csRun(){if(csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
     try{/* bir dəfəlik düzəliş (sahib istədi, 23.12.2026): həcm "3.78 ML" yox, "3.78 L" */
       for(const [id,p] of Object.entries(LZ.products))if(p&&p.n==='AMSOIL EUROPEAN FS 5W-40 3.78 ML')await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n:'AMSOIL EUROPEAN FS 5W-40 3.78 L'});
       {const S0='PETRONAS SYNTIUM ',AD={pm1205:['3000 E 5W-40 4L','PRIME 5W-40 E 4L'],pm1206:['3000 E 5W-40 1L','PRIME 5W-40 E 1L'],pm1185:['HYBRID 0W-20 5L','7000 HYBRID 0W-20 5L']};
         for(const [id,[o,n]] of Object.entries(AD)){const p=LZ.products[id];if(p&&p.n===S0+o)await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n:S0+n})}
         for(const [uid,m] of Object.entries(LZ.musteri))if(m&&m.st==='tesdiq'&&m.ph==='+994501234567')await F.Fs.updateDoc(F.Fs.doc(F.db,'musteri',uid),{st:'redd',ok:Date.now()});
-        /* sahib istədi: HYBRID 0W-20 1L stokdan çıxsın; silinmə geri qaytarılmır, ona görə bir dəfə soruşulur */
-        const hp=LZ.products.pm1186;if(hp&&/HYBRID 0W-20 1L$/.test(hp.n)&&!(+hp.s>0)&&f0own()&&!document.hidden&&!localStorage.getItem('lz_h1')){const y=confirm(hp.n+' (qalıq 0) siyahıdan həmişəlik silinsin? Geri qaytarmaq olmur.');localStorage.setItem('lz_h1','1');if(y)await F.Fs.deleteDoc(F.Fs.doc(F.db,'products','pm1186'))}} /* nümunə nömrə ilə girən yoxlama robotu */
+        /* sahib təsdiqlədi (23.12.2026): HYBRID 0W-20 1L stokdan həmişəlik silinir, yalnız qalıq 0 olanda */
+        const hp=LZ.products.pm1186;if(hp&&/HYBRID 0W-20 1L$/.test(hp.n)&&!(+hp.s>0))await F.Fs.deleteDoc(F.Fs.doc(F.db,'products','pm1186'))} /* nümunə nömrə ilə girən yoxlama robotu */
       const {out}=csBuild();let H={};try{H=JSON.parse(localStorage.getItem('lz_cs')||'{}')}catch(e){}
       const vr=F.Fs.doc(F.db,'dukan','csv'),vd=await F.Fs.getDocFromServer(vr),vv=vd.exists()?+vd.data().v||0:0;if(vv>CSV)return;if(vv<CSV)await F.Fs.setDoc(vr,{v:CSV});if(localStorage.getItem('lz_csv')!==String(CSV)){H={};localStorage.setItem('lz_csv',String(CSV))}
       const ops=[];for(const [p,d] of Object.entries(out)){const h=hsh(d);if(H[p]!==h)ops.push([p,d,h])}
