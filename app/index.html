@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#00463c">
 <title>Lubezone</title>
-<link rel="stylesheet" href="app.css?v=34">
+<link rel="stylesheet" href="app.css?v=36">
 </head>
 <body>
 <div id="app">
@@ -48,7 +48,7 @@
           <button type="button" role="menuitem" data-m="cars">Maşınlarımı dəyiş</button>
           <button type="button" role="menuitem" data-m="kmp" id="mKmp" hidden>Kampaniyalar</button>
           <button type="button" role="menuitem" data-m="rem" id="mRem" hidden>Bildirişlər</button>
-          <button type="button" role="menuitem" id="mKil" hidden>Barmaq izi ilə qoru</button>
+          <button type="button" role="menuitem" data-m="pin">PIN və barmaq izi</button>
           <button type="button" role="menuitem" id="bSale" hidden>İdarəetmə</button>
           <button type="button" role="menuitem" id="bOut">Çıxış</button>
         </div></div></div>
@@ -115,10 +115,12 @@
     <div class="kp" id="kP" hidden></div><h3 id="kT"></h3><p id="kX"></p><p class="mut" id="kU"></p><a class="wa" id="kW" target="_blank" rel="noopener">WhatsApp ilə soruş</a>
   </div></div>
 
-  <div id="kil" class="kil" hidden><img class="logo" src="logo.svg" alt="" width="96" height="96"><h1>Lubezone</h1><button class="pri" id="kilGo" type="button">👆 Barmaq izi ilə aç</button></div>
+  <div id="kil" class="kil" role="dialog" aria-modal="true" aria-labelledby="kilH" hidden><img class="logo" src="logo.svg" alt="" width="72" height="72"><h2 id="kilH"></h2><div class="kd4" id="kilD" aria-hidden="true"><i></i><i></i><i></i><i></i></div><p id="kilE" role="status"></p>
+    <div class="kk" id="kilK"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" class="kf" id="kilF" data-k="f" aria-label="Barmaq izi ilə aç"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11a6 6 0 0 1 12 0c0 2 .1 3.600-.4 5.500M9 20.500c.9-1.800 1.200-4 1.200-6.500V11a1.800 1.800 0 0 1 3.600 0c0 3.500 0 6.500-1.300 9.700M6 14.500c0 1.700-.2 3-.8 4.300M3 9.500A9.300 9.300 0 0 1 12 2.500a9.300 9.300 0 0 1 9 7M16.500 20c.4-1 .7-2 .9-3" fill="none" stroke="currentColor" stroke-width="1.700" stroke-linecap="round"/></svg></button><button type="button" data-k="0">0</button><button type="button" class="kf" data-k="x" aria-label="Sil">⌫</button></div>
+    <button type="button" class="lnk" id="kilN"></button></div>
 
   <div id="load" class="load"><div class="spin"></div></div>
 </div>
-<script type="module" src="app.js?v=34"></script>
+<script type="module" src="app.js?v=36"></script>
 </body>
 </html>

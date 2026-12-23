@@ -157,7 +157,7 @@ $('fReq').addEventListener('submit', async e => {
   try { await api.request(USER, p); closeM(); } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
 });
 $('goShop').onclick = e => { e.preventDefault(); document.querySelector('.bar [data-t=tShop]').click(); };
-$('bOut').onclick = async () => { if (tokNow) { try { await api.tokDel(...tokNow); } catch (e) { } tokNow = null; } await api.signOut(); if (DEMO) location.reload(); };
+$('bOut').onclick = async () => { lsS('lzPin', null); lsS('lzPinAsk', null); $('kil').hidden = true; if (tokNow) { try { await api.tokDel(...tokNow); } catch (e) { } tokNow = null; } await api.signOut(); if (DEMO) location.reload(); };
 
 /* ---------- bölmələr ---------- */
 document.querySelector('.bar').addEventListener('click', e => {
@@ -242,7 +242,7 @@ function kShow(k) {
 }
 const hideK = () => { const k = kNow; kNow = null; $('kD').hidden = true; if (!cOpen && !mOpen && !pOpen) document.body.style.overflow = ''; if (k) try { localStorage.setItem('lzKmp', JSON.stringify([...new Set([...kSeen(), kKey(k)])].slice(-60))); } catch (e) { } setTimeout(kNext, 350); };
 const closeK = () => { if (kNow) history.back(); };
-function kNext() { if (kNow || cOpen || mOpen || pOpen || $('vMain').hidden) return; const S = new Set(kSeen()), k = KMP.find(x => !S.has(kKey(x))); if (k) kShow(k); }
+function kNext() { if (!$('kil').hidden) { setTimeout(kNext, 800); return; } if (kNow || cOpen || mOpen || pOpen || $('vMain').hidden) return; const S = new Set(kSeen()), k = KMP.find(x => !S.has(kKey(x))); if (k) kShow(k); }
 async function kLoad(id) { try { const now = Date.now(); KMP = (await api.kmp()).filter(k => k.on && k.t && (!k.f || k.f <= now) && (!k.u || k.u + DAY > now)); } catch (e) { return; } $('mKmp').hidden = $('bKmp').hidden = !KMP.length; const k = id && KMP.find(x => x.id === id); if (k && !kNow) kShow(k); else kNext(); }
 $('bKmp').onclick = () => KMP.length === 1 ? kShow(KMP[0]) : openM('kmp');
 $('kC').onclick = closeK; $('kD').addEventListener('click', e => { if (e.target.id === 'kD') closeK(); });
@@ -250,19 +250,37 @@ $('kC').onclick = closeK; $('kD').addEventListener('click', e => { if (e.target.
 const kOff = () => { try { return localStorage.getItem('lzKmpOff') === '1'; } catch (e) { return false; } };
 async function kSub() { if (!FM) return; try { if ((await FM.checkPermissions()).receive !== 'granted') return; await FM.createChannel({ id: 'kampaniya', name: 'Kampaniyalar', description: 'Endirim və kampaniya xəbərləri', importance: 4 }); if (kOff()) await FM.unsubscribeFromTopic({ topic: 'hami' }); else await FM.subscribeToTopic({ topic: 'hami' }); } catch (e) { console.warn('topic', e); } }
 
-/* tətbiqin kilidi: telefonun öz barmaq izi / üz / ekran kilidi; ⋮ → Barmaq izi ilə qoru */
-const KLD = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.Kilid; let kilB = false, kilT = 0;
-const kilOn = () => { try { return !!KLD && localStorage.getItem('lzLock') === '1'; } catch (e) { return false; } };
-const kilAsk = async t => { if (kilB) return false; kilB = true; try { await KLD.ac({ basliq: t }); return true; } catch (e) { return false; } finally { setTimeout(() => kilB = false, 500); } };
-const kilTxt = () => { $('mKil').textContent = kilOn() ? 'Barmaq izini söndür' : 'Barmaq izi ilə qoru'; };
-async function kilOpen() { if ($('kil').hidden) return; if (await kilAsk('Lubezone')) { $('kil').hidden = true; try { sessionStorage.setItem('lzUn', '1'); } catch (e) { } } }
-const kilShow = () => { if (!kilOn()) return; try { if (sessionStorage.getItem('lzUn')) return; } catch (e) { } $('kil').hidden = false; setTimeout(kilOpen, 300); };
-if (KLD) {
-  KLD.yoxla().then(x => { $('mKil').hidden = !(x.var || kilOn()); kilTxt(); }).catch(() => { });
-  $('mKil').onclick = async () => { const on = kilOn(); if (!await kilAsk(on ? 'Kilidi söndür' : 'Barmaq izini qoşun')) return; try { on ? localStorage.removeItem('lzLock') : localStorage.setItem('lzLock', '1'); sessionStorage.setItem('lzUn', '1'); } catch (e) { } kilTxt(); };
-  $('kilGo').onclick = kilOpen; kilShow();
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { kilT = Date.now(); return; } if (kilT && Date.now() - kilT > 6e4 && !kilB) { try { sessionStorage.removeItem('lzUn'); } catch (e) { } kilShow(); } });
+/* tətbiqin kilidi: 4 rəqəmli PIN + telefonun barmaq izi / üz tanıması. PIN yalnız bu telefonda, qarışdırılmış (hash) saxlanır; unudulsa, yenidən Google ilə girilir */
+const KLD = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.Kilid;
+const lsG = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, lsS = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
+const pinH = async (salt, p) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + p)))].map(x => x.toString(16).padStart(2, '0')).join('');
+const kilMust = !!window.Capacitor?.isNativePlatform?.(); // tətbiqdə PIN məcburidir, saytda istəyə bağlı
+let kilM = '', kilP = '', kil1 = '', kilB = false, kilT = 0, kilX = 0, kilTil = 0, kilFp = false;
+const kilMsg = (t, e) => { $('kilE').textContent = t; $('kilE').className = e ? 'err' : 'mut'; };
+const kilDots = () => { [...$('kilD').children].forEach((x, i) => x.className = i < kilP.length ? 'on' : ''); };
+const kilUn = () => { $('kil').hidden = true; kilP = ''; try { sessionStorage.setItem('lzUn', '1'); } catch (e) { } };
+async function kilBio() { if (kilB || !KLD || kilM !== 'ac' || $('kil').hidden) return; kilB = true; try { await KLD.ac({ basliq: 'Lubezone', metn: 'Barmaq izi və ya üz ilə girin' }); kilUn(); } catch (e) { } finally { setTimeout(() => kilB = false, 500); } }
+function kilView(m) { // ac = giriş, yeni = PIN qoy, tekrar = bir də yaz
+  kilM = m; kilP = ''; kilDots(); $('kilH').textContent = m === 'ac' ? 'PIN kodu yazın' : m === 'yeni' ? (lsG('lzPin') ? 'Yeni PIN seçin' : 'PIN kod seçin') : 'PIN-i bir də yazın'; kilMsg(m === 'yeni' ? 'Tətbiqə girmək üçün 4 rəqəm seçin' + (KLD ? '. Sonra barmaq izi ilə də girəcəksiniz' : '') : '');
+  $('kilF').style.visibility = m === 'ac' && KLD && kilFp ? 'visible' : 'hidden'; $('kilN').textContent = m === 'ac' ? 'PIN-i unutdum' : 'Ləğv et'; $('kilN').hidden = m !== 'ac' && kilMust && !lsG('lzPin'); $('kilN').dataset.s = ''; $('kil').hidden = false;
 }
+async function kilKey(k) {
+  if (kilTil > Date.now()) return; if (k === 'x') { kilP = kilP.slice(0, -1); kilDots(); return; } if (kilP.length >= 4) return; kilP += k; kilDots(); if (kilP.length < 4) return;
+  const p = kilP; await new Promise(z => setTimeout(z, 120));
+  if (kilM === 'yeni') { kil1 = p; kilView('tekrar'); return; }
+  if (kilM === 'tekrar') { if (p !== kil1) { kilView('yeni'); kilMsg('Eyni olmadı. Yenidən seçin.', 1); return; } const s = Math.random().toString(36).slice(2) + Date.now(); lsS('lzPin', s + '.' + await pinH(s, p)); lsS('lzPinAsk', '1'); kil1 = ''; kilUn(); if (mOpen === 'pin') pinDraw(); return; }
+  const [s, h] = String(lsG('lzPin') || '.').split('.'); if (await pinH(s, p) === h) { kilX = 0; kilUn(); return; }
+  kilX++; kilP = ''; kilDots(); $('kilD').classList.add('sh'); setTimeout(() => $('kilD').classList.remove('sh'), 450);
+  if (kilX % 5 === 0) { kilTil = Date.now() + 3e4; kilMsg('Çox səhv oldu. 30 saniyə gözləyin.', 1); setTimeout(() => kilMsg(''), 3e4); } else kilMsg('PIN səhvdir', 1);
+}
+const kilShow = () => { if (!lsG('lzPin')) return; try { if (sessionStorage.getItem('lzUn')) return; } catch (e) { } if (!$('kil').hidden) return; kilView('ac'); if (KLD) KLD.yoxla().then(x => { kilFp = !!x.var; $('kilF').style.visibility = kilFp ? 'visible' : 'hidden'; if (kilFp) setTimeout(kilBio, 250); }).catch(() => { }); };
+const pinDraw = () => { const on = !!lsG('lzPin'); $('mInfo').innerHTML = `<p style="margin:0">Vəziyyət: <b>${on ? 'qoşulub' : 'qoşulmayıb'}</b></p><p class="mut">${on ? 'Tətbiq açılanda PIN' + (KLD ? ' və ya barmaq izi' : '') + ' istəyir.' : 'Tətbiqi yalnız siz açın: 4 rəqəmli PIN seçin' + (KLD ? ', sonra barmaq izi və ya üz tanıma ilə də girə bilərsiniz' : '') + '.'}</p><button type="button" class="pri" data-pin="yeni">${on ? 'PIN-i dəyiş' : 'PIN qoy'}</button>${kilMust ? '' : `<button type="button" class="${on ? 'ghost wide' : 'lnk'}" data-pin="${on ? 'sil' : 'sonra'}">${on ? 'PIN-i söndür' : 'Sonra'}</button>`}`; };
+const pinOffer = () => setTimeout(() => { if (kilMust || lsG('lzPin') || lsG('lzPinAsk') || !$('bSale').hidden || kNow || mOpen || cOpen || pOpen || $('vMain').hidden || !CARS.length) return; lsS('lzPinAsk', '1'); openM('pin'); }, 2500);
+$('kilK').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) b.dataset.k === 'f' ? kilBio() : kilKey(b.dataset.k); });
+document.addEventListener('keydown', e => { if ($('kil').hidden) return; if (/^\d$/.test(e.key)) kilKey(e.key); else if (e.key === 'Backspace') kilKey('x'); });
+$('kilN').onclick = async () => { if (kilM !== 'ac') { $('kil').hidden = true; return; } const b = $('kilN'); if (!b.dataset.s) { b.dataset.s = '1'; b.textContent = 'PIN silinsin, Google ilə yenidən girim'; return; } await $('bOut').onclick(); };
+kilShow();
+document.addEventListener('visibilitychange', () => { if (document.hidden) { kilT = Date.now(); return; } if (kilT && Date.now() - kilT > 6e4 && !kilB) { try { sessionStorage.removeItem('lzUn'); } catch (e) { } kilShow(); } });
 
 /* maşınlar */
 let CARS = [], BON = null, YZ = null, YZON = false;
@@ -430,7 +448,7 @@ async function loadAll() {
     for (const pl of myPl()) { if (have.has(pl)) { keep.push(pl); continue; } const c = await api.carByPlate(pl); if (c) { L.push(c); have.add(pl); keep.push(pl); } }
     setPl(keep); const hd = new Set(hidPl()); L = L.filter(c => !hd.has(normPl(c.plate)));
   } catch (x) { box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
-  drawCars(L);
+  drawCars(L); pinOffer();
 }
 /* ⋮ menyusu: profil, nömrə, maşınlar */
 const hidPl = () => { try { return JSON.parse(localStorage.getItem('lzHd_' + USER.uid) || '[]'); } catch (e) { return []; } };
@@ -451,8 +469,8 @@ $('avF').onchange = async () => { const f = $('avF').files[0]; $('avF').value = 
 let mOpen = '', kmCar = null;
 function openM(k) {
   const reg = ME && ME.st !== 'redd';
-  if (k !== 'prof' && k !== 'rem' && k !== 'kmp' && k !== 'km' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); if (!$('fReq').hidden) $('inPhone').focus(); return; }
-  mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım', rem: 'Bildirişlər', kmp: 'Kampaniyalar', km: 'İndiki yürüş' }[k];
+  if (k !== 'prof' && k !== 'rem' && k !== 'kmp' && k !== 'pin' && k !== 'km' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); if (!$('fReq').hidden) $('inPhone').focus(); return; }
+  mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım', rem: 'Bildirişlər', kmp: 'Kampaniyalar', km: 'İndiki yürüş', pin: 'PIN və barmaq izi' }[k]; if (k === 'pin') pinDraw();
   if (k === 'km') { const d = due(kmCar); $('mInfo').innerHTML = `<form id="fKm" class="login" novalidate><p class="mut">${esc(d.plate)}: spidometrdə yazılan rəqəm. Son servisdə ${fmtKm(d.v.km, d.v.ku)} idi.</p><label for="inKm">Yürüş, ${d.v.ku === 'mi' ? 'mil' : 'km'}</label><input id="inKm" type="text" inputmode="numeric" autocomplete="off" maxlength="9" value="${d.my ? d.my.km : ''}"><p class="err" id="eKm" hidden></p><button class="pri" type="submit">Yadda saxla</button></form>`; } if (k === 'rem') remDraw();
   if (k === 'prof') { const row = (l, v) => `<div class="w"><span>${l}</span>${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="avb"><button type="button" class="av big" data-av aria-label="Şəkil seç"></button><div><button type="button" class="ghost" data-av>Şəkil seç</button><button type="button" class="lnk" id="avX" hidden>Şəkli sil</button></div></div><p class="err" id="avE" hidden></p><div class="cg">${row('Ad', USER.displayName)}${row('E-poçt', USER.email)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '')}${row('Maşınlarım', CARS.map(c => c.plate || c.id).join(', '))}</div>`; avDraw(); }
   if (k === 'phone') { $('mInfo').innerHTML = `<p class="mut">İndiki nömrə: <b>${esc(nice(ME.ph))}</b></p>`; $('mForm').append($('fReq')); $('fReq').hidden = false; }
@@ -470,7 +488,8 @@ $('mInfo').addEventListener('submit', e => { if (e.target.id !== 'fKm') return; 
   if (!n || n < d.v.km) { er.textContent = 'Rəqəm son servisdəkindən (' + fmtKm(d.v.km, d.v.ku) + ') az ola bilməz.'; er.hidden = false; return; }
   if (n - d.v.km > 60000) { er.textContent = 'Rəqəm çox böyükdür. Yenidən yoxlayın.'; er.hidden = false; return; }
   const A = kmAll(); A[normPl(kmCar.plate || kmCar.id)] = { v: d.v.t, t: Date.now(), km: n }; try { localStorage.setItem('lzKm_' + USER.uid, JSON.stringify(A)); } catch (x) { } closeM(); drawCars(CARS); });
-$('mInfo').addEventListener('click', e => { const kb = e.target.closest('[data-kmp]'); if (kb) { kShow(KMP[+kb.dataset.kmp]); return; }
+$('mInfo').addEventListener('click', e => { const pb = e.target.closest('[data-pin]'); if (pb) { const a = pb.dataset.pin; if (a === 'yeni') kilView('yeni'); else if (a === 'sil') { lsS('lzPin', null); pinDraw(); } else closeM(); return; }
+  const kb = e.target.closest('[data-kmp]'); if (kb) { kShow(KMP[+kb.dataset.kmp]); return; }
   const ko = e.target.closest('[data-koff]'); if (ko) { try { ko.dataset.koff === '1' ? localStorage.setItem('lzKmpOff', '1') : localStorage.removeItem('lzKmpOff'); } catch (x) { } kSub(); remDraw(); return; }
   const rb = e.target.closest('[data-rem]'); if (rb) { rb.disabled = true; remSet(rb.dataset.rem === '1'); return; }
   if (e.target.closest('[data-av]')) { $('avF').click(); return; } if (e.target.closest('#avX')) { localStorage.removeItem('lzAv_' + USER.uid); avDraw(); return; }
@@ -482,7 +501,7 @@ $('oCust').onclick = () => { show('vMain'); kLoad(); };
 $('bSale').onclick = () => show('vOwner');
 $('oOut').onclick = () => $('bOut').click();
 function start(u) {
-  USER = u; { const ad = String(u.displayName || '').trim().split(/\s+/)[0]; $('who').textContent = ad ? 'Salam, ' + ad : 'Salam!'; } $('bSale').hidden = true; avDraw();
+  USER = u; if (kilMust && !lsG('lzPin') && $('kil').hidden) kilView('yeni'); { const ad = String(u.displayName || '').trim().split(/\s+/)[0]; $('who').textContent = ad ? 'Salam, ' + ad : 'Salam!'; } $('bSale').hidden = true; avDraw();
   show('vMain'); api.isOwner().then(o => { if (o && USER === u) { $('bSale').hidden = false; $('oWho').textContent = u.email || ''; show('vOwner'); } if (USER !== u) return; let ask = !!o; if (!o) { try { ask = !localStorage.getItem('lzAsk'); localStorage.setItem('lzAsk', '1'); } catch (e) { } } pushReg(!!o, ask).then(() => { kSub(); if (!o) remind().catch(() => { }); }); if (!o) kLoad(); }); if (unMe) unMe();
   unMe = api.watchMe(u.uid, me => {
     const req = $('fReq'), w = $('wait'), box = $('cars'), add = $('fPl');
