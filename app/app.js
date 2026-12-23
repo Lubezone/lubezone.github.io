@@ -82,7 +82,7 @@ async function firebaseApi() {
     async photos() { try { const d = await F.getDoc(F.doc(db, 'katalog', 'sekiller')); return d.exists() ? (d.data().ids || {}) : {}; } catch (e) { return {}; } },
     async photo(id) { const d = await F.getDoc(F.doc(db, 'katalog', 's_' + id)); return d.exists() ? (d.data().d || '') : ''; },
     // sahib yoxlaması: bazanın qaydası yalnız sahibə icazə verir
-    async isOwner() { try { await F.getDocFromServer(F.doc(db, '_kocurme', 'son')); return true; } catch (e) { return false; } },
+    async isOwner() { try { await F.getDocFromServer(F.doc(db, '_kocurme', 'son')); return true; } catch (e) { return e && e.code === 'permission-denied' ? false : null; } },
     // onlayn yazılma: yazilma/{ms}, yz_dolu/{ms} (hamı görür: yalnız vaxt), yz_me/{uid}
     async yzOn() { const d = await F.getDoc(F.doc(db, 'dukan', 'yazilma')); return !d.exists() || d.data().on !== false; },
     async yzBusy() { const s = await F.getDocsFromServer(F.query(F.collection(db, 'yz_dolu'), F.where('t', '>=', Date.now()))); return s.docs.map(x => x.data().t); },
@@ -130,7 +130,7 @@ function demoApi() {
       return { items: L.map(([n, c, br, p, v], i) => ({ i: 'd' + i, n, c, br, p, v })) };
     },
     async photos() { return {}; },
-    async isOwner() { return sessionStorage.getItem('demoOwner') === '1'; },
+    async isOwner() { await new Promise(r => setTimeout(r, window.demoOwnMs || 0)); return sessionStorage.getItem('demoOwner') === '1'; },
     async photo() { return ''; },
     async kmp() { return window.demoKmp || []; }, async kmpPic() { return window.demoPic || ''; }, async tokSave(own, tk) { window.demoTok = [own, tk]; }, async tokDel() { window.demoTok = null; }, async yzOn() { return true; }, async yzBusy() { return (window.demoBusy || []).concat(this._b ? [this._b.t] : []); }, async yzMine() { return this._b || null; }, yzWatch(t, cb) { window.demoYz = cb; return () => { }; }, async yzBook(o) { if (window.demoTaken) throw { code: 'permission-denied' }; this._b = o; }, async yzCancel() { this._b = null; },
     async bonus() { return window.demoBonus || { on: false, n: 3, t: '10% endirim', pc: 10, from: Date.now() - 200 * 864e5 }; },
@@ -562,7 +562,13 @@ $('oOut').onclick = () => $('bOut').click();
 let reT = ''; try { const a = JSON.parse(ssG('lzRe') || 'null'); if (a && $(a[0])) reT = a[0]; } catch (e) { }
 function start(u) {
   USER = u; if (kilMust && !lsG('lzPin') && $('kil').hidden) kilView('yeni'); whoDraw(); $('bSale').hidden = true; avDraw();
-  show('vMain'); if (reT) { goT(reT); reT = ''; } api.isOwner().then(o => { if (o && USER === u) { $('bSale').hidden = false; $('oWho').textContent = u.email || ''; if (ssG('lzView') !== 'm') show('vOwner'); } if (USER !== u) return; let ask = !!o; if (!o) { try { ask = !localStorage.getItem('lzAsk'); localStorage.setItem('lzAsk', '1'); } catch (e) { } } pushReg(!!o, ask).then(() => { kSub(); if (!o) remind().catch(() => { }); }); if (!o) kLoad(); }); if (unMe) unMe();
+  // sahib bu telefonda yadda qalır: seçim pəncərəsi dərhal açılır, ana səhifə qabağa düşmür. Bilinmirsə, cavab gələnə qədər yükləmə görünür
+  const h = lsG('lzOwn'), own = h === '1:' + u.uid ? 1 : h === '0:' + u.uid ? 0 : -1, must = ssG('lzView') === 'm'; let open = false;
+  const ownUi = () => { $('bSale').hidden = false; $('oWho').textContent = u.email || ''; };
+  const view = v => { open = true; show(v); if (reT) { goT(reT); reT = ''; } };
+  if (own === 1) ownUi(); if (must || own === 0) view('vMain'); else if (own === 1) view('vOwner'); else { ['vLogin', 'vMain', 'vOwner'].forEach(v => $(v).hidden = true); $('load').hidden = false; setTimeout(() => { if (!open && USER === u) view('vMain'); }, 5000); }
+  api.isOwner().then(o => { if (USER !== u) return; if (o === null) o = own === 1; else lsS('lzOwn', (o ? '1:' : '0:') + u.uid);
+    if (o) ownUi(); else { $('bSale').hidden = true; if (!$('vOwner').hidden) show('vMain'); } if (!open) view(o ? 'vOwner' : 'vMain'); let ask = !!o; if (!o) { try { ask = !localStorage.getItem('lzAsk'); localStorage.setItem('lzAsk', '1'); } catch (e) { } } pushReg(!!o, ask).then(() => { kSub(); if (!o) remind().catch(() => { }); }); if (!o) kLoad(); }); if (unMe) unMe();
   unMe = api.watchMe(u.uid, me => {
     const req = $('fReq'), w = $('wait'), box = $('cars'), add = $('fPl');
     if (me === undefined) { req.hidden = true; w.hidden = true; add.hidden = true; box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
