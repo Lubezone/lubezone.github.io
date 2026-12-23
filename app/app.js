@@ -201,7 +201,7 @@ function drawCars(L) {
 let cOpen = false;
 function openCar(c) {
   const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), last = V[0], k = V.find(v => v.km), n = V.find(v => v.nx), sum = V.reduce((a, v) => a + (+v.tot || 0), 0);
-  const row = (l, v, w) => `<div class="${w ? 'w' : ''}"><span>${l}</span>${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`;
+  const row = (l, v, w) => v ? `<div class="${w ? 'w' : ''}"><span>${l}</span><b>${esc(v)}</b></div>` : ''; // boş xana göstərilmir
   $('cBody').innerHTML = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><h3>Maşın məlumatı</h3><div class="cg">${row('Marka', c.mk)}${row('Model', c.md)}${row('VIN kodu', c.vin, 1)}${row('Buraxılış ili', c.yr)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '')}</div>
     <h3>Servis</h3><div class="cg">${row('Son yürüş', k ? koL(k.ko) + fmtKm(k.km, k.ku) : '')}${row('Növbəti yağ dəyişmə', n ? koL(n.nko) + fmtKm(n.nx, n.nu) : '')}${row('Son gəliş', last ? fmtD(last.t) : '')}${row('İlk gəliş', last ? fmtD(V[V.length - 1].t) : '')}${row('Gəliş sayı', V.length ? V.length + ' dəfə' : '')}${row('Ümumi xərc', sum ? m(sum) : '')}</div>`;
   cOpen = true; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
