@@ -458,7 +458,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 23.12.2026 · 334 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 23.12.2026 · 335 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -1085,12 +1085,16 @@ function cartTot(){
   $('cash').disabled=$('card').disabled=$('nis').disabled=!cart.length;
 }
 let sPkId=null;
-function sPick(id){const p=P[id];if(!p)return;sPkId=id;const g=$('grid');g.hidden=true;g.innerHTML='';const k=$('sPk'),inC=cart.filter(x=>x.id===id&&x.lit==null).reduce((a,x)=>a+(+x.q||0),0);
-  k.innerHTML=`<div class="n">${esc(pn(p))}<small>${p.c?esc(p.c)+' · ':''}qalıq ${r2(p.s-inC)}${p.cost!=null?' · maya '+m(p.cost):''} · satış qiyməti ${m(p.p)}</small></div><label>Say<input id="sPkQ" type="number" min="0" step="any" inputmode="decimal" value="1"></label><label>Satış qiyməti, 1 ədəd (₼)<input id="sPkP" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(p.p)}"></label><button type="button" class="pri" id="sPkOk" style="min-width:90px">OK</button><button type="button" id="sPkX">Ləğv et</button>`;
+function sPick(id){const p=P[id];if(!p)return;sPkId=id;const g=$('grid');g.hidden=true;g.innerHTML='';const k=$('sPk'),inC=cart.filter(x=>x.id===id).reduce((a,x)=>a+(+x.q||0),0);
+  k.innerHTML=`<div class="n">${esc(pn(p))}<small>${p.c?esc(p.c)+' · ':''}qalıq ${r2(p.s-inC)}${p.cost!=null?' · maya '+m(p.cost):''} · satış qiyməti ${m(p.p)}</small>${/filt|prokl/i.test(p.c||'')?'':`<span class="lit" style="display:flex;margin-top:6px"><label><input type="checkbox" id="sPkL"> litrlə sat</label><small id="sPkI" hidden></small></span>`}</div><label><span id="sPkQL">Say</span><input id="sPkQ" type="number" min="0" step="any" inputmode="decimal" value="1"></label><label><span id="sPkPL">Satış qiyməti, 1 ədəd (₼)</span><input id="sPkP" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(p.p)}"></label><button type="button" class="pri" id="sPkOk" style="min-width:90px">OK</button><button type="button" id="sPkX">Ləğv et</button>`;
   k.hidden=false;const q=$('sPkQ');q.focus();q.select()}
+const sPkLt=()=>!!($('sPkL')&&$('sPkL').checked);
+function sPkInf(){const t=$('sPkI');if(!t)return;const on=sPkLt(),v=volOf(P[sPkId])||1,pr=+$('sPkP').value||0,q=+$('sPkQ').value||0;t.hidden=!on;$('sPkQL').textContent=on?'Neçə litr':'Say';$('sPkPL').textContent=on&&v!==1?'Satış qiyməti, '+fq(v)+' L-lik qab (₼)':on?'Satış qiyməti, 1 litr (₼)':'Satış qiyməti, 1 ədəd (₼)';t.innerHTML=on?`1 litr: <b>${m(pr/v)}</b> · Məbləğ: <b>${m(pr*(Math.round(q/v*1e6)/1e6))}</b>`:''}
 function sPkClose(){sPkId=null;$('sPk').hidden=true;$('sPk').innerHTML=''}
 function sPkAdd(){const id=sPkId,p=P[id];if(!p)return sPkClose();const q=r2(+$('sPkQ').value||0),pv=$('sPkP').value.trim();
-  if(!(q>0)){$('sPkQ').focus();return toast('Sayını yazın')}if(pv===''||+pv<0){$('sPkP').focus();return toast('Satış qiymətini yazın')}
+  if(!(q>0)){$('sPkQ').focus();return toast(sPkLt()?'Neçə litr satıldığını yazın':'Sayını yazın')}if(pv===''||+pv<0){$('sPkP').focus();return toast('Satış qiymətini yazın')}
+  if(sPkLt()){let l=cart.find(x=>x.id===id&&x.lit!=null);if(l){l.lit=r2((+l.lit||0)+q);l.p=+pv}else{l={id,n:p.n,p:+pv,base:p.p,q:0,lit:q,vol:volOf(p)||1};cart.push(l)}litSync(l);
+    const af=r2(avail(id)-cart.filter(x=>x.id===id).reduce((a,x)=>a+(+x.q||0),0));sPkClose();$('q').value='';grid();cartUI();$('q').focus();if(af<0)toast(p.n+': stokda yoxdur, qalıq '+af+' olacaq. Məhsul qəbulunda bu say çıxılacaq.');return}
   const l=cart.find(x=>x.id===id&&x.lit==null),after=r2(avail(id)-((l?+l.q:0)+q));
   if(l){l.q=r2((+l.q||0)+q);l.p=+pv}else cart.push({id,n:p.n,p:+pv,base:p.p,q});
   sPkClose();$('q').value='';grid();cartUI();$('q').focus();
@@ -2692,6 +2696,8 @@ $('extF').addEventListener('submit',e=>{e.preventDefault();
   toast('Kənar satış səbətə əlavə olundu'+(c>p?' · diqqət: maya satış qiymətindən baha':''))});
 $('grid').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b&&!b.disabled)sPick(b.dataset.id)});
 let qT=0;$('q').addEventListener('input',()=>{if(sPkId)sPkClose();clearTimeout(qT);qT=setTimeout(grid,120)});
+$('sPk').addEventListener('input',e=>{if(e.target.id==='sPkQ'||e.target.id==='sPkP')sPkInf()});
+$('sPk').addEventListener('change',e=>{if(e.target.id==='sPkL'){const q=$('sPkQ');q.value=e.target.checked?'':'1';sPkInf();q.focus();q.select()}});
 $('sPk').addEventListener('click',e=>{if(e.target.closest('#sPkOk'))sPkAdd();else if(e.target.closest('#sPkX')){sPkClose();$('q').focus()}});
 $('sPk').addEventListener('keydown',e=>{if(e.key==='Escape'){sPkClose();$('q').focus()}else if(e.key==='Enter'){e.preventDefault();if(e.target.id==='sPkQ'){$('sPkP').focus();$('sPkP').select()}else sPkAdd()}});
 $('q').addEventListener('keydown',e=>{if(e.key==='Escape'){$('q').value='';cat='Hamısı';cats();grid()}if(e.key==='Enter'){e.preventDefault();const v=$('q').value.trim();const hit=Object.entries(P).find(([,p])=>p.b&&p.b===v),f=$('grid').querySelector('[data-id]');const id=hit?hit[0]:v&&f?f.dataset.id:null;if(id)sPick(id)}});
