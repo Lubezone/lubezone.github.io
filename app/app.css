@@ -129,3 +129,4 @@ button.vis::after{content:"›";font-size:22px;color:var(--mut)}
 .yzc.gz{border-color:#e0a100}.yzc.no{border-color:var(--no)}.yzc.no b{color:var(--no)}.yzc.ok b{color:var(--ok)}
 .kd{align-items:center;padding:20px;z-index:12}.kd .pb{border-radius:22px;max-width:440px;border-top:8px solid var(--y);padding-bottom:20px}.kd h3{font-size:24px;margin:6px 60px 10px 0}.kd #kX{margin:0 0 10px;font-size:18px;white-space:pre-line;overflow-wrap:anywhere}.kd #kU{margin:0;font-weight:600}.kp{margin:0 0 12px;border-radius:14px;overflow:hidden}.kp img{display:block;width:100%;max-height:44dvh;object-fit:contain;background:#fff}.kd .px{top:12px;right:12px}
 .kb{width:46px;min-height:46px;padding:0;border-radius:50%;background:var(--y);font-size:22px;line-height:1}.top .acts{align-items:center}
+.kil{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:24px}.kil .pri{max-width:320px}

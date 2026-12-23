@@ -250,6 +250,20 @@ $('kC').onclick = closeK; $('kD').addEventListener('click', e => { if (e.target.
 const kOff = () => { try { return localStorage.getItem('lzKmpOff') === '1'; } catch (e) { return false; } };
 async function kSub() { if (!FM) return; try { if ((await FM.checkPermissions()).receive !== 'granted') return; await FM.createChannel({ id: 'kampaniya', name: 'Kampaniyalar', description: 'Endirim və kampaniya xəbərləri', importance: 4 }); if (kOff()) await FM.unsubscribeFromTopic({ topic: 'hami' }); else await FM.subscribeToTopic({ topic: 'hami' }); } catch (e) { console.warn('topic', e); } }
 
+/* tətbiqin kilidi: telefonun öz barmaq izi / üz / ekran kilidi; ⋮ → Barmaq izi ilə qoru */
+const KLD = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.Kilid; let kilB = false, kilT = 0;
+const kilOn = () => { try { return !!KLD && localStorage.getItem('lzLock') === '1'; } catch (e) { return false; } };
+const kilAsk = async t => { if (kilB) return false; kilB = true; try { await KLD.ac({ basliq: t }); return true; } catch (e) { return false; } finally { setTimeout(() => kilB = false, 500); } };
+const kilTxt = () => { $('mKil').textContent = kilOn() ? 'Barmaq izini söndür' : 'Barmaq izi ilə qoru'; };
+async function kilOpen() { if ($('kil').hidden) return; if (await kilAsk('Lubezone')) { $('kil').hidden = true; try { sessionStorage.setItem('lzUn', '1'); } catch (e) { } } }
+const kilShow = () => { if (!kilOn()) return; try { if (sessionStorage.getItem('lzUn')) return; } catch (e) { } $('kil').hidden = false; setTimeout(kilOpen, 300); };
+if (KLD) {
+  KLD.yoxla().then(x => { $('mKil').hidden = !(x.var || kilOn()); kilTxt(); }).catch(() => { });
+  $('mKil').onclick = async () => { const on = kilOn(); if (!await kilAsk(on ? 'Kilidi söndür' : 'Barmaq izini qoşun')) return; try { on ? localStorage.removeItem('lzLock') : localStorage.setItem('lzLock', '1'); sessionStorage.setItem('lzUn', '1'); } catch (e) { } kilTxt(); };
+  $('kilGo').onclick = kilOpen; kilShow();
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { kilT = Date.now(); return; } if (kilT && Date.now() - kilT > 6e4 && !kilB) { try { sessionStorage.removeItem('lzUn'); } catch (e) { } kilShow(); } });
+}
+
 /* maşınlar */
 let CARS = [], BON = null, YZ = null, YZON = false;
 /* onlayn yazılma: hər 30 dəqiqəyə bir maşın, 09:00-17:30, Bakı vaxtı (UTC+4) */
