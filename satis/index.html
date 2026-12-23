@@ -449,7 +449,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 22.12.2026 · 303 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis">Nisyə borclular</button><button role="menuitem" data-v="ms">Ustalar</button><button role="menuitem" data-v="ct">Kateqoriyalar</button><button role="menuitem" data-v="ks">Kassa</button><button role="menuitem" id="secB" type="button">🛡️ Təhlükəsizlik</button><small class="ver">Versiya: 23.12.2026 · 304 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -481,7 +481,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
       </details>
       <div class="card hcard" id="slC">
         <div class="row" style="flex-wrap:wrap;gap:10px"><h3 style="margin:0">Satış qaimələri</h3>
-          <span class="inl"><select id="slP" style="width:auto" aria-label="Dövr"><option value="today">Bu gün</option><option value="d10">Son 10 gün</option><option value="mon">Aylıq</option><option value="rng">Tarix aralığı</option></select><input type="date" id="slD" hidden aria-label="Tarix"></span></div>
+          <span class="inl"><select id="slP" style="width:auto" aria-label="Dövr"><option value="today">Bu gün</option><option value="d10">Son 10 gün</option><option value="mon">Aylıq</option><option value="rng">Tarix aralığı</option><option value="all">Bütün tarixlər</option></select><input type="date" id="slD" hidden aria-label="Tarix"></span></div>
         <div class="slrng" id="slR" hidden><label class="inl">Başlanğıc tarix<input type="date" id="slF"></label><label class="inl">Son tarix<input type="date" id="slT"></label></div>
         <div class="bar" style="margin-top:4px"><input id="slQ" type="search" aria-label="Qaimə axtar" autocomplete="off"></div>
         <p class="note" style="margin:6px 0 0">Qaiməyə basın: içində məhsulun sayını, qiymətini dəyişə, ✕ ilə məhsulu silə və kənar məhsul əlavə edə bilərsiniz. "Qaiməni sil" bütün qaiməni silir. Silinən məhsullar anbara qayıdır. Servis satışları Servis bölməsində düzəldilir.</p>
@@ -2068,22 +2068,22 @@ function slMatchName(s,q){const nm=qName(s);if(!nm)return false;const qs=slTxt(q
 const slExtQ=()=>{const w=slQs||[];return w.length>0&&w.join(' ').length>=3&&w.every(x=>'kenar satis'.split(' ').some(k=>k.startsWith(x)))&&'kenar'.startsWith(w[0])};
 let slM=null;
 function slHit(i){if(!slQs||!slQs.length||/^[\d\s+()№-]+$/.test($('slQ').value.trim()))return false;if(i.ext&&slExtQ())return true;return pMatI(slM,i)}
-function slUI(){const q=$('slQ').value.trim(),srch=!!q;$('slP').disabled=srch;$('slD').disabled=srch;$('slF').disabled=srch;$('slT').disabled=srch;
-  const [a,b]=srch?[-Infinity,Infinity]:slRange();slQs=srch?slTxt(q):null;slM=srch?pMat($('slQ').value):null;
+function slUI(){const q=$('slQ').value.trim(),srch=!!q;
+  const [a,b]=slRange();slQs=srch?slTxt(q):null;slM=srch?pMat($('slQ').value):null;
   const noQ=q.replace(/^№\s*/,'');
-  const L=Object.entries(S).filter(([id,s])=>isSale(s)&&s.t>=a&&s.t<b&&(!srch||String(qNo(id))===noQ||slMatchName(s,q)||s.items.some(slHit))).sort((x,y)=>y[1].t-x[1].t);
+  const L0=Object.entries(S).filter(([id,s])=>isSale(s)&&(!srch||String(qNo(id))===noQ||slMatchName(s,q)||s.items.some(slHit))),L=L0.filter(([,s])=>s.t>=a&&s.t<b).sort((x,y)=>y[1].t-x[1].t),oth=srch?L0.length-L.length:0;
   const tot=L.reduce((x,[,s])=>x+(+s.total||0),0);
   let sm=L.length?`<b>${L.length}</b> qaimə · cəmi <b>${m(tot)}</b>`:'';
   if(srch&&L.length){const pi={};L.forEach(([,s])=>s.items.filter(slHit).forEach(i=>{const k=i.n;const o=pi[k]=pi[k]||{q:0,v:0,n:0,d:[]};o.q+=+i.q||0;o.v+=i.p*i.q;o.n++;o.d.push(s.t)}));
     const ks=Object.keys(pi);if(ks.length)sm+=`<div class="slpi">${ks.slice(0,8).map(k=>{const o=pi[k],ds=[...new Set(o.d.sort((x,y)=>y-x).map(fmtD))];return `<div><b>${esc(k)}</b> — ${o.n} qaimədə, cəmi <b>${r2(o.q)}</b> əd, ${m(o.v)}<br><small>Tarixlər: ${ds.slice(0,12).join(', ')}${ds.length>12?' …':''}</small></div>`}).join('')}</div>`}
-  if(srch)sm=(sm||'')+'<div class="note" style="margin-top:4px">Axtarış bütün tarixlər üzrə aparılır. Dövrə qayıtmaq üçün axtarışı təmizləyin.</div>';
+  if(srch){const pn=$('slP').selectedOptions[0].textContent;sm=(sm||'')+`<div class="note" style="margin-top:4px">Axtarış seçilmiş dövr üzrədir: <b>${esc($('slP').value==='rng'?fmtD(a)+' – '+fmtD(b-1):pn)}</b>.${oth?` Başqa tarixlərdə daha ${oth} qaimə var. <button type="button" class="swb" id="slAll">Bütün tarixlərdə göstər</button>`:''}</div>`}
   $('slSum').innerHTML=sm;
-  $('slb').innerHTML=L.slice(0,slN).map(([id,s])=>qmHtml(id,s)).join('')||(srch?'<div class="empty">Heç nə tapılmadı. Başqa ad, nömrə və ya məhsul adı yazın.</div>':'<div class="empty">Bu dövrdə satış qaiməsi yoxdur</div>');
+  $('slb').innerHTML=L.slice(0,slN).map(([id,s])=>qmHtml(id,s)).join('')||(srch?(oth?'<div class="empty">Bu dövrdə tapılmadı. Yuxarıda başqa dövr seçin.</div>':'<div class="empty">Heç nə tapılmadı. Başqa ad, nömrə və ya məhsul adı yazın.</div>'):'<div class="empty">Bu dövrdə satış qaiməsi yoxdur</div>');
   {const N=srch?L.filter(([,s])=>slMatchName(s,q)):[];const el=$('slTot');el.hidden=!N.length;
    if(N.length){let rv=0,pr=0,ms=0;N.forEach(([,s])=>{const x=sp(s);rv+=x.rev;pr+=x.pr;ms+=x.miss});
     el.innerHTML=`<div class="sltt">«${esc(qName(N[0][1])||q)}» adına qaimələr üzrə ümumi</div><div class="sltg"><div><span>Qaimə sayı</span><b>${N.length}</b></div><div><span>Satış cəmi</span><b>${m(r2(rv))}</b></div><div><span>Ümumi qazanc</span><b class="${pr<0?'dbt':''}">${m(r2(pr))}</b></div></div>${ms?`<p class="note dbt" style="margin:6px 0 0">${ms} məhsulun maya dəyəri yazılmayıb, qazanc tam dəqiq deyil.</p>`:''}`}}
   $('slMore').hidden=L.length<=slN}
-$('slP').addEventListener('change',()=>{slN=20;slUI()});$('slD').addEventListener('change',slUI);['slF','slT'].forEach(i=>$(i).addEventListener('change',()=>{slN=20;slUI()}));$('slQ').addEventListener('input',()=>{slN=20;slUI()});$('slMore').onclick=()=>{slN+=20;slUI()};
+$('slP').addEventListener('change',()=>{slN=20;slUI()});$('slD').addEventListener('change',slUI);['slF','slT'].forEach(i=>$(i).addEventListener('change',()=>{slN=20;slUI()}));$('slQ').addEventListener('input',()=>{slN=20;slUI()});$('slMore').onclick=()=>{slN+=20;slUI()};$('slSum').addEventListener('click',e=>{if(e.target.closest('#slAll')){$('slP').value='all';slN=20;slUI()}});
 $('sEdX').onclick=()=>{saleReset();toast('Düzəliş ləğv olundu')};
 $('slb').addEventListener('click',e=>{if(e.target.closest('a.wa'))return;if(e.target.closest('.qme')){if(qd)qmEdClick(e);return}const ed=e.target.closest('[data-sled]'),dl=e.target.closest('[data-sldel]'),r=e.target.closest('[data-r]'),c=e.target.closest('[data-qm]');
   if(ed){selQ=null;slUI();return saleEdit(ed.dataset.sled)}if(dl){if(sureB(dl,'Əminsiniz? Bir də basın'))saleDel(dl.dataset.sldel);return}if(r)return showRc(S[r.dataset.r]);
