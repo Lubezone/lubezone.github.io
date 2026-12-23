@@ -165,7 +165,7 @@ async function remind(ask) {
   let done = {}; try { done = JSON.parse(localStorage.getItem('lzRem') || '{}'); } catch (e) { }
   const now = Date.now(), N = [];
   for (const d of D) {
-    const add = (k, t, body) => { let w = at11(t); if (w <= now) { if (done[k]) return; w = at11(now + DAY); done[k] = w; } N.push({ id: nid(k), title: 'Yağ dəyişmə vaxtı yaxınlaşır', body, schedule: { at: new Date(w), allowWhileIdle: true } }); };
+    const add = (k, t, body) => { let w = at11(t); if (w <= now) { if (done[k]) return; w = at11(now + DAY); done[k] = w; } N.push({ id: nid(k), title: 'Yağ dəyişmə vaxtı yaxınlaşır', body, isExactNotification: false, schedule: { at: new Date(w), allowWhileIdle: true } }); };
     if (now < d.at) { add(d.key + 'a', d.warn, d.plate + ': növbəti yağ dəyişmə ' + d.nx + '. Təxminən 500 km qalıb, spidometrə baxın.'); add(d.key + 'b', d.at, d.plate + ': yağ dəyişmə vaxtı çatıb (' + d.nx + '). Lubezone sizi gözləyir.'); }
     else add(d.key + 'b', d.at, d.plate + ': yağ dəyişmə vaxtı keçmiş ola bilər (' + d.nx + '). Spidometrə baxın.');
   }
