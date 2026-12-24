@@ -458,8 +458,9 @@ async function openUy(c) {
   if (cOpen !== c) return; const by = new Map(CAT.map(p => [p.i, p])); UYL = [];
   const row = (p, w) => `<button type="button" class="pr" data-up="${UYL.push(p) - 1}"><div><div class="n">${esc(p.n)}</div>${w || PH[p.i] ? `<small>${[w && '✓ ' + esc(w), PH[p.i] && '📷 şəkil'].filter(Boolean).join(' · ')}</small>` : ''}</div><div class="r"><div class="p">${m(p.p)}</div><div class="st ok">Stokda var</div></div></button>`;
   $('cBody').innerHTML = head + c.uy.map(u => { let L = (u.i || []).map(i => by.get(i)).filter(p => p && p.v), H = L.map(p => row(p)).join(''), n = L.length, tk = '';
-    if (u.c === OIL && window.LZUY) { const U = LZUY, V = (c.visits || []).filter(v => v.t === u.t).flatMap(v => v.items || []).filter(x => String(x.n).trim() === u.m),
-        vol = V.reduce((a, x) => { const q = String(x.x || ''), k = parseFloat(q.replace(',', '.')) || 0; return a + (/L/.test(q) ? k : (k || 1) * U.lit(x.n)); }, 0), ok = p => U.fits(vol, U.lit(p.n)), has = new Set(L.map(p => p.i));
+    if (u.c === OIL && window.LZUY) { const U = LZUY, vL = v => (v.items || []).filter(x => (x.c || '') === OIL || /^Mühərrik yağı/.test(x.n || '')).reduce((a, x) => { const nm = x.m || x.n, q = String(x.x || ''), k = parseFloat(q.replace(',', '.')) || 0; return a + (/L/.test(q) ? k : (/əd/.test(q) ? k : 1) * U.lit(nm)); }, 0),
+        /* son gəlişdə tökülən litr; yazılmayıbsa, adındakı həcm, o da yoxdursa əvvəlki gəlişlərdən */
+        vol = [...vSort(c).filter(v => v.t <= u.t).map(vL)].find(x => x >= 2.5) || U.lit(u.m), ok = p => U.fits(vol, U.lit(p.n)), has = new Set(L.map(p => p.i));
       L = L.filter(ok); const W = SPEC ? CAT.filter(p => p.v && p.c === OIL && !has.has(p.i) && ok(p)).map(p => [p, U.match(SPEC.s, u.m, p.n, c.mk)]).filter(x => x[1]) : [], v0 = U.vis(u.m), g = v => W.filter(x => U.vis(x[0].n) === v).sort((a, b) => a[0].p - b[0].p).map(x => row(...x)).join('');
       const vs = [v0, ...[...new Set(W.map(x => U.vis(x[0].n)))].filter(v => v !== v0).sort()];
       H = L.map(p => row(p)).join('') + vs.map(v => { const h = g(v); return h ? `<h5>Eyni tələbə uyğun · ${esc(v)}</h5>${h}` : ''; }).join(''); n = L.length + W.length; if (vol) tk = ' · ' + String(r2u(vol)).replace('.', ',') + ' L'; }
