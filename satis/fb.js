@@ -100,8 +100,15 @@
   const hsh=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
   function csKick(){clearTimeout(csT);csT=setTimeout(csRun,5000)}
   const CSV=5; /* müştəri məlumatının forması; dəyişəndə artır: hamısı yenidən yazılır, köhnə versiyalı pəncərə isə yazmır */
+  /* bir dəfəlik (sahib istədi, 24.12.2026): "… 5L (1L)" malları 5 litrlik qabla: ad "… 5L", maya və qiymət ×5, qalıq ÷5. Köhnə alış-satışlara dəyilmir */
+  const C5=/ 5L \(1L\)$/;
+  async function cv5(){const ids=Object.entries(LZ.products||{}).filter(([,p])=>p&&C5.test(p.n||'')).map(x=>x[0]);if(!ids.length)return false;
+    await F.Fs.runTransaction(F.db,async t=>{const D=[];for(const k of ids)D.push(await t.get(F.Fs.doc(F.db,'products',k)));
+      for(const s of D){if(!s.exists())continue;const v={...s.data()};if(!C5.test(v.n||''))continue;
+        v.n=v.n.replace(C5,' 5L');v.p=r2((+v.p||0)*5);if(v.cost!=null)v.cost=r2(+v.cost*5);v.s=Math.round((+v.s||0)/5*1000)/1000;t.set(s.ref,v)}});return true}
   async function csRun(){if(csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
-    try{/* bir dəfəlik düzəliş (sahib istədi, 23.12.2026): həcm "3.78 ML" yox, "3.78 L" */
+    try{if(await cv5())return; /* dəyişəndən sonra yeni məlumatla təzədən işləyir */
+      /* bir dəfəlik düzəliş (sahib istədi, 23.12.2026): həcm "3.78 ML" yox, "3.78 L" */
       for(const [id,p] of Object.entries(LZ.products))if(p&&p.n==='AMSOIL EUROPEAN FS 5W-40 3.78 ML')await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n:'AMSOIL EUROPEAN FS 5W-40 3.78 L'});
       {const S0='PETRONAS SYNTIUM ',AD={pm1205:['3000 E 5W-40 4L','PRIME 5W-40 E 4L'],pm1206:['3000 E 5W-40 1L','PRIME 5W-40 E 1L'],pm1185:['HYBRID 0W-20 5L','7000 HYBRID 0W-20 5L']};
         for(const [id,[o,n]] of Object.entries(AD)){const p=LZ.products[id];if(p&&p.n===S0+o)await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n:S0+n})}
