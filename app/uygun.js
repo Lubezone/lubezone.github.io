@@ -20,9 +20,15 @@
   const EU = /bmw|mini\b|merc|benz|volks|\bvw\b|audi|skoda|seat|porsche|volvo|jaguar|land ?rover|range|peug|citro/i;
   const nm = n => String(n || '').toUpperCase().replace(/\s+/g, ' ').trim(), vis = n => { const m = nm(n).match(/\b(\d{1,2})W-?(\d{2})\b/); return m ? m[1] + 'W-' + m[2] : ''; };
   const lit = n => { const m = [...nm(n).matchAll(/(\d+(?:[.,]\d+)?)\s*(ML|LITR|LTR|LT|L)\b/g)].pop(); return m ? +m[1].replace(',', '.') / (m[2] === 'ML' ? 1000 : 1) : 0; };
-  const spec = (S, n) => { const u = nm(n) + ' ', k = Object.keys(S).filter(x => u.startsWith(x + ' ')).sort((a, b) => b.length - a.length)[0]; if (!k) return null; const s = S[k], a = [s.st, s.ap, s.rc].join('; '); return { k, v: vis(k) || vis(n), c: cl([s.st, s.ap].join('; ')), t: tk(a) }; };
-  /* tökülən litrə uyğun qab: 5 L → yalnız 5 L, 4 L → yalnız 4 L (3,78 də); 5,5 L-dən çoxdursa 5 L və 1 L */
-  const fits = (L, v) => !L || L < 2.5 || !v ? true : L <= 4.3 ? v > 3.5 && v < 4.4 : L <= 5.5 ? v >= 4.4 && v < 5.5 : (v >= 4.4 && v < 5.5) || v < 1.3;
+  /* köhnə qısa adlar ("TOTAL MC3 5W-30 5+1+1L"): bütün sözləri olan yeganə yağ; bir neçəsi uyğundursa, yalnız tələbləri eynidirsə */
+  const wd = x => nm(x).replace(/\([^)]*\)/g, ' ').replace(/(\d+(?:[.,]\d+)?\s*\+\s*)*\d+(?:[.,]\d+)?\s*(?:ML|LITR|LTR|LT|L)(?![A-Z0-9])/g, ' ').replace(/(\d{1,2}W)-?(\d{2})/g, '$1$2').replace(/LL-0?1\b/g, 'LL01').split(/[^A-Z0-9]+/).filter(Boolean), GEN = /^(QUARTZ|SYNTIUM|HELIX|KRYPTON|ENGINE|OIL|MOTOR|FUTURE|SERIES)$/;
+  const sig = s => [s.st, s.ap, s.rc].join('|'), mem = new Map();
+  const find = (S, n) => { const u = nm(n) + ' '; let k = Object.keys(S).filter(x => u.startsWith(x + ' ')).sort((a, b) => b.length - a.length)[0]; if (k) return k; if (mem.has(u)) return mem.get(u);
+    const w = wd(n).filter(x => !GEN.test(x)), v = w.find(x => /^\d{1,2}W\d\d$/.test(x)); k = ''; if (v && w.length > (w[0] === 'AMSOIL' ? 2 : 1)) { const C = Object.keys(S).filter(x => { const t = new Set(wd(x)); return w.every(y => t.has(y)); }); const q = new Set(C.map(x => sig(S[x]))); if (C.length && q.size === 1) k = C[0]; }
+    mem.set(u, k); return k; };
+  const spec = (S, n) => { const k = find(S, n); if (!k) return null; const s = S[k], a = [s.st, s.ap, s.rc].join('; '); return { k, v: vis(k) || vis(n), c: cl([s.st, s.ap].join('; ')), t: tk(a) }; };
+  /* tökülən litrə uyğun qab: 5 L → yalnız 5 L, 4 L → yalnız 4 L (3,78 də); 8 L → 4 L; başqa böyük həcm → 5 L və 1 L */
+  const fits = (L, v) => !L || L < 2.5 || !v ? true : L <= 4.3 ? v > 3.5 && v < 4.4 : L <= 5.5 ? v >= 4.4 && v < 5.5 : L > 7.5 && L < 8.5 ? v > 3.5 && v < 4.4 : (v >= 4.4 && v < 5.5) || v < 1.3;
   /* BMW/MB/VW/Porsche-nin öz təsdiqi eynidirsə, 5W-30 ilə 5W-40 (0W-30, 0W-40) bir-birini əvəz edir; başqa özlülüklər yox */
   const XV = /^[05]W-[34]0$/, XT = /^(BMW LL-0[14]|MB 229\.[35]\d?|VW 50|Porsche)/;
   /* a: tökülən yağın adı, b: namizədin adı, mk: maşının markası → uyğun gələn tələblərin yazısı və ya '' */
@@ -32,5 +38,6 @@
     if (need.length) { const ok = /Ford|PSA/.test(need[0]) ? need.some(x => B.t.has(x)) : need.every(x => B.t.has(x)); if (!ok) return ''; need = need.filter(x => B.t.has(x) && !need.some(y => (UP[y] || []).includes(x))); }
     if (other && !need.some(x => XT.test(x))) return '';
     return [...need.slice(0, 2), ...c.slice(0, 1)].join(' · '); }
-  const api = { match, lit, fits, spec, vis }; if (typeof module !== 'undefined') module.exports = api; else window.LZUY = api;
+  const same = (S, a, b) => { const x = find(S, a); return !!x && x === find(S, b); };
+  const api = { match, lit, fits, spec, vis, same }; if (typeof module !== 'undefined') module.exports = api; else window.LZUY = api;
 })();
