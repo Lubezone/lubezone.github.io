@@ -184,7 +184,7 @@ const tabY = []; let tabN = false;
 let geriT = 0; const geriX = () => { if (Date.now() - geriT < 2500) return false; geriT = Date.now(); let d = $('geriM'); if (!d) { d = document.createElement('div'); d.id = 'geriM'; d.setAttribute('role', 'status'); d.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#10201c;color:#fff;border:1px solid #f4b400;padding:12px 18px;border-radius:12px;font-size:16px;z-index:999;white-space:nowrap'; d.textContent = 'Çıxmaq üçün bir də geriyə basın'; document.body.append(d); } d.hidden = false; clearTimeout(geriX.h); geriX.h = setTimeout(() => d.hidden = true, 2200); return true; };
 window.lzGeri = () => {
   if (!$('kil').hidden) return geriX();
-  if (kNow || pOpen || cOpen || mOpen) { history.back(); return true; }
+  if (avB || kNow || pOpen || cOpen || mOpen) { history.back(); return true; }
   if ($('vMain').hidden) return geriX();
   const c = document.querySelector('.bar .on')?.dataset.t;
   if (c === 'tCars' && carSel !== null) { history.back(); return true; }
@@ -509,7 +509,7 @@ async function openP(p) {
 }
 const hideP = () => { pOpen = null; $('pD').hidden = true; if (!cOpen) document.body.style.overflow = ''; };
 const closeP = () => { if (pOpen) history.back(); };
-window.addEventListener('popstate', () => { if (kNow) { hideK(); return; } if (pOpen) { hideP(); return; } if (cOpen) { hideCar(); return; } if (mOpen) { hideM(); return; } if (carSel !== null) { carGo(null); return; } if (window.lzTrap) lzTrap(); });
+window.addEventListener('popstate', () => { if (avB) { hideAv(); return; } if (kNow) { hideK(); return; } if (pOpen) { hideP(); return; } if (cOpen) { hideCar(); return; } if (mOpen) { hideM(); return; } if (carSel !== null) { carGo(null); return; } if (window.lzTrap) lzTrap(); });
 $('prods').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) openP(SHOWN[+b.dataset.p]); });
 $('pX').onclick = closeP; $('pD').addEventListener('click', e => { if (e.target.id === 'pD') closeP(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (kNow) closeK(); else if (pOpen) closeP(); else { closeCar(); closeM(); } menuOff(); } });
@@ -569,8 +569,18 @@ $('mInfo').addEventListener('pointerdown', e => { if (!e.target.closest('.av.big
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('mInfo').addEventListener(t, () => { clearTimeout(avT); if (avL) avL = Date.now(); }));
 $('mInfo').addEventListener('contextmenu', e => { if (e.target.closest('.av.big')) e.preventDefault(); });
 $('bAv').onclick = () => openM('prof');
+/* profil şəklinə basanda böyük ekranda açılır (şəkil yoxdursa birbaşa seçim); qələm başqa şəkil seçir */
+let avB = false;
+const avBs = () => { let b = ''; try { b = localStorage.getItem('lzAvB_' + USER.uid) || ''; } catch (e) { } return b || avGet() || (/^https:\/\//.test(USER.photoURL || '') ? USER.photoURL.replace(/=s\d+(-c)?$/, '=s800') : ''); };
+function avBig() { const src = avBs(); if (!src) { $('avF').click(); return; } let d = $('avBg');
+  if (!d) { d = document.createElement('div'); d.id = 'avBg'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Profil şəkli'); d.innerHTML = '<img alt="Profil şəkli" referrerpolicy="no-referrer"><button type="button" id="avBe" aria-label="Başqa şəkil seç">✏️</button><button type="button" id="avBx" aria-label="Bağla">✕</button>'; document.body.append(d);
+    d.onclick = e => { if (e.target.closest('#avBe')) $('avF').click(); else if (avB) history.back(); }; }
+  d.querySelector('img').src = src; d.hidden = false; $('avBx').focus(); if (!avB) { avB = true; history.pushState({ a: 1 }, ''); } }
+const hideAv = () => { avB = false; if ($('avBg')) $('avBg').hidden = true; };
 $('avF').onchange = async () => { const f = $('avF').files[0]; $('avF').value = ''; if (!f) return; const er = $('avE'); if (er) er.hidden = true;
-  try { const im = await createImageBitmap(f), S = Math.min(im.width, im.height), c = document.createElement('canvas'); c.width = c.height = 320; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 320, 320); g.drawImage(im, (im.width - S) / 2, (im.height - S) / 2, S, S, 0, 0, 320, 320); localStorage.setItem('lzAv_' + USER.uid, c.toDataURL('image/jpeg', .85)); avDraw(); }
+  try { const im = await createImageBitmap(f), S = Math.min(im.width, im.height), c = document.createElement('canvas'); c.width = c.height = 320; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 320, 320); g.drawImage(im, (im.width - S) / 2, (im.height - S) / 2, S, S, 0, 0, 320, 320); localStorage.setItem('lzAv_' + USER.uid, c.toDataURL('image/jpeg', .85));
+    try { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), d = document.createElement('canvas'); d.width = Math.round(im.width * k); d.height = Math.round(im.height * k); const q = d.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, d.width, d.height); q.drawImage(im, 0, 0, d.width, d.height); localStorage.setItem('lzAvB_' + USER.uid, d.toDataURL('image/jpeg', .85)); } catch (x) { localStorage.removeItem('lzAvB_' + USER.uid); }
+    avDraw(); if (avB) avBig(); }
   catch (x) { if (er) { er.textContent = 'Şəkil açılmadı. Başqa şəkil seçin.'; er.hidden = false; } } };
 let mOpen = '', kmCar = null;
 function openM(k, in_) { // in_ = açıq pəncərənin içində keçid (profildən)
@@ -578,7 +588,7 @@ function openM(k, in_) { // in_ = açıq pəncərənin içində keçid (profild�
   if (k !== 'prof' && k !== 'rem' && k !== 'kmp' && k !== 'pin' && k !== 'km' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); if (!$('fReq').hidden) $('inPhone').focus(); return; }
   mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım', rem: 'Bildirişlər', kmp: 'Kampaniyalar', km: 'İndiki yürüş', pin: 'PIN və barmaq izi' }[k]; if (k === 'pin') pinDraw();
   if (k === 'km') { const d = due(kmCar); $('mInfo').innerHTML = `<form id="fKm" class="login" novalidate><p class="mut">${esc(d.plate)}: spidometrdə yazılan rəqəm. Son servisdə ${fmtKm(d.v.km, d.v.ku)} idi.</p><label for="inKm">Yürüş, ${d.v.ku === 'mi' ? 'mil' : 'km'}</label><input id="inKm" type="text" inputmode="numeric" autocomplete="off" maxlength="9"><p class="err" id="eKm" hidden></p><button class="pri" type="submit">Yadda saxla</button></form>`; } if (k === 'rem') remDraw();
-  if (k === 'prof') { const row = (l, v, k) => `<div class="w${k ? ' wed' : ''}"${k === 'ad' ? ' id="adR"' : ''}><span>${l}</span>${k ? `<button type="button" class="edb" data-ed="${k}" aria-label="${l}: dəyiş">✏️</button>` : ''}${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="avb"><button type="button" class="av big" data-av aria-label="Profil şəklini dəyiş"></button><div><div id="avQ" hidden><b>Şəkil silinsin?</b> <button type="button" class="ghost" id="avX">Sil</button> <button type="button" class="ghost" id="avN">Yox</button></div></div></div><p class="err" id="avE" hidden></p><div class="cg">${row('Ad', USER.displayName, 'ad')}${row('E-poçt', USER.email)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '', 'phone')}</div>`; avDraw(); }
+  if (k === 'prof') { const row = (l, v, k) => `<div class="w${k ? ' wed' : ''}"${k === 'ad' ? ' id="adR"' : ''}><span>${l}</span>${k ? `<button type="button" class="edb" data-ed="${k}" aria-label="${l}: dəyiş">✏️</button>` : ''}${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="avb"><button type="button" class="av big" data-av aria-label="Profil şəklini aç"></button><div><div id="avQ" hidden><b>Şəkil silinsin?</b> <button type="button" class="ghost" id="avX">Sil</button> <button type="button" class="ghost" id="avN">Yox</button></div></div></div><p class="err" id="avE" hidden></p><div class="cg">${row('Ad', USER.displayName, 'ad')}${row('E-poçt', USER.email)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '', 'phone')}</div>`; avDraw(); }
   if (k === 'phone') { $('mInfo').innerHTML = `<p class="mut">İndiki nömrə: <b>${esc(nice(ME.ph))}</b></p>`; $('mForm').append($('fReq')); $('fReq').hidden = false; }
   if (k === 'kmp') $('mInfo').innerHTML = KMP.map((x, i) => `<button type="button" class="pr" data-kmp="${i}"><div><div class="n">${esc(x.t)}</div>${x.u ? `<small>${kFmt(x.u)} tarixinədək</small>` : ''}</div><div class="r">›</div></button>`).join('') || '<p class="mut">Hazırda kampaniya yoxdur.</p>';
   if (k === 'cars') { carList(); $('mForm').append($('fPl')); $('fPl').hidden = false; $('ePl').hidden = true; }
@@ -609,7 +619,7 @@ $('mInfo').addEventListener('click', e => { const pb = e.target.closest('[data-p
   const kb = e.target.closest('[data-kmp]'); if (kb) { kShow(KMP[+kb.dataset.kmp]); return; }
   const ko = e.target.closest('[data-koff]'); if (ko) { try { ko.dataset.koff === '1' ? localStorage.setItem('lzKmpOff', '1') : localStorage.removeItem('lzKmpOff'); } catch (x) { } kSub(); remDraw(); return; }
   const rb = e.target.closest('[data-rem]'); if (rb) { rb.disabled = true; remSet(rb.dataset.rem === '1'); return; }
-  if (e.target.closest('[data-av]')) { if (Date.now() - avL < 500) return; $('avF').click(); return; } if (e.target.closest('#avN')) { $('avQ').hidden = true; return; } if (e.target.closest('#avX')) { localStorage.removeItem('lzAv_' + USER.uid); avDraw(); return; }
+  if (e.target.closest('[data-av]')) { if (Date.now() - avL < 500) return; avBig(); return; } if (e.target.closest('#avN')) { $('avQ').hidden = true; return; } if (e.target.closest('#avX')) { localStorage.removeItem('lzAv_' + USER.uid); localStorage.removeItem('lzAvB_' + USER.uid); avDraw(); return; }
   const b = e.target.closest('[data-rm]'); if (!b) return; const pl = normPl(CARS[+b.dataset.rm].plate || CARS[+b.dataset.rm].id);
   setHid([...new Set([...hidPl(), pl])]); drawCars(CARS.filter((_, i) => i !== +b.dataset.rm)); });
 /* sahib: satış proqramı və ya müştəri görünüşü */
