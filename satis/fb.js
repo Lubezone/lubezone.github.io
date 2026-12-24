@@ -119,6 +119,7 @@
   /* market botu (Chrome əlavəsi) üçün: yağların qalığı və mayası yalnız bu kompüterin yaddaşında saxlanır */
   let boT=0;function botOut(){clearTimeout(boT);boT=setTimeout(()=>{try{if(NAT||!LZ.products||!LZ.purchases)return;const Lc={};for(const u of Object.values(LZ.purchases).sort((a,b)=>a.t-b.t)){if(u.ret)continue;for(const i of u.items||[]){const p=LZ.products[i.id];if(!p||!(+i.cost>0))continue;const k=p.u0&&i.n===p.u0.n?+p.u0.k||1:C5.test(i.n||'')&&!C5.test(p.n||'')?5:1;Lc[i.id]=+i.cost*k}}
     const o={};for(const [id,p] of Object.entries(LZ.products))if(p&&/ühərrik yağ/.test(p.c||''))o[id]=[p.n,+p.s||0,+p.p||0,+p.cost||0,Lc[id]||0];localStorage.setItem('lz_bot',JSON.stringify({t:Date.now(),p:o}))}catch(e){}},1500)}
+  setInterval(()=>{if(F&&navigator.onLine)botOut()},6e5);
   async function csRun(){if(csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
     try{if(cvB)return;
       /* bir dəfəlik düzəliş (sahib istədi, 23.12.2026): həcm "3.78 ML" yox, "3.78 L" */
