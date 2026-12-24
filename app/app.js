@@ -483,7 +483,7 @@ const PIC = {}; let pOpen = null;
 let SPEC = null;
 async function specDraw(p) {
   const el = $('pSp'); el.hidden = true; el.innerHTML = '';
-  if (!SPEC) try { SPEC = await (await fetch('spec.json?v=13')).json(); } catch (e) { return; }
+  if (!SPEC) try { SPEC = await (await fetch('spec.json?v=14')).json(); } catch (e) { return; }
   if (pOpen !== p) return; const n = String(p.n).toUpperCase(), k = Object.keys(SPEC.s).filter(x => n.startsWith(x + ' ')).sort((a, b) => b.length - a.length)[0], s = k ? SPEC.s[k] : {}, br = String(p.br || '').trim(), c = SPEC.b[br.toUpperCase()];
   const FX = { 'Yağ filtri': 'Mühərrik yağını metal qırıntısından və çirkdən təmizləyir. Yağla birlikdə dəyişilir.', 'Hava filtri': 'Mühərrikə girən havanı tozdan təmizləyir.', 'Salon filtri': 'Salona girən havanı tozdan və tozcuqdan təmizləyir.', 'Yanacaq filtri': 'Yanacağı çirkdən təmizləyir, forsunkaları qoruyur.', 'Sürət qutusu filtri': 'Avtomat sürətlər qutusunun yağını təmizləyir.', 'AdBlue': 'Dizel maşınların işlənmiş qazını təmizləyən sistem üçün mayedir. Yanacaq çəninə tökülmür.', 'Distillə olunmuş su': 'Duzlardan təmizlənmiş sudur.' };
   const om = String(p.o || '').split(',').map(x => x.trim()).filter(Boolean).join(', '), flt = /filtri?$/i.test(p.c || '');
