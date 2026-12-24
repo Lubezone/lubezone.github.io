@@ -38,20 +38,28 @@ async function read(t){const r=await R.run({[R.inputNames[0]]:t}),o=r[R.outputNa
 /* VIN qaydaları */
 const TR={A:1,B:2,C:3,D:4,E:5,F:6,G:7,H:8,J:1,K:2,L:3,M:4,N:5,P:7,R:9,S:2,T:3,U:4,V:5,W:6,X:7,Y:8,Z:9},WT=[8,7,6,5,4,3,2,10,0,9,8,7,6,5,4,3,2];
 const chk=v=>{let s=0;for(let i=0;i<17;i++)s+=(TR[v[i]]||+v[i]||0)*WT[i];s%=11;return v[8]===(s===10?'X':''+s)};
-const WM=/^(WBA|WBS|WBY|WBX|5UX|WMW|WDB|WDC|WDD|WDF|W1K|W1N|W1V|WMX|4JG|55S|WVW|WV1|WV2|WVG|3VW|1VW|WAU|WUA|WA1|TRU|WP0|WP1|W0L|W0V|WF0|VF1|VF3|VF7|VF8|VR1|VR3|VR7|VNK|VSS|VSK|VV1|TMB|TMA|TSM|TW0|UU1|SAL|SAJ|SHH|SHS|SB1|SJN|YV1|YV4|YS2|YS3|ZFA|ZAR|ZFF|ZAM|ZAC|XTA|XTT|XTB|XW[A-Z0-9]|X[4579][A-Z0-9]{1}|Z94|Z8[A-Z]|JT[A-Z0-9]|JN[A-Z0-9]|JH[A-Z0-9]|JM[A-Z0-9]|JF[A-Z0-9]|JS[A-Z0-9]|JA[A-Z0-9]|JMB|KMH|KM8|KMF|KMJ|KNA|KNB|KNC|KND|KNE|KL[A-Z0-9]|KPT|5YJ|7SA|L[A-Z0-9]{2}|1[A-Z0-9]{2}|2[A-Z0-9]{2}|3[A-Z0-9]{2}|4[A-Z0-9]{2}|5[A-Z0-9]{2}|MAL|MA3|NMT|NM0|NLH|NM4|8A[A-Z0-9]|9B[A-Z0-9])/;
-function cands(s,cf){const t=[],c=[],br=[],bad=[];const up=s.toUpperCase();for(let i=0;i<up.length;i++){let h=up[i];if(!/[A-Z0-9]/.test(h)){br.push(t.length);continue}h=h==='O'||h==='Q'?'0':h==='I'?'1':h;bad.push((h!==up[i]?1:0)+(/[a-z]/.test(s[i])?1:0));t.push(h);c.push(cf[i])}
-  const O=[],n=t.length;for(let i=0;i+17<=n;i++){const v=t.slice(i,i+17).join(''),dg=(v.match(/\d/g)||[]).length,al=17-dg;if(dg<5||al<2||!/\d{3}$/.test(v))continue;
-    const q=c.slice(i,i+17),av=q.reduce((a,b)=>a+b,0)/17,mn=Math.min(...q);if(av<.72)continue;const ck=chk(v),wm=WM.test(v),st=i===0||br.includes(i),en=i+17===n||br.includes(i+17);
-    const sc=av+mn*.5+(ck?1:0)+(wm?.8:0)+(st?.35:0)+(en?.35:0);const ib=br.filter(b=>b>i&&b<i+17).length,bd=bad.slice(i,i+17).reduce((a,b)=>a+b,0);if(ib>3||bd>5)continue;if(!ck&&(bd>2||ib>2))continue;if(!ck&&!wm&&!(st&&en&&!ib&&bd<2&&dg>6))continue;O.push({v,sc,av,mn,ck,wm,ex:st&&en})}return O}
+/* istehsalçı kodları. NA: ABŞ, Kanada, Meksika, Çin — orada 9-cu simvol yoxlama rəqəmidir, düz gəlməsə VIN sayılmır */
+const NA=/^([1-3][A-HJ-NPR-Z][A-Z0-9]|4[A-HJ-NPR-Z][A-Z0-9]|5[A-HJ-NPR-Z][A-Z0-9]|55S|7SA|7FA|7MM|L[A-HJ-NPR-Z][A-HJ-NPR-Z0-9])/;
+const WM=/^(WBA|WBS|WBY|WBX|WB1|WMW|WMA|WME|WDB|WDC|WDD|WDF|WDY|W1K|W1N|W1V|W1T|WMX|WVW|WV1|WV2|WV3|WVG|WAU|WUA|WA1|WAP|WP0|WP1|WJM|W0L|W0V|WF0|VF1|VF2|VF3|VF6|VF7|VF8|VF9|VR1|VR3|VR7|VNK|VNV|VSS|VSK|VSX|VS6|VS7|VWV|VV1|TMB|TMA|TMK|TSM|TSE|TRU|TW0|UU1|UU6|U5Y|U6Y|SAL|SAJ|SAD|SAR|SHH|SHS|SB1|SJN|SCA|SCB|SCC|SCF|SDB|YV1|YV2|YV3|YV4|YS2|YS3|YSM|YSR|Y6D|Y6L|ZFA|ZFF|ZAR|ZAM|ZAC|ZAS|ZHW|ZCF|ZLA|XTA|XTB|XTC|XTH|XTT|XTD|XTW|XUF|XUU|XW[78BEFZ]|XWN|XWV|XW0|X7L|X7M|X4X|X4E|X9F|X9L|X96|X89|X1M|XLR|XLB|XM[CGT]|Z94|Z8N|Z8T|Z8U|Z6F|Z7N|JT[A-Z0-9]|JN[A-Z0-9]|JH[A-Z0-9]|JM[A-Z0-9]|JF[12]|JS[A-Z0-9]|JA[A-Z0-9]|JB[A-Z0-9]|JD[A-Z0-9]|JW[A-Z0-9]|JK[A-Z0-9]|JYA|KMH|KM8|KMF|KMJ|KMT|KMU|KMC|KNA|KNB|KNC|KND|KNE|KNF|KNM|KLA|KLY|KL[1-8]|KPT|KPA|KPB|MAL|MAT|MA[13]|MBH|MEX|MM[BCTMS]|MNB|MNT|MR0|MR1|MR2|MRH|MPA|MP1|MHF|MHR|MDH|MZB|NMT|NM0|NM1|NM4|NLH|NLA|NLJ|NAA|NAS|NAP|XWP|RF[A-Z0-9]|RL[A-Z0-9]|PL1|8A[A-Z]|8AF|8AP|93[A-Z0-9]|94[A-Z0-9]|9B[A-Z]|AHT|AAV|ABM|ADM|AFA|6FP|6G1|6T1)/;
+/* sure: əminik; maybe: 17 simvollu ayrıca kod, istifadəçi özü təsdiqləməlidir */
+function cands(s,cf){const t=[],c=[],br=[],bad=[];const up=s.toUpperCase();for(let i=0;i<up.length;i++){let h=up[i];if(!/[A-Z0-9]/.test(h)){br.push(t.length);continue}const lo=/[a-z]/.test(s[i])&&!/[ovwxzsckup]/.test(s[i]);h=h==='O'||h==='Q'?'0':h==='I'?'1':h;bad.push((h!==up[i]?1:0)+(lo?1:0));t.push(h);c.push(cf?cf[i]:1)}
+  const O=[],n=t.length,all=t.join('');for(let i=0;i+17<=n;i++){const v=all.slice(i,i+17),dg=(v.match(/\d/g)||[]).length;if(dg<6||dg>15||!/\d{4}$/.test(v))continue;
+    const q=c.slice(i,i+17),av=q.reduce((a,b)=>a+b,0)/17,mn=Math.min(...q);if(av<.78)continue;
+    const ib=br.filter(b=>b>i&&b<i+17).length,bd=bad.slice(i,i+17).reduce((a,b)=>a+b,0),st=i===0||br.includes(i)||/V1N$/.test(all.slice(0,i)),en=i+17===n||br.includes(i+17);
+    const ck=chk(v),na=NA.test(v),wm=WM.test(v);let sure=false,may=false;
+    if(na){if(ck&&(st||en)&&ib<2&&bd<4)sure=true;else if(st&&en&&!ib&&bd<3)may=true}
+    else if(wm){if(ib<2&&bd<4&&(st||en)&&(st&&en||ck||bd<2))sure=true}
+    else if(st&&en&&!ib&&bd<2&&dg>6&&av>.9&&/[A-Z]/.test(v.slice(0,3))&&(v.match(/[A-Z]/g)||[]).length>3)may=true;
+    if(sure||may)O.push({v,sc:av+mn*.5+(sure?2:0)+(ck?.6:0)+(st?.3:0)+(en?.3:0)-ib*.3-bd*.1,av,mn,ck,wm:wm||na,sure,ex:st&&en,na})}return O}
 /* yoxlama rəqəmi məcburi olan maşınlarda (ABŞ, Kanada, Çin) bir oxşar simvolu düzəldir */
 const SM={'0':'D','D':'0','8':'B','B':'8','5':'S','S':'5','2':'Z','Z':'2','6':'G','G':'6','1':'L','L':'1','4':'A','A':'4','7':'T','T':'7','V':'Y','Y':'V','U':'V','M':'N','N':'M','E':'F','F':'E','C':'G'};
-function fix(o){if(o.ck||!/^[1-5L]/.test(o.v)||!o.ex)return o;let f=[];for(let i=0;i<17;i++){const s=SM[o.v[i]];if(!s)continue;const v=o.v.slice(0,i)+s+o.v.slice(i+1);if(chk(v)&&WM.test(v))f.push(v)}return f.length===1&&o.mn<.9?{...o,v:f[0],ck:true,fx:1}:o}
+function fix(o){if(o.sure||!o.na||!o.ex||o.mn>=.9)return o;const f=[];for(let i=0;i<17;i++){const s=SM[o.v[i]];if(!s)continue;const v=o.v.slice(0,i)+s+o.v.slice(i+1);if(chk(v)&&NA.test(v))f.push(v)}return f.length===1?{...o,v:f[0],ck:true,fx:1}:o}
 async function run(im,o){await init();const B=await detect(im,o.mx||960),L=[];
   B.sort((a,b)=>b.w/b.h-a.w/a.h);let O=[];const lim=o.lim||40;
   const go=async(b,rot)=>{const r=await read(crop(im,b,rot));O.push(...cands(r.s,r.cf));return r};
-  for(const b of B.slice(0,lim)){const vert=Math.abs(Math.sin(b.a))>.7;const r=await go(b,false);L.push({b,...r});if(vert||o.flip)await go(b,true);
-    if(O.some(x=>x.ck&&x.wm&&x.mn>.8))break}
-  if(!O.length){/* bir sətir iki hissəyə bölünübsə, birləşdir */const S=L.filter(l=>l.s.length>1).sort((a,b)=>a.b.x-b.b.x);for(const a of S)for(const b of S){if(a===b||b.b.x<=a.b.x)continue;const h=Math.min(a.b.h,b.b.h),gap=b.b.x-b.b.w/2-(a.b.x+a.b.w/2);if(Math.abs(a.b.y-b.b.y)<h*.6&&gap<h*2&&gap>-h)O.push(...cands(a.s+b.s,[...a.cf,...b.cf]))}}
+  for(const b of B.slice(0,lim)){const vert=Math.abs(Math.sin(b.a))>.7;const r=await go(b,false);L.push({b,...r});if((vert||o.flip)&&b.w/b.h>5&&b.w/b.h<26&&!/[A-Za-z0-9]{4}/.test(r.cf.length&&r.cf.reduce((a,c)=>a+c,0)/r.cf.length>.9?r.s:''))await go(b,true);
+    if(O.some(x=>x.sure&&x.ck&&x.mn>.8))break}
+  if(!O.some(x=>x.sure)){/* bir sətir iki hissəyə bölünübsə, birləşdir */const S=L.filter(l=>l.s.length>1).sort((a,b)=>a.b.x-b.b.x);for(const a of S)for(const b of S){if(a===b||b.b.x<=a.b.x)continue;const h=Math.min(a.b.h,b.b.h),gap=b.b.x-b.b.w/2-(a.b.x+a.b.w/2);if(Math.abs(a.b.y-b.b.y)<h*.6&&gap<h*2&&gap>-h)O.push(...cands(a.s+b.s,[...a.cf,...b.cf]).filter(x=>x.sure))}}
   O=O.map(fix).sort((a,b)=>b.sc-a.sc);return{best:O[0]||null,n:B.length,txt:o.dbg?L.map(l=>l.s):undefined}}
 let q=Promise.resolve();
-onmessage=e=>{const {id,im,o}=e.data;q=q.then(async()=>{try{if(!im){await init();postMessage({id,ok:1});return}postMessage({id,ok:1,r:await run(im,o||{})})}catch(x){postMessage({id,err:String(x&&x.message||x)})}})};
+onmessage=e=>{const {id,im,o}=e.data;if(o&&o.txt!=null){/* ştrix-kod mətni */const r=cands(o.txt).filter(x=>x.sure).sort((a,b)=>b.sc-a.sc)[0];postMessage({id,ok:1,r:{best:r||null}});return}q=q.then(async()=>{try{if(!im){await init();postMessage({id,ok:1});return}postMessage({id,ok:1,r:await run(im,o||{})})}catch(x){postMessage({id,err:String(x&&x.message||x)})}})};
