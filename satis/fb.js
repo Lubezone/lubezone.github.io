@@ -100,14 +100,20 @@
   const hsh=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
   function csKick(){clearTimeout(csT);csT=setTimeout(csRun,5000)}
   const CSV=5; /* müştəri məlumatının forması; dəyişəndə artır: hamısı yenidən yazılır, köhnə versiyalı pəncərə isə yazmır */
-  /* bir dəfəlik (sahib istədi, 24.12.2026): "… 5L (1L)" malları 5 litrlik qabla: ad "… 5L", maya və qiymət ×5, qalıq ÷5. Köhnə alış-satışlara dəyilmir */
-  const C5=/ 5L \(1L\)$/;
-  async function cv5(){const ids=Object.entries(LZ.products||{}).filter(([,p])=>p&&C5.test(p.n||'')).map(x=>x[0]);if(!ids.length)return false;
+  /* bir dəfəlik (sahib istədi, 24.12.2026): litrlə yazılan mallar qaba keçir: ad, maya və qiymət ×k, qalıq ÷k; u0 = köhnə ad və k. Köhnə alış-satışlara dəyilmir */
+  const C5=/ 5L \(1L\)$/,CK={pm1084:['RAVENOL OTC 20L (1)','RAVENOL OTC 20L',20],pm1295:['IDEMITSU 0W-20 1L','IDEMITSU 0W-20 4L',4],pm1296:['IDEMITSU 5W-30 1L','IDEMITSU 5W-30 4L',4],pm1297:['IDEMITSU 5W-40 1L','IDEMITSU 5W-40 4L',4],
+    pm1300:['G-ENERGY ACTIVE 5W-40 1L','G-ENERGY ACTIVE 5W-40 4L',4],pm1299:['G-ENERGY FAR EAST 5W-30 1L','G-ENERGY FAR EAST 5W-30 4L',4],pm1310:['G-ENERGY FAR EAST 0W-20 4L','G-ENERGY FAR EAST 0W-20 4L',4]};
+  const cvK=(id,p)=>{if(!p||p.u0)return null;if(C5.test(p.n||''))return [p.n.replace(C5,' 5L'),5];const c=CK[id];return c&&p.n===c[0]&&(c[0]!==c[1]||+p.cost<15)?[c[1],c[2]]:null};
+  async function cv5(){const ids=Object.entries(LZ.products||{}).filter(([id,p])=>cvK(id,p)).map(x=>x[0]);if(!ids.length)return false;
     await F.Fs.runTransaction(F.db,async t=>{const D=[];for(const k of ids)D.push(await t.get(F.Fs.doc(F.db,'products',k)));
-      for(const s of D){if(!s.exists())continue;const v={...s.data()};if(!C5.test(v.n||''))continue;
-        v.n=v.n.replace(C5,' 5L');v.p=r2((+v.p||0)*5);if(v.cost!=null)v.cost=r2(+v.cost*5);v.s=Math.round((+v.s||0)/5*1000)/1000;t.set(s.ref,v)}});return true}
+      for(const s of D){if(!s.exists())continue;const v={...s.data()},c=cvK(s.id,v);if(!c)continue;const k=c[1];
+        v.u0=v.n===c[0]?{n:'#',k:1}:{n:v.n,k};v.n=c[0];v.p=r2((+v.p||0)*k);if(v.cost!=null)v.cost=Math.round(+v.cost*k*1e4)/1e4;v.s=Math.round((+v.s||0)/k*1e4)/1e4;t.set(s.ref,v)}});return true}
+  /* mallar serverdən gələn kimi işləyir (müştəri sinxronunu gözləmir); nəticə ekranda yazılır */
+  let cvB=false,cvN=0;const cvMsg=(t,bad)=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:98;max-width:92vw;padding:12px 18px;border-radius:12px;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 6px 18px #0006;background:'+(bad?'#b3261e':'#0a7a45');document.body.appendChild(d);setTimeout(()=>d.remove(),bad?15000:7000)};
+  async function cvGo(){if(cvB||!F||cvN>3)return;const n=Object.entries(LZ.products||{}).filter(([id,p])=>cvK(id,p)).length;if(!n)return;cvB=true;cvN++;
+    try{await cv5();cvMsg(n+' yağın adı, mayası, qiyməti və qalığı litrdən qaba keçirildi')}catch(e){console.error('[fb] cv5',e);cvMsg('Yağlar dəyişmədi: '+(e.code||e.message)+'. İnterneti yoxlayın, proqramı yenidən açın.',true)}finally{cvB=false}}
   async function csRun(){if(csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
-    try{if(await cv5())return; /* dəyişəndən sonra yeni məlumatla təzədən işləyir */
+    try{if(cvB)return;
       /* bir dəfəlik düzəliş (sahib istədi, 23.12.2026): həcm "3.78 ML" yox, "3.78 L" */
       for(const [id,p] of Object.entries(LZ.products))if(p&&p.n==='AMSOIL EUROPEAN FS 5W-40 3.78 ML')await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n:'AMSOIL EUROPEAN FS 5W-40 3.78 L'});
       {const S0='PETRONAS SYNTIUM ',AD={pm1205:['3000 E 5W-40 4L','PRIME 5W-40 E 4L'],pm1206:['3000 E 5W-40 1L','PRIME 5W-40 E 1L'],pm1185:['HYBRID 0W-20 5L','7000 HYBRID 0W-20 5L']};
@@ -307,7 +313,7 @@
   authed.then(()=>{document.body?mtBtn():document.addEventListener('DOMContentLoaded',mtBtn)});
   const dbApi=f=>({
     collection:name=>({onSnapshot:(cb,err)=>f.Fs.onSnapshot(f.Fs.collection(f.db,name),{includeMetadataChanges:true},snap=>{
-      const docs=snap.docs.map(x=>{const [id,v]=dec(x.id,x.data());return {id,data:()=>v}});if(!snap.metadata.fromCache){const o={};docs.forEach(d=>o[d.id]=d.data());LZ[name]=o;csKick()}cb({metadata:{fromCache:snap.metadata.fromCache},docs})},e=>{console.error('[fb]',name,e);err&&err(e)})}),
+      const docs=snap.docs.map(x=>{const [id,v]=dec(x.id,x.data());return {id,data:()=>v}});if(!snap.metadata.fromCache){const o={};docs.forEach(d=>o[d.id]=d.data());LZ[name]=o;csKick();if(name==='products')setTimeout(cvGo,600)}cb({metadata:{fromCache:snap.metadata.fromCache},docs})},e=>{console.error('[fb]',name,e);err&&err(e)})}),
     doc:path=>{const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1),s=sid(id),ref=f.Fs.doc(f.db,c,s);
       return {set:o=>{let d=enc(o);if(s!==id)d={...d,_id:id};return wr(f.Fs.setDoc(ref,d))},delete:()=>wr(f.Fs.deleteDoc(ref))}}
   });
