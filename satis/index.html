@@ -511,7 +511,7 @@ input:not([type=checkbox]):not([type=radio]):hover,select:hover,textarea:hover{b
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 24.12.2026 · 365 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 24.12.2026 · 366 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -968,7 +968,7 @@ input:not([type=checkbox]):not([type=radio]):hover,select:hover,textarea:hover{b
   <h3 id="ciH" style="margin:0">Maşın məlumatı</h3>
   <form id="ciF" autocomplete="off"><div class="cied">
     <label>Marka<input id="ciMk" autocomplete="off"></label><label>Model<input id="ciMd" autocomplete="off"></label>
-    <label class="w">VIN kodu<input id="ciVin" maxlength="17" autocomplete="off" spellcheck="false"><small id="ciVH" class="note" style="margin:0"></small></label>
+    <label class="w">VIN kodu<span class="kmw"><input id="ciVin" maxlength="17" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;text-transform:uppercase"><button type="button" id="ciVinCam" class="vcam" aria-label="VIN kodunu kamera ilə skan et" title="Kamera ilə skan et"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></span><small id="ciVH" class="note" style="margin:0"></small></label>
     <label>Buraxılış ili<input id="ciYr" type="number" min="1950" max="2100" inputmode="numeric"></label><label>Müştərinin adı<input id="ciCn" autocomplete="off"></label>
     <label class="w">Telefon<input id="ciPh" type="tel" autocomplete="off"></label></div>
     <div class="row" style="gap:8px;margin-top:14px"><button class="pri" type="submit" style="flex:1">Yadda saxla</button><button type="button" id="ciX">Bağla</button></div></form>
@@ -1862,7 +1862,7 @@ $('vPl').addEventListener('input',svcHist);$('vPl').addEventListener('change',()
 $('vVin').addEventListener('input',vinChk);
 /* VIN-i kamera ilə skan: əvvəl ştrix-kod, olmasa Claude şəkildən oxuyur */
 const vinPick=t=>{const u=String(t||'').toUpperCase().replace(/[^A-Z0-9]/g,' ');const m1=u.replace(/\s/g,'').match(/[A-HJ-NPR-Z0-9]{17}/);const w=u.split(/\s+/).find(x=>/^[A-HJ-NPR-Z0-9]{17}$/.test(x));return w||(m1?m1[0]:'')};
-const vinSet=v=>{$('vVin').value=v;vinChk();$('vVin').dispatchEvent(new Event('input',{bubbles:true}));toast('VIN oxundu: '+v+' — yoxlayın')};
+let vcTo='vVin';const vinSet=v=>{$(vcTo).value=v;vinChk();$(vcTo).dispatchEvent(new Event('input',{bubbles:true}));toast('VIN oxundu: '+v+' — yoxlayın')};
 /* yazını telefonun özü oxuyur (vin/w.js); şəkil heç yerə göndərilmir */
 let vwW=null,vwN=0,vwP={},vwOk=false;
 const vwGo=(im,o)=>new Promise((ok,no)=>{if(!vwW){vwW=new Worker('vin/w.js?2');vwW.onmessage=e=>{const d=e.data,c=vwP[d.id];delete vwP[d.id];if(!c)return;if(d.err)c[1](Error(d.err));else{vwOk=true;c[0](d.r)}};vwW.onerror=()=>{for(const k in vwP)vwP[k][1](Error('worker'));vwP={};vwW=null}}
@@ -1892,7 +1892,7 @@ async function vcLoop(){const my=++vcR,v=$('vcV'),bd=vinBD();let er=0,seen={};vc
     catch(_){if(++er>3){if(live())vcSay('Oxumaq alınmadı. "Qaleriyadan seç" yoxlayın və ya VIN-i əllə yazın.');return}}
     await new Promise(r=>setTimeout(r,60))}}
 const vcGal=()=>{$('vVinG').value='';$('vVinG').click()};
-$('vVinCam').onclick=async()=>{
+const vcOpen=async to=>{vcTo=to;
   const t0=vcR;$('vcD').classList.add('on');vcSay('Kamera açılır…');
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){vcSay('Bu cihazda canlı kamera açılmır. Şəkil çəkin və ya qaleriyadan seçin.');return}
   let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}
@@ -1902,6 +1902,7 @@ $('vVinCam').onclick=async()=>{
   if(t0!==vcR||vcS!==st)return;
   try{const tr=st.getVideoTracks()[0],c=tr.getCapabilities&&tr.getCapabilities();if(c&&c.focusMode&&c.focusMode.includes('continuous'))tr.applyConstraints({advanced:[{focusMode:'continuous'}]}).catch(()=>{})}catch(_){}
   vcLoop()};
+$('vVinCam').onclick=()=>vcOpen('vVin');$('ciVinCam').onclick=e=>{e.preventDefault();vcOpen('ciVin')};
 $('vcGo').onclick=()=>{$('vVinF').value='';$('vVinF').click()};$('vcGa').onclick=vcGal;
 $('vcX').onclick=vcStop;$('vcD').addEventListener('keydown',e=>{if(e.key==='Escape')vcStop()});$('vcD').addEventListener('click',e=>{if(e.target.id==='vcD')vcStop()});
 const vcFile=async e=>{const f=e.target.files[0];if(!f)return;vcR++;if(vcS){vcS.getTracks().forEach(t=>t.stop());vcS=null;$('vcV').srcObject=null}
