@@ -511,7 +511,7 @@ input:not([type=checkbox]):not([type=radio]):hover,select:hover,textarea:hover{b
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 24.12.2026 · 366 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 24.12.2026 · 367 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -1957,8 +1957,9 @@ combo($('ciMk'),brandList,()=>$('ciMd').focus());
 combo($('ciMd'),()=>{const b=brandOf($('ciMk').value)||$('ciMk').value.trim(),M=carMem();return [...new Set([...(CARS[b]||[]),...(M[b]||[])])].sort((a,c)=>a.localeCompare(c,'az',{numeric:true}))},()=>$('ciVin').focus());
 $('ciVin').addEventListener('input',ciVU);$('ciX').onclick=ciClose;$('ciD').addEventListener('click',e=>{if(e.target.id==='ciD')ciClose()});$('ciD').addEventListener('keydown',e=>{if(e.key==='Escape')ciClose()});
 $('ciF').addEventListener('submit',async e=>{e.preventDefault();if(!ciPl)return;const pl=ciPl;
-  await save('cfg','car_'+pl,{t:Date.now(),mk:mkAl($('ciMk').value.trim()),md:$('ciMd').value.trim(),yr:$('ciYr').value?+$('ciYr').value:null,vin:vinN($('ciVin').value),cn:$('ciCn').value.trim(),ph:$('ciPh').value.trim()});
-  ciClose();carUI();toast('Maşın məlumatı saxlandı')});
+  const o0=carO(pl)||{},c0=carInf(pl,carVis(pl)),ls=(a,x,n)=>[...new Set([...(a||[]),x].filter(x=>x&&x!==n))].slice(-8);
+  await save('cfg','car_'+pl,{t:Date.now(),pc:ls(o0.pc,c0.cn,$('ciCn').value.trim()),pp:ls(o0.pp,c0.ph,$('ciPh').value.trim()),mk:mkAl($('ciMk').value.trim()),md:$('ciMd').value.trim(),yr:$('ciYr').value?+$('ciYr').value:null,vin:vinN($('ciVin').value),cn:$('ciCn').value.trim(),ph:$('ciPh').value.trim()});
+  ciClose();carAp(pl);render();toast('Maşın məlumatı saxlandı: tarixçədə də dəyişdi')});
 let cvOpen=null;
 function dimUpd(){const k=$('cvBk');if(k)k.hidden=![...document.querySelectorAll('#cres .tc.open,#tcL .tc.open,#tdL .tc.open,#ptb .pdet,#rlb .rlbox,#slb .qm.sel')].some(e=>e.offsetParent!==null)}
 ['ptb','rlb','slb'].forEach(id=>new MutationObserver(dimUpd).observe($(id),{childList:true,subtree:true,attributes:true,attributeFilter:['class']}));
@@ -2766,7 +2767,16 @@ function ntPanel(A){A=A||ntScan();delete $('ntP').dataset.dirty;const srt=L=>L.s
   $('ntP').innerHTML=ntOnly?`<h4 style="color:#e5483b">⚠ Tam bitib — oxşarında da qalıq yoxdur (${ZA.length})</h4>`+(ZA.length?ZA.map(x=>`<div class="nti"><b><a href="#" class="ntoP" data-ntp="${esc(x.id)}">${esc(pn(P[x.id]))}</a></b></div>`).join(''):'<div class="nte">Hazırda belə mal yoxdur.</div>'):`<h4>🔔 Bildirişlər</h4>`+(A.length?(ZA.length?`<h4 class="ntall" style="margin-top:6px;color:#e5483b">⚠ Tam bitib — oxşarında da qalıq yoxdur (${ZA.length})</h4>`+ZA.map(it).join(''):'')+(Z.length?`<h4 style="margin-top:6px">Bitən məhsullar (${Z.length})</h4>`+Z.map(it).join(''):'')+(O.length?`<h4 style="margin-top:6px">1 ədəd qalan məhsullar (${O.length})</h4>`+O.map(it).join(''):''):'<div class="nte">Hazırda bildiriş yoxdur.</div>')}
 $('ntB').addEventListener('click',e=>{e.stopPropagation();const p=$('ntP'),o=p.hidden;ntPos();if(o&&(p.dataset.dirty||ntOnly)){ntOnly=false;ntPanel()}p.hidden=!o;$('ntB').setAttribute('aria-expanded',o)});
 document.addEventListener('click',e=>{if(!e.target.closest('.ntw')&&!$('ntP').hidden){$('ntP').hidden=true;$('ntB').setAttribute('aria-expanded','false')}});
-function render(){if(typeof slMode!=='undefined'&&slMode==='list')setTimeout(slLUI,0);ntUI();uOpts();slUI();rlUI();todayUI();tcUI();cats();cartUI();pLists();if(curView==='prod')prodUI();repUI();head();svcOpts();svcTot();carUI();supUI();msUI();ctUI();nisUI();umUI();if(curView==='ks')ksUI();if(!$('rRows').contains(document.activeElement))rUI();drRestore()}
+/* "Maşın məlumatı → Yaz / dəyiş": yazılan məlumat həmin maşının bütün əvvəlki gəlişlərində də görünür (bazadakı köhnə qeydlər yenidən yazılmır).
+   Marka/model/il/VIN hamısına; ad və telefon yalnız boş olana və ya əvvəlki eyni müştəriyə; sonradan redaktə olunan gəlişə toxunmur */
+function carAp(only){const C=X.cfg||{},K=only?['car_'+only]:Object.keys(C).filter(k=>k.startsWith('car_')&&C[k]);if(!K.length)return;const G={};K.forEach(k=>{if(C[k])G[k.slice(4)]=[]});
+  for(const id in S){const s=S[id];if(s&&s.svc&&s.svc.plate){const g=G[normPl(s.svc.plate)];if(g)g.push(s)}}
+  for(const pl in G){const o=C['car_'+pl],L=G[pl].filter(s=>s.t<=o.t&&!(s.edited>o.t)).sort((a,b)=>b.t-a.t);if(!L.length)continue;
+    const nz=x=>String(x||'').trim().toLocaleLowerCase('az'),dz=x=>String(x||'').replace(/\D/g,'').slice(-9),pc=new Set((o.pc||[]).map(nz)),pp=new Set((o.pp||[]).map(dz)),a=L.find(s=>s.svc.cn),b=L.find(s=>s.svc.ph);if(a)pc.add(nz(a.svc.cn));if(b)pp.add(dz(b.svc.ph));
+    const ow=L.find(s=>s.svc.cn&&!pc.has(nz(s.svc.cn))&&nz(s.svc.cn)!==nz(o.cn)),ot=ow?ow.t:0;
+    for(const s of L){const v={...s.svc};if(o.mk||o.md){v.mk=o.mk||'';v.md=o.md||'';v.car=[o.mk,o.md].filter(Boolean).join(' ')}if(o.yr)v.yr=o.yr;if(o.vin)v.vin=o.vin;
+      const same=v.cn?pc.has(nz(v.cn))||nz(v.cn)===nz(o.cn):s.t>ot;if(o.cn&&same)v.cn=o.cn;if(o.ph&&same&&(!v.ph||pp.has(dz(v.ph))))v.ph=o.ph;s.svc=v}}}
+function render(){carAp();if(typeof slMode!=='undefined'&&slMode==='list')setTimeout(slLUI,0);ntUI();uOpts();slUI();rlUI();todayUI();tcUI();cats();cartUI();pLists();if(curView==='prod')prodUI();repUI();head();svcOpts();svcTot();carUI();supUI();msUI();ctUI();nisUI();umUI();if(curView==='ks')ksUI();if(!$('rRows').contains(document.activeElement))rUI();drRestore()}
 
 
 /* --- kassa --- */
