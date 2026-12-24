@@ -460,6 +460,21 @@ tr.det td{padding:0 0 12px;background:var(--card)}
 #v-sale .li .an{margin:2px 8px 0 0!important}#v-sale .li .lit{margin:2px 8px 0 0}#v-sale .li small.lm,#v-sale .li .lqw,#v-sale .li .lqw small{display:inline!important;white-space:nowrap}#v-sale .li small.lm{margin-right:8px}
 #v-sale .li .n{overflow-wrap:anywhere}#v-sale .li .lnn{display:block;font-weight:600}#v-sale .li .n .lneg{display:inline!important;margin-left:8px}
 }
+/* Servis: maşının xülasəsi və gəliş tarixçəsi */
+.cks{display:flex;flex-wrap:wrap;border:1.5px solid light-dark(#9fc4b8,#2f5a4d);border-radius:12px;overflow:hidden;background:light-dark(#f1f8f5,#12241f);margin:0 0 12px}
+.cks>div{flex:1 1 auto;padding:7px 14px;border-inline-end:1px solid light-dark(#c9ded6,#24463c);margin-inline-end:-1px;line-height:1.25}.cks span{display:block;font-size:13px;color:var(--mut)}.cks b{font:700 17px "Inter Tight",sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tch{gap:7px!important;margin-top:0!important}
+.tch .tc{border:2px solid light-dark(#0a7a5c,#2f9b7b);border-left-width:8px;border-radius:10px;background:light-dark(#f4fbf8,#10221c)}
+#cres .tcl:not(.tch){gap:7px}#cres .tcl:not(.tch) .tc{border:2px solid light-dark(#0a7a5c,#2f9b7b)}#v-svc #cres .tcl:not(.tch) .tc:not(.open)>button{min-height:44px;padding-top:4px;padding-bottom:4px}
+.tch .tc:first-child{border-color:#f0a800;background:light-dark(#fffaeb,#2a2410)}
+.tch .tc:hover{box-shadow:0 3px 12px rgba(0,60,45,.22)}
+#v-svc .tch .tc>button{display:flex;align-items:center;gap:12px;min-height:40px;padding:4px 10px 4px 8px}
+#v-svc .tch .tc>button>.pl{font-size:15px!important;line-height:1;padding:6px 0;border-radius:7px;background:light-dark(#0a7a5c,#2f9b7b);color:#fff;flex:0 0 96px;width:96px;min-width:0;text-align:center;align-self:center;margin:0}
+#v-svc #cres .cinfd>summary{min-height:38px;font-size:15px}
+#v-svc .tch .tc:first-child>button>.pl{background:#f0a800;color:#231a00}
+.tch .tc>button>.cr{flex:1 1 auto;min-width:0;display:flex;align-items:baseline;gap:4px 16px;font-size:15px;flex-wrap:wrap;line-height:1.3}.tch .vd{font:700 17px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}.tch .cr small{color:var(--ink);opacity:.8;font-weight:500;font-size:14.5px}
+.tch .tc>button>.tm{font-size:12.5px;padding:2px 8px}.tch .tc>button>.sm{flex:0 0 auto;font-size:17px;padding:3px 10px;min-width:92px;text-align:center}
+@media(max-width:640px){.cks>div{flex:1 1 30%;padding:6px 10px}.cks b{font-size:15px}.cks span{font-size:12px}#v-svc .tch .tc>button{flex-wrap:wrap;gap:4px 9px;padding:6px 8px}#v-svc #cres .tch .tc>button>.pl{order:1;flex:0 0 84px;width:84px;max-width:none;font-size:14px!important}#v-svc #cres .tch .tc>button>.sm{order:2;margin-left:auto;min-width:0;font-size:16px}#v-svc #cres .tch .tc>button>.cr{order:4;flex:1 0 100%;gap:0 10px}.tch .cr small{flex-basis:100%;font-size:14px}.tch .tc>button>.tm{display:none}.tch .vd{font-size:16px}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header><div class="wrap">
@@ -478,7 +493,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 24.12.2026 · 355 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 24.12.2026 · 356 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -1916,11 +1931,11 @@ function carUI0(){
   const kp=[['Gəliş sayı',L.length+' dəfə'],['İlk gəliş',fmtD(L[0][1].t)],['Son gəliş',fmtD(last.t)],['Son yürüş',koL(last.svc.ko)+km(last.svc.km,last.svc.ku)],['Növbəti dəyişmə',koL(last.svc.nko)+km(last.svc.next,nuOf(last.svc))],['Ümumi xərc',m(spent)]].filter(x=>x[1]!=='—'&&!/^(ODO|HEV) —$/.test(x[1])); /* boş yürüş xanası göstərilmir */
   const vis=L.map(([id,s],i)=>{
     const prev=i&&(L[i-1][1].svc.ku||'km')===(s.svc.ku||'km')?L[i-1][1].svc.km:null,diff=(s.svc.km&&prev)?s.svc.km-prev:null,op=id===cvOpen;
-    return `<div class="tc ${op?'open':''}" data-cv="${esc(id)}"><button type="button" aria-expanded="${op}"><span class="pl" style="font-size:18px">${ord(i+1)} gəliş</span>${LZB}<span class="cr">${fmtD(s.t)} · ${new Date(s.t).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'})}<small style="display:block;color:var(--mut);font-weight:400;font-size:14px">${s.svc.km?koL(s.svc.ko)+km(s.svc.km,s.svc.ku)+(diff!=null?' (əvvəlkindən +'+diff.toLocaleString('az-AZ')+' '+kuL(s.svc.ku)+')':'')+' · ':''}${esc(svGroups(s).map(g=>g[0]).join(', ')||'işçilik')}</small></span><span class="tm">${s.edited?'dəyişdirilib':''}</span><span class="sm">${m(s.total)}</span></button>
+    return `<div class="tc ${op?'open':''}" data-cv="${esc(id)}"><button type="button" aria-expanded="${op}"><span class="pl" style="font-size:18px">${ord(i+1)} gəliş</span>${LZB}<span class="cr"><b class="vd">${fmtD(s.t)}${s.imp?'':' · '+new Date(s.t).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'})}</b><small>${s.svc.km?koL(s.svc.ko)+km(s.svc.km,s.svc.ku)+(diff!=null?' (əvvəlkindən +'+diff.toLocaleString('az-AZ')+' '+kuL(s.svc.ku)+')':'')+' · ':''}${esc(svGroups(s).map(g=>g[0]).join(', ')||'işçilik')}</small></span><span class="tm">${s.edited?'dəyişdirilib':''}</span><span class="sm">${m(s.total)}</span></button>
     ${op?`<div class="tcb">${svQm(s)}${svInf(s)}${svActs(id)}</div>`:''}</div>`}).reverse().join('');
   $('cres').innerHTML=`<div class="row" style="margin:14px 0 10px;flex-wrap:wrap"><h3 style="margin:0">${esc(last.svc.plate)}${car?' · '+esc(car):''}</h3><button type="button" class="pri" data-new="${esc(last.svc.plate)}" data-car="${esc(car)}">+ Əlavə et (yeni qəbul)</button></div>
   ${carCard(keys[0],ci)}
-  <div class="kpi">${kp.map(([a,b])=>`<div><span>${a}</span><b style="font-size:22px">${b}</b></div>`).join('')}</div><p class="note" style="margin:12px 0 0">Gəlişin üzərinə basın: istifadə olunan məhsullar, qiymətlər və düymələr açılacaq.</p><div class="tcl">${vis}</div>`;
+  <div class="cks">${kp.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div><div class="tcl tch">${vis}</div>`;
 }
 document.body.insertAdjacentHTML('beforeend','<div id="cvBk" hidden></div>');
 let cqT=0;$('cq').addEventListener('input',()=>{carN=40;clearTimeout(cqT);cqT=setTimeout(carUI,200)});document.addEventListener('click',e=>{if(e.target.id==='carMore'){carN+=40;carUI()}});
