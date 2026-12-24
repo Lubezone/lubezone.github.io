@@ -184,7 +184,7 @@ const tabY = []; let tabN = false;
 let geriT = 0; const geriX = () => { if (Date.now() - geriT < 2500) return false; geriT = Date.now(); let d = $('geriM'); if (!d) { d = document.createElement('div'); d.id = 'geriM'; d.setAttribute('role', 'status'); d.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#10201c;color:#fff;border:1px solid #f4b400;padding:12px 18px;border-radius:12px;font-size:16px;z-index:999;white-space:nowrap'; d.textContent = 'Çıxmaq üçün bir də geriyə basın'; document.body.append(d); } d.hidden = false; clearTimeout(geriX.h); geriX.h = setTimeout(() => d.hidden = true, 2200); return true; };
 window.lzGeri = () => {
   if (!$('kil').hidden) return geriX();
-  if (avB || kNow || pOpen || cOpen || mOpen) { history.back(); return true; }
+  if (avK || avB || kNow || pOpen || cOpen || mOpen) { history.back(); return true; }
   if ($('vMain').hidden) return geriX();
   const c = document.querySelector('.bar .on')?.dataset.t;
   if (c === 'tCars' && carSel !== null) { history.back(); return true; }
@@ -509,7 +509,7 @@ async function openP(p) {
 }
 const hideP = () => { pOpen = null; $('pD').hidden = true; if (!cOpen) document.body.style.overflow = ''; };
 const closeP = () => { if (pOpen) history.back(); };
-window.addEventListener('popstate', () => { if (avB) { hideAv(); return; } if (kNow) { hideK(); return; } if (pOpen) { hideP(); return; } if (cOpen) { hideCar(); return; } if (mOpen) { hideM(); return; } if (carSel !== null) { carGo(null); return; } if (window.lzTrap) lzTrap(); });
+window.addEventListener('popstate', () => { if (avK) { hideCr(); return; } if (avB) { hideAv(); return; } if (kNow) { hideK(); return; } if (pOpen) { hideP(); return; } if (cOpen) { hideCar(); return; } if (mOpen) { hideM(); return; } if (carSel !== null) { carGo(null); return; } if (window.lzTrap) lzTrap(); });
 $('prods').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) openP(SHOWN[+b.dataset.p]); });
 $('pX').onclick = closeP; $('pD').addEventListener('click', e => { if (e.target.id === 'pD') closeP(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (kNow) closeK(); else if (pOpen) closeP(); else { closeCar(); closeM(); } menuOff(); } });
@@ -578,10 +578,30 @@ function avBig() { const src = avBs(); if (!src) { $('avF').click(); return; } l
   d.querySelector('img').src = src; d.hidden = false; $('avBx').focus(); if (!avB) { avB = true; history.pushState({ a: 1 }, ''); } }
 const hideAv = () => { avB = false; if ($('avBg')) $('avBg').hidden = true; };
 $('avF').onchange = async () => { const f = $('avF').files[0]; $('avF').value = ''; if (!f) return; const er = $('avE'); if (er) er.hidden = true;
-  try { const im = await createImageBitmap(f), S = Math.min(im.width, im.height), c = document.createElement('canvas'); c.width = c.height = 320; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 320, 320); g.drawImage(im, (im.width - S) / 2, (im.height - S) / 2, S, S, 0, 0, 320, 320); localStorage.setItem('lzAv_' + USER.uid, c.toDataURL('image/jpeg', .85));
-    try { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), d = document.createElement('canvas'); d.width = Math.round(im.width * k); d.height = Math.round(im.height * k); const q = d.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, d.width, d.height); q.drawImage(im, 0, 0, d.width, d.height); localStorage.setItem('lzAvB_' + USER.uid, d.toDataURL('image/jpeg', .85)); } catch (x) { localStorage.removeItem('lzAvB_' + USER.uid); }
+  try { avCrop(await createImageBitmap(f)); } catch (x) { if (er) { er.textContent = 'Şəkil açılmadı. Başqa şəkil seçin.'; er.hidden = false; } } };
+/* seçilən şəkli yumru çərçivəyə yerləşdirmək: barmaqla sürüşdür, iki barmaqla və ya xətlə böyüt */
+let avK = null;
+const avPut = () => { const k = avK, w = k.im.width * k.b * k.z, h = k.im.height * k.b * k.z, R = k.D / 2; k.x = Math.max(R - w / 2, Math.min(w / 2 - R, k.x)); k.y = Math.max(R - h / 2, Math.min(h / 2 - R, k.y));
+  k.c.style.width = w + 'px'; k.c.style.height = h + 'px'; k.c.style.transform = `translate(calc(-50% + ${k.x}px),calc(-50% + ${k.y}px))`; $('avZ').value = k.z; };
+const avZm = z => { const k = avK, n = Math.max(1, Math.min(5, z)); k.x *= n / k.z; k.y *= n / k.z; k.z = n; avPut(); };
+function avCrop(im) { let d = $('avC');
+  if (!d) { d = document.createElement('div'); d.id = 'avC'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Şəkli yerləşdir'); d.innerHTML = '<div id="avS"><div id="avO"></div></div><div id="avP"><p>Şəkli barmağınızla sürüşdürün</p><input type="range" id="avZ" min="1" max="5" step="0.01" aria-label="Böyüt"><div><button type="button" class="ghost" id="avCx">Ləğv et</button><button type="button" class="pri" id="avCs">Yadda saxla</button></div></div>'; document.body.append(d);
+    const P = new Map(), st = $('avS'), ds = () => { const [a, b] = [...P.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+    st.addEventListener('pointerdown', e => { try { st.setPointerCapture(e.pointerId); } catch (x) { } P.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
+    st.addEventListener('pointermove', e => { const q = P.get(e.pointerId); if (!q || !avK) return; const d0 = P.size === 2 ? ds() : 0, n = P.size; avK.x += (e.clientX - q.x) / n; avK.y += (e.clientY - q.y) / n; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (d0) avZm(avK.z * ds() / d0); else avPut(); });
+    ['pointerup', 'pointercancel'].forEach(t => st.addEventListener(t, e => P.delete(e.pointerId)));
+    st.addEventListener('wheel', e => { e.preventDefault(); if (avK) avZm(avK.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
+    $('avZ').oninput = () => { if (avK) avZm(+$('avZ').value); }; $('avCx').onclick = () => history.back(); $('avCs').onclick = avSave; }
+  d.hidden = false; const st = $('avS'), D = Math.round(Math.min(st.clientWidth * .86, st.clientHeight * .86, 420)), k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+  const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); st.querySelector('canvas')?.remove(); st.prepend(c); $('avO').style.width = $('avO').style.height = D + 'px';
+  const first = !avK; avK = { im: { width: c.width, height: c.height }, c, D, b: D / Math.min(c.width, c.height), z: 1, x: 0, y: 0 }; avPut(); if (first) history.pushState({ c: 1 }, ''); }
+const hideCr = () => { avK = null; $('avC').hidden = true; };
+function avSave() { const k = avK; if (!k) return; const er = $('avE'), f = k.b * k.z, S = k.D / f, sx = k.im.width / 2 - (k.x + k.D / 2) / f, sy = k.im.height / 2 - (k.y + k.D / 2) / f;
+  const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
+  try { const c = mk(320, 320); c.getContext('2d').drawImage(k.c, sx, sy, S, S, 0, 0, 320, 320); localStorage.removeItem('lzAvB_' + USER.uid); localStorage.setItem('lzAv_' + USER.uid, c.toDataURL('image/jpeg', .85));
+    try { const r = Math.min(1, 1280 / Math.max(k.im.width, k.im.height)), d = mk(Math.round(k.im.width * r), Math.round(k.im.height * r)); d.getContext('2d').drawImage(k.c, 0, 0, d.width, d.height); localStorage.setItem('lzAvB_' + USER.uid, d.toDataURL('image/jpeg', .85)); } catch (x) { }
     avDraw(); if (avB) avBig(); }
-  catch (x) { if (er) { er.textContent = 'Şəkil açılmadı. Başqa şəkil seçin.'; er.hidden = false; } } };
+  catch (x) { if (er) { er.textContent = 'Şəkil yadda saxlanmadı.'; er.hidden = false; } } history.back(); }
 let mOpen = '', kmCar = null;
 function openM(k, in_) { // in_ = açıq pəncərənin içində keçid (profildən)
   const reg = ME && ME.st !== 'redd';
