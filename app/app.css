@@ -152,3 +152,4 @@ button.pr{width:100%;text-align:left;min-height:0}
 /* basliq bir setirde */
 .hero>div{min-width:0;width:100%}.hero h2{white-space:nowrap;text-wrap:nowrap;letter-spacing:-.01em;font-size:clamp(12px,calc((min(100vw,520px) - 132px)/15.6),22px)}
 @media(min-height:780px){.hero h2{font-size:clamp(14px,calc((min(100vw,520px) - 68px)/15.6),26px)}}
+#avQ[hidden]{display:none}#avQ b{display:block;margin-bottom:8px}.av.big{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none;touch-action:manipulation}.av.big img{pointer-events:none}

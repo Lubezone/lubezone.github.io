@@ -562,7 +562,12 @@ const carList = () => { $('mInfo').innerHTML = CARS.map((c, i) => `<div class="c
 const avGet = () => { try { return localStorage.getItem('lzAv_' + USER.uid) || ''; } catch (e) { return ''; } };
 const avIn = b => { const t = String(USER.displayName || USER.email || '?').trim().charAt(0).toLocaleUpperCase('az'), src = avGet() || (/^https:\/\//.test(USER.photoURL || '') ? USER.photoURL : ''); b.textContent = t;
   if (src) { const im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onload = () => b.replaceChildren(im); im.src = src; } };
-const avDraw = () => { document.querySelectorAll('.av').forEach(avIn); const x = $('avX'); if (x) x.hidden = !avGet(); };
+const avDraw = () => { document.querySelectorAll('.av').forEach(avIn); const x = $('avQ'); if (x) x.hidden = true; };
+/* profil şəklini basıb saxlayanda "Şəkil silinsin?" sualı çıxır (adi basış şəkil seçir) */
+let avT = 0, avL = 0;
+$('mInfo').addEventListener('pointerdown', e => { if (!e.target.closest('.av.big')) return; clearTimeout(avT); avL = 0; if (avGet()) avT = setTimeout(() => { avL = Date.now(); if ($('avQ')) $('avQ').hidden = false; if (navigator.vibrate) navigator.vibrate(30); }, 600); });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('mInfo').addEventListener(t, () => { clearTimeout(avT); if (avL) avL = Date.now(); }));
+$('mInfo').addEventListener('contextmenu', e => { if (e.target.closest('.av.big')) e.preventDefault(); });
 $('bAv').onclick = () => openM('prof');
 $('avF').onchange = async () => { const f = $('avF').files[0]; $('avF').value = ''; if (!f) return; const er = $('avE'); if (er) er.hidden = true;
   try { const im = await createImageBitmap(f), S = Math.min(im.width, im.height), c = document.createElement('canvas'); c.width = c.height = 320; const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 320, 320); g.drawImage(im, (im.width - S) / 2, (im.height - S) / 2, S, S, 0, 0, 320, 320); localStorage.setItem('lzAv_' + USER.uid, c.toDataURL('image/jpeg', .85)); avDraw(); }
@@ -573,7 +578,7 @@ function openM(k, in_) { // in_ = açıq pəncərənin içində keçid (profild�
   if (k !== 'prof' && k !== 'rem' && k !== 'kmp' && k !== 'pin' && k !== 'km' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); if (!$('fReq').hidden) $('inPhone').focus(); return; }
   mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım', rem: 'Bildirişlər', kmp: 'Kampaniyalar', km: 'İndiki yürüş', pin: 'PIN və barmaq izi' }[k]; if (k === 'pin') pinDraw();
   if (k === 'km') { const d = due(kmCar); $('mInfo').innerHTML = `<form id="fKm" class="login" novalidate><p class="mut">${esc(d.plate)}: spidometrdə yazılan rəqəm. Son servisdə ${fmtKm(d.v.km, d.v.ku)} idi.</p><label for="inKm">Yürüş, ${d.v.ku === 'mi' ? 'mil' : 'km'}</label><input id="inKm" type="text" inputmode="numeric" autocomplete="off" maxlength="9"><p class="err" id="eKm" hidden></p><button class="pri" type="submit">Yadda saxla</button></form>`; } if (k === 'rem') remDraw();
-  if (k === 'prof') { const row = (l, v, k) => `<div class="w${k ? ' wed' : ''}"${k === 'ad' ? ' id="adR"' : ''}><span>${l}</span>${k ? `<button type="button" class="edb" data-ed="${k}" aria-label="${l}: dəyiş">✏️</button>` : ''}${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="avb"><button type="button" class="av big" data-av aria-label="Profil şəklini dəyiş"></button><div><button type="button" class="lnk" id="avX" hidden>Şəkli sil</button></div></div><p class="err" id="avE" hidden></p><div class="cg">${row('Ad', USER.displayName, 'ad')}${row('E-poçt', USER.email)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '', 'phone')}</div>`; avDraw(); }
+  if (k === 'prof') { const row = (l, v, k) => `<div class="w${k ? ' wed' : ''}"${k === 'ad' ? ' id="adR"' : ''}><span>${l}</span>${k ? `<button type="button" class="edb" data-ed="${k}" aria-label="${l}: dəyiş">✏️</button>` : ''}${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="avb"><button type="button" class="av big" data-av aria-label="Profil şəklini dəyiş"></button><div><div id="avQ" hidden><b>Şəkil silinsin?</b> <button type="button" class="ghost" id="avX">Sil</button> <button type="button" class="ghost" id="avN">Yox</button></div></div></div><p class="err" id="avE" hidden></p><div class="cg">${row('Ad', USER.displayName, 'ad')}${row('E-poçt', USER.email)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '', 'phone')}</div>`; avDraw(); }
   if (k === 'phone') { $('mInfo').innerHTML = `<p class="mut">İndiki nömrə: <b>${esc(nice(ME.ph))}</b></p>`; $('mForm').append($('fReq')); $('fReq').hidden = false; }
   if (k === 'kmp') $('mInfo').innerHTML = KMP.map((x, i) => `<button type="button" class="pr" data-kmp="${i}"><div><div class="n">${esc(x.t)}</div>${x.u ? `<small>${kFmt(x.u)} tarixinədək</small>` : ''}</div><div class="r">›</div></button>`).join('') || '<p class="mut">Hazırda kampaniya yoxdur.</p>';
   if (k === 'cars') { carList(); $('mForm').append($('fPl')); $('fPl').hidden = false; $('ePl').hidden = true; }
@@ -604,7 +609,7 @@ $('mInfo').addEventListener('click', e => { const pb = e.target.closest('[data-p
   const kb = e.target.closest('[data-kmp]'); if (kb) { kShow(KMP[+kb.dataset.kmp]); return; }
   const ko = e.target.closest('[data-koff]'); if (ko) { try { ko.dataset.koff === '1' ? localStorage.setItem('lzKmpOff', '1') : localStorage.removeItem('lzKmpOff'); } catch (x) { } kSub(); remDraw(); return; }
   const rb = e.target.closest('[data-rem]'); if (rb) { rb.disabled = true; remSet(rb.dataset.rem === '1'); return; }
-  if (e.target.closest('[data-av]')) { $('avF').click(); return; } if (e.target.closest('#avX')) { localStorage.removeItem('lzAv_' + USER.uid); avDraw(); return; }
+  if (e.target.closest('[data-av]')) { if (Date.now() - avL < 500) return; $('avF').click(); return; } if (e.target.closest('#avN')) { $('avQ').hidden = true; return; } if (e.target.closest('#avX')) { localStorage.removeItem('lzAv_' + USER.uid); avDraw(); return; }
   const b = e.target.closest('[data-rm]'); if (!b) return; const pl = normPl(CARS[+b.dataset.rm].plate || CARS[+b.dataset.rm].id);
   setHid([...new Set([...hidPl(), pl])]); drawCars(CARS.filter((_, i) => i !== +b.dataset.rm)); });
 /* sahib: satış proqramı və ya müştəri görünüşü */
