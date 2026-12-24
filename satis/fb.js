@@ -112,6 +112,13 @@
   let cvB=false,cvN=0;const cvMsg=(t,bad)=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:98;max-width:92vw;padding:12px 18px;border-radius:12px;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 6px 18px #0006;background:'+(bad?'#b3261e':'#0a7a45');document.body.appendChild(d);setTimeout(()=>d.remove(),bad?15000:7000)};
   async function cvGo(){if(cvB||!F||cvN>3)return;const n=Object.entries(LZ.products||{}).filter(([id,p])=>cvK(id,p)).length;if(!n)return;cvB=true;cvN++;
     try{await cv5();cvMsg(n+' yağın adı, mayası, qiyməti və qalığı litrdən qaba keçirildi')}catch(e){console.error('[fb] cv5',e);cvMsg('Yağlar dəyişmədi: '+(e.code||e.message)+'. İnterneti yoxlayın, proqramı yenidən açın.',true)}finally{cvB=false}}
+  /* bir dəfəlik (sahib rəfdə saydı, 24.12.2026): G-ENERGY FAR EAST 0W-20 4L 3 → 2 */
+  let fxB=false;async function fxGo(){const p=(LZ.products||{}).pm1310;if(fxB||!F||!p||!p.u0||Math.abs(+p.s-3)>1e-6)return;fxB=true;
+    try{await F.Fs.runTransaction(F.db,async t=>{const a=F.Fs.doc(F.db,'products','pm1310'),b=F.Fs.doc(F.db,'sales','adj_pm1310_2412'),x=await t.get(a),y=await t.get(b);if(!x.exists()||y.exists())return;const v=x.data();if(!v.u0||Math.abs(+v.s-3)>1e-6)return;
+      t.set(b,{t:Date.now(),adj:true,why:'Sayım fərqi',note:'Rəfdə 2 qab sayıldı',items:[{id:'pm1310',n:v.n,q:1,p:0,c:v.cost==null?null:+v.cost}],sub:0,d:0,total:0,pay:'—'});t.set(a,{...v,s:2})});cvMsg('G-ENERGY FAR EAST 0W-20 4L: qalıq 2 edildi')}catch(e){console.error('[fb] fx',e)}}
+  /* market botu (Chrome əlavəsi) üçün: yağların qalığı və mayası yalnız bu kompüterin yaddaşında saxlanır */
+  let boT=0;function botOut(){clearTimeout(boT);boT=setTimeout(()=>{try{if(NAT||!LZ.products||!LZ.purchases)return;const Lc={};for(const u of Object.values(LZ.purchases).sort((a,b)=>a.t-b.t)){if(u.ret)continue;for(const i of u.items||[]){const p=LZ.products[i.id];if(!p||!(+i.cost>0))continue;const k=p.u0&&i.n===p.u0.n?+p.u0.k||1:C5.test(i.n||'')&&!C5.test(p.n||'')?5:1;Lc[i.id]=+i.cost*k}}
+    const o={};for(const [id,p] of Object.entries(LZ.products))if(p&&/ühərrik yağ/.test(p.c||''))o[id]=[p.n,+p.s||0,+p.p||0,+p.cost||0,Lc[id]||0];localStorage.setItem('lz_bot',JSON.stringify({t:Date.now(),p:o}))}catch(e){}},1500)}
   async function csRun(){if(csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
     try{if(cvB)return;
       /* bir dəfəlik düzəliş (sahib istədi, 23.12.2026): həcm "3.78 ML" yox, "3.78 L" */
@@ -313,7 +320,7 @@
   authed.then(()=>{document.body?mtBtn():document.addEventListener('DOMContentLoaded',mtBtn)});
   const dbApi=f=>({
     collection:name=>({onSnapshot:(cb,err)=>f.Fs.onSnapshot(f.Fs.collection(f.db,name),{includeMetadataChanges:true},snap=>{
-      const docs=snap.docs.map(x=>{const [id,v]=dec(x.id,x.data());return {id,data:()=>v}});if(!snap.metadata.fromCache){const o={};docs.forEach(d=>o[d.id]=d.data());LZ[name]=o;csKick();if(name==='products')setTimeout(cvGo,600)}cb({metadata:{fromCache:snap.metadata.fromCache},docs})},e=>{console.error('[fb]',name,e);err&&err(e)})}),
+      const docs=snap.docs.map(x=>{const [id,v]=dec(x.id,x.data());return {id,data:()=>v}});if(!snap.metadata.fromCache){const o={};docs.forEach(d=>o[d.id]=d.data());LZ[name]=o;csKick();if(name==='products'){setTimeout(cvGo,600);setTimeout(fxGo,4000)}if(name==='products'||name==='purchases')botOut()}cb({metadata:{fromCache:snap.metadata.fromCache},docs})},e=>{console.error('[fb]',name,e);err&&err(e)})}),
     doc:path=>{const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1),s=sid(id),ref=f.Fs.doc(f.db,c,s);
       return {set:o=>{let d=enc(o);if(s!==id)d={...d,_id:id};return wr(f.Fs.setDoc(ref,d))},delete:()=>wr(f.Fs.deleteDoc(ref))}}
   });
