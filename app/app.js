@@ -582,19 +582,19 @@ function avBig() { const src = avBs(); if (!src) { $('avF').click(); return; } l
 const hideAv = () => { avB = false; if ($('avBg')) $('avBg').hidden = true; };
 $('avF').onchange = async () => { const f = $('avF').files[0]; $('avF').value = ''; if (!f) return; const er = $('avE'); if (er) er.hidden = true;
   try { avCrop(await createImageBitmap(f)); } catch (x) { if (er) { er.textContent = 'Şəkil açılmadı. Başqa şəkil seçin.'; er.hidden = false; } } };
-/* seçilən şəkli yumru çərçivəyə yerləşdirmək: barmaqla sürüşdür, iki barmaqla və ya xətlə böyüt */
+/* seçilən şəkli yumru çərçivəyə yerləşdirmək: barmaqla sürüşdür, iki barmaqla böyüt */
 let avK = null;
 const avPut = () => { const k = avK, w = k.im.width * k.b * k.z, h = k.im.height * k.b * k.z, R = k.D / 2; k.x = Math.max(R - w / 2, Math.min(w / 2 - R, k.x)); k.y = Math.max(R - h / 2, Math.min(h / 2 - R, k.y));
-  k.c.style.width = w + 'px'; k.c.style.height = h + 'px'; k.c.style.transform = `translate(calc(-50% + ${k.x}px),calc(-50% + ${k.y}px))`; $('avZ').value = k.z; };
+  k.c.style.width = w + 'px'; k.c.style.height = h + 'px'; k.c.style.transform = `translate(calc(-50% + ${k.x}px),calc(-50% + ${k.y}px))`; };
 const avZm = z => { const k = avK, n = Math.max(1, Math.min(5, z)); k.x *= n / k.z; k.y *= n / k.z; k.z = n; avPut(); };
 function avCrop(im) { let d = $('avC');
-  if (!d) { d = document.createElement('div'); d.id = 'avC'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Şəkli yerləşdir'); d.innerHTML = '<div id="avH"><button type="button" class="ghost" id="avCx">Ləğv et</button><button type="button" class="pri" id="avCs">✓ Yadda saxla</button></div><div id="avS"><div id="avO"></div></div><div id="avP"><p>Şəkli barmağınızla sürüşdürün<br><small>Bu şəkli Lubezone servisi də görəcək</small></p><input type="range" id="avZ" min="1" max="5" step="0.01" aria-label="Böyüt"></div>'; document.body.append(d);
+  if (!d) { d = document.createElement('div'); d.id = 'avC'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Şəkli yerləşdir'); d.innerHTML = '<div id="avS"><div id="avO"></div></div><button type="button" id="avCx" aria-label="Ləğv et">✕</button><button type="button" id="avCs">Hazır</button><small id="avP">Şəkli sürüşdürün. Onu servis də görəcək.</small>'; document.body.append(d);
     const P = new Map(), st = $('avS'), ds = () => { const [a, b] = [...P.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
     st.addEventListener('pointerdown', e => { try { st.setPointerCapture(e.pointerId); } catch (x) { } P.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
     st.addEventListener('pointermove', e => { const q = P.get(e.pointerId); if (!q || !avK) return; const d0 = P.size === 2 ? ds() : 0, n = P.size; avK.x += (e.clientX - q.x) / n; avK.y += (e.clientY - q.y) / n; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (d0) avZm(avK.z * ds() / d0); else avPut(); });
     ['pointerup', 'pointercancel'].forEach(t => st.addEventListener(t, e => P.delete(e.pointerId)));
     st.addEventListener('wheel', e => { e.preventDefault(); if (avK) avZm(avK.z * (e.deltaY < 0 ? 1.08 : 1 / 1.08)); }, { passive: false });
-    $('avZ').oninput = () => { if (avK) avZm(+$('avZ').value); }; $('avCx').onclick = () => history.back(); $('avCs').onclick = avSave; }
+    $('avCx').onclick = () => history.back(); $('avCs').onclick = avSave; }
   d.hidden = false; const st = $('avS'), D = Math.round(Math.min(st.clientWidth * .86, st.clientHeight * .86, 420)), k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); st.querySelector('canvas')?.remove(); st.prepend(c); $('avO').style.width = $('avO').style.height = D + 'px';
   const first = !avK; avK = { im: { width: c.width, height: c.height }, c, D, b: D / Math.min(c.width, c.height), z: 1, x: 0, y: 0 }; avPut(); if (first) history.pushState({ c: 1 }, ''); }
