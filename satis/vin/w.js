@@ -49,7 +49,7 @@ function cands(s,cf){const t=[],c=[],br=[],bad=[];const up=s.toUpperCase();for(l
     const ck=chk(v),na=NA.test(v),wm=WM.test(v);let sure=false,may=false;
     if(na){if(ck&&(st||en)&&ib<2&&bd<4)sure=true;else if(st&&en&&!ib&&bd<3)may=true}
     else if(wm){if(ib<2&&bd<4&&(st||en)&&(st&&en||ck||bd<2))sure=true}
-    else if(st&&en&&!ib&&bd<2&&dg>6&&av>.9&&/[A-Z]/.test(v.slice(0,3))&&(v.match(/[A-Z]/g)||[]).length>3)may=true;
+    else if(st&&en&&!ib&&bd<2&&!/[A-Z]{6}/.test(v)&&dg>6&&av>.9&&/[A-Z]/.test(v.slice(0,3))&&(v.match(/[A-Z]/g)||[]).length>3)may=true;
     if(sure||may)O.push({v,sc:av+mn*.5+(sure?2:0)+(ck?.6:0)+(st?.3:0)+(en?.3:0)-ib*.3-bd*.1,av,mn,ck,wm:wm||na,sure,ex:st&&en,na})}return O}
 /* yoxlama rəqəmi məcburi olan maşınlarda (ABŞ, Kanada, Çin) bir oxşar simvolu düzəldir */
 const SM={'0':'D','D':'0','8':'B','B':'8','5':'S','S':'5','2':'Z','Z':'2','6':'G','G':'6','1':'L','L':'1','4':'A','A':'4','7':'T','T':'7','V':'Y','Y':'V','U':'V','M':'N','N':'M','E':'F','F':'E','C':'G'};
@@ -71,7 +71,7 @@ async function pass(im,o,O){const B=await detect(im,o.mx||960);let L=[],vert=0,s
   return{n:B.length,vert,sc,L}}
 async function run(im,o){await init();const O=[],J=turn(im,o.rot||0,o.bx),r=await pass(J,o,O);return{best:pick(O),like:O.length>0||r.L.some(l=>LIKE(l.s)),n:r.n,vert:r.vert,sc:r.sc,txt:o.dbg?r.L.map(l=>l.s):undefined}}
 /* qaleriya şəkli: əvvəl olduğu kimi, sonra çevirərək, sonra hissə-hissə yaxınlaşdıraraq */
-async function photo(im,o,say){await init();const O=[],R={};let i=0;const log=[];const go=async(rot,mx,bx)=>{say(++i);const r=await pass(turn(im,rot,bx),{mx},O);log.push([rot,mx,!!bx,r.n,r.vert,r.sc]);if(!bx)R[rot]=Math.max(R[rot]||0,r.sc);const t=pick(O);return t&&t.sure?t:null;},M=[1536,960];
+async function photo(im,o,say){await init();const O=[],R={};let i=0;const log=[];const T0=Date.now();const go=async(rot,mx,bx)=>{if(i>5&&Date.now()-T0>25e3)return null;say(++i);const r=await pass(turn(im,rot,bx),{mx},O);log.push([rot,mx,!!bx,r.n,r.vert,r.sc]);if(!bx)R[rot]=Math.max(R[rot]||0,r.sc);const t=pick(O);return t&&t.sure?t:null;},M=[1536,960];
   let t;const f=await (async()=>{let r=await pass(im,{mx:960},O);say(++i);R[0]=r.sc;log.push([0,960,false,r.n,r.vert,r.sc]);return r})();t=pick(O);if(t&&t.sure)return{best:t,log};
   if((t=await go(0,1536)))return{best:t,log};
   const side=f.vert>=2?[90,270]:[180,90,270];for(const d of side)if((t=await go(d,1536)))return{best:t,log};
