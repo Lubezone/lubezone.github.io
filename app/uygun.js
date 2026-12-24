@@ -26,7 +26,12 @@
   const find = (S, n) => { const u = nm(n) + ' '; let k = Object.keys(S).filter(x => u.startsWith(x + ' ')).sort((a, b) => b.length - a.length)[0]; if (k) return k; if (mem.has(u)) return mem.get(u);
     const w = wd(n).filter(x => !GEN.test(x)), v = w.find(x => /^\d{1,2}W\d\d$/.test(x)); k = ''; if (v && w.length > (w[0] === 'AMSOIL' ? 2 : 1)) { const C = Object.keys(S).filter(x => { const t = new Set(wd(x)); return w.every(y => t.has(y)); }); const q = new Set(C.map(x => sig(S[x]))); if (C.length && q.size === 1) k = C[0]; }
     mem.set(u, k); return k; };
-  const spec = (S, n) => { const k = find(S, n); if (!k) return null; const s = S[k], a = [s.st, s.ap, s.rc].join('; '); return { k, v: vis(k) || vis(n), c: cl([s.st, s.ap].join('; ')), t: tk(a) }; };
+  const one = (S, k, n) => { const s = S[k]; return { k, v: vis(k) || vis(n), c: cl([s.st, s.ap].join('; ')), t: tk([s.st, s.ap, s.rc].join('; ')) }; };
+  /* ad tam yazılmayıb ("RAVENOL 0W-20") və bir neçə yağa uyğundursa: yalnız onların hamısında olan tələblər götürülür */
+  const amb = new Map(), some = (S, n) => { const u = nm(n); if (amb.has(u)) return amb.get(u); const w = wd(n).filter(x => !GEN.test(x)); let r = null;
+    if (w.length > 1 && w[0] !== 'AMSOIL' && w.some(x => /^\d{1,2}W\d\d$/.test(x))) { const C = Object.keys(S).filter(x => { const t = new Set(wd(x)); return w.every(y => t.has(y)); }).map(k => one(S, k, n)); if (C.length > 1) { const all = q => new Set([...C[0][q]].filter(x => C.every(o => o[q].has(x)))); r = { k: '', v: vis(n), c: all('c'), t: all('t') }; if (!r.c.size) r = null; } }
+    amb.set(u, r); return r; };
+  const spec = (S, n) => { const k = find(S, n); return k ? one(S, k, n) : some(S, n); };
   /* tökülən litrə uyğun qab: 5 L → yalnız 5 L, 4 L → yalnız 4 L (3,78 də); 8 L → 4 L; başqa böyük həcm → 5 L və 1 L */
   const fits = (L, v) => !L || L < 2.5 || !v ? true : L <= 4.3 ? v > 3.5 && v < 4.4 : L <= 5.5 ? v >= 4.4 && v < 5.5 : L > 7.5 && L < 8.5 ? v > 3.5 && v < 4.4 : (v >= 4.4 && v < 5.5) || v < 1.3;
   /* BMW/MB/VW/Porsche-nin öz təsdiqi eynidirsə, 5W-30 ilə 5W-40 (0W-30, 0W-40) bir-birini əvəz edir; başqa özlülüklər yox */
@@ -39,5 +44,7 @@
     if (other && !need.some(x => XT.test(x))) return '';
     return [...need.slice(0, 2), ...c.slice(0, 1)].join(' · '); }
   const same = (S, a, b) => { const x = find(S, a); return !!x && x === find(S, b); };
-  const api = { match, lit, fits, spec, vis, same }; if (typeof module !== 'undefined') module.exports = api; else window.LZUY = api;
+  /* tələbi bilinən ən son yağ: axırıncısı tanınmırsa, ondan əvvəlkinə baxılır */
+  const known = (S, L) => L.find(n => { const x = spec(S, n); return x && x.v && x.c.size; }) || '';
+  const api = { match, lit, fits, spec, vis, same, known }; if (typeof module !== 'undefined') module.exports = api; else window.LZUY = api;
 })();

@@ -449,7 +449,7 @@ let CAT = null, cat = 'Hamısı', N = 40, PH = {}, SHOWN = [];
 let catAt = 0; // qiymət və stok: 1 dəqiqədən köhnədirsə yenidən oxunur
 const catLoad = async () => { if (CAT && Date.now() - catAt < 6e4) return; const [k, ph] = await Promise.all([api.catalog(), api.photos()]); CAT = k.items || []; PH = ph; catAt = Date.now(); };
 /* maşına uyğun mallar: son servisdə qoyulan mal, stokda olan özü və ya OEM kodu eyni olan əvəzi */
-let UYL = []; const r2u = x => Math.round(x * 10) / 10, SPU = 'spec.json?v=16';
+let UYL = []; const r2u = x => Math.round(x * 10) / 10, SPU = 'spec.json?v=17';
 async function openUy(c) {
   const head = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><div class="vhd"><b>Uyğun mallar</b><span>${esc([c.mk, c.md].filter(Boolean).join(' '))}</span></div>`;
   $('cBody').innerHTML = head + '<div class="empty">Yüklənir…</div>'; cOpen = c; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
@@ -462,7 +462,8 @@ async function openUy(c) {
         /* son gəlişdə tökülən litr; yazılmayıbsa, adındakı həcm, o da yoxdursa əvvəlki gəlişlərdən */
         vol = [...vSort(c).filter(v => v.t <= u.t).map(vL)].find(x => x >= 2.5) || U.lit(u.m), /* siyahıda yalnız ad; həcm malın pəncərəsində seçilir, tökülən litrə uyğun qab birinci açılır */
         pick = A => { const M = new Map(); for (const x of A) { const p = x[0] || x, k = vKey(p), o = M.get(k); if (!o || (!U.fits(vol, vLit(o[0] || o)) && U.fits(vol, vLit(p)))) M.set(k, x); } return [...M.values()]; }, has = new Set(L.map(p => p.i));
-      const W = SPEC ? CAT.filter(p => p.v && p.c === OIL && !has.has(p.i)).map(p => [p, U.match(SPEC.s, u.m, p.n, c.mk)]).filter(x => x[1]) : [], v0 = U.vis(u.m), g = v => W.filter(x => U.vis(x[0].n) === v).sort((a, b) => a[0].p - b[0].p).map(x => row(...x)).join('');
+      const old = vSort(c).filter(v => v.t <= u.t).flatMap(v => (v.items || []).filter(x => (x.c || '') === OIL || /^Mühərrik yağı/.test(x.n || '')).map(x => x.m || String(x.n).replace(/^[^:]*:\s*/, ''))),
+        bs = SPEC ? U.known(SPEC.s, [u.m, ...old]) || u.m : u.m, W = SPEC ? CAT.filter(p => p.v && p.c === OIL && !has.has(p.i)).map(p => [p, U.match(SPEC.s, bs, p.n, c.mk)]).filter(x => x[1]) : [], v0 = U.vis(bs), g = v => W.filter(x => U.vis(x[0].n) === v).sort((a, b) => a[0].p - b[0].p).map(x => row(...x)).join('');
       if (SPEC) for (const x of W.filter(x => U.same(SPEC.s, u.m, x[0].n))) { L.push(x[0]); W.splice(W.indexOf(x), 1); } /* köhnə adla yazılmış həmin yağ */
       L = pick(L); { const K = new Set(L.map(vKey)), Z = pick(W).filter(x => !K.has(vKey(x[0]))); W.length = 0; W.push(...Z); }
       const vs = [v0, ...[...new Set(W.map(x => U.vis(x[0].n)))].filter(v => v !== v0).sort()];
