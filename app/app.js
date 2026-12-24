@@ -119,7 +119,7 @@ function demoApi() {
           { t: now - 20 * day, km: 128400, nx: 138400, items: [{ c: 'Mühərrik yağı', n: 'Mühərrik yağı: RAVENOL HLS 5W-30', m: 'RAVENOL HLS 5W-30', x: '4.5 L', s: 83 }, { c: 'Yağ filtri', n: 'Yağ filtri: MANN W 712/75', m: 'MANN W 712/75', s: 15 }, { c: 'Hava filtri', n: 'Hava filtri: BOSCH F 026 400 220', m: 'BOSCH F 026 400 220', s: 20 }], lab: 10, dm: 8, tot: 120 },
           { t: now - 190 * day, km: 118650, nx: 128650, items: ['Mühərrik yağı 5W-30 — 4.5 L', 'Yağ filtri', 'Salon filtri'] },
           { t: now - 380 * day, km: 108900, nx: 118900, items: ['Mühərrik yağı 5W-30 — 4.5 L', 'Yağ filtri'] }] },
-        { id: '90-BB-002', plate: '90-BB-002', mk: 'Hyundai', md: 'Elantra', yr: 2020, visits: [
+        { id: '90-BB-002', plate: '90-BB-002', mk: 'Hyundai', md: 'Elantra', yr: 2020, pk: 'Taksi park', visits: [
           { t: now - 75 * day, km: 64200, nx: 71200, items: ['Mühərrik yağı 5W-20 — 4 L', 'Yağ filtri', 'Əyləc mayesi'] }] }
       ];
     },
@@ -391,11 +391,13 @@ function drawCars(L) {
   const ci = Math.max(0, si); box.innerHTML = (L.length > 1 ? `<button type="button" class="cback" data-cb>‹ Bütün maşınlar (${L.length})</button>` : '') + carHtml(L[ci], ci);
 }
 /* bir neçə maşını olan müştəri (park): əvvəl siyahı, basanda maşının tarixçəsi */
-let carSel = null, carQ = '', visOp = null;
+let carSel = null, carQ = '', visOp = null, carTb = ''; // carTb: 's' şəxsi, 'p' park
 const vSort = c => [...(c.visits || [])].sort((a, b) => b.t - a.t);
-const clRows = () => { const q = normPl(carQ), R = CARS.map((c, i) => ({ c, i, V: vSort(c) })).filter(x => !q || normPl([x.c.plate || x.c.id, x.c.mk, x.c.md].join('')).includes(q)).sort((a, b) => (b.V[0]?.t || 0) - (a.V[0]?.t || 0));
-  return R.map(({ c, i, V }) => { const v = V[0]; return `<button type="button" class="clr" data-cs="${i}"><span class="plate">${esc(c.plate || c.id)}</span><span class="ct"><b>${esc([c.mk, c.md].filter(Boolean).join(' ') || '—')}</b><small>${v ? `Son: ${fmtD(v.t)} · ${V.length} gəliş` : 'Hələ xidmət yoxdur'}</small>${v && v.nx ? `<small>Növbəti: <b>${koL(v.nko)}${fmtKm(v.nx, v.nu)}</b></small>` : ''}</span></button>`; }).join('') || '<div class="empty">Belə maşın tapılmadı</div>'; };
-const clHtml = () => `<p class="mut clh">${CARS.length} maşın. Tarixçəni görmək üçün maşına basın.</p>${CARS.length > 6 ? `<input id="clQ" type="search" autocomplete="off" placeholder="Nömrə və ya marka ilə axtar" value="${esc(carQ)}">` : ''}<div class="cll" id="clL">${clRows()}</div>`;
+const carBoth = () => CARS.some(c => c.pk) && CARS.some(c => !c.pk);
+const clRows = () => { const q = normPl(carQ), bt = carBoth(), R = CARS.map((c, i) => ({ c, i, V: vSort(c) })).filter(x => !bt || q || (carTb === 'p') === !!x.c.pk).filter(x => !q || normPl([x.c.plate || x.c.id, x.c.mk, x.c.md, x.c.pk].join('')).includes(q)).sort((a, b) => (b.V[0]?.t || 0) - (a.V[0]?.t || 0));
+  return R.map(({ c, i, V }) => { const v = V[0]; return `<button type="button" class="clr" data-cs="${i}"><span class="plate">${esc(c.plate || c.id)}</span><span class="ct"><b>${esc([c.mk, c.md].filter(Boolean).join(' ') || '—')}</b><small>${v ? `Son: ${fmtD(v.t)} · ${V.length} gəliş` : 'Hələ xidmət yoxdur'}</small>${c.pk ? `<small>🚚 ${esc(c.pk)}</small>` : ''}${v && v.nx ? `<small>Növbəti: <b>${koL(v.nko)}${fmtKm(v.nx, v.nu)}</b></small>` : ''}</span></button>`; }).join('') || '<div class="empty">Belə maşın tapılmadı</div>'; };
+const clTabs = () => { const p = CARS.filter(c => c.pk).length; if (!carTb) carTb = 's'; return `<div class="seg" role="group">${[['s', '🚗 Şəxsi', CARS.length - p], ['p', '🚚 Park', p]].map(([k, l, n]) => `<button type="button" data-ct="${k}" aria-pressed="${carTb === k}">${l} <b>${n}</b></button>`).join('')}</div>`; };
+const clHtml = () => `${carBoth() ? clTabs() : `<p class="mut clh">${CARS.every(c => c.pk) ? 'Park: ' : ''}${CARS.length} maşın. Tarixçəni görmək üçün maşına basın.</p>`}${CARS.length > 6 ? `<input id="clQ" type="search" autocomplete="off" placeholder="Nömrə və ya marka ilə axtar" value="${esc(carQ)}">` : ''}<div class="cll" id="clL">${clRows()}</div>`;
 const carGo = id => { carSel = id; visOp = null; drawCars(CARS); scrollTo(0, 0); };
 function carHtml(c, ci) {
   const V = vSort(c), last = V[0], first = V[V.length - 1], du = due(c), uyB = (c.uy || []).length ? `<button type="button" class="uyb" data-uy="${ci}"><span>Maşınıma uyğun mallar</span><i>›</i></button>` : '';
@@ -425,6 +427,7 @@ $('cars').addEventListener('click', e => { const all = e.target.closest('[data-a
   const kb = e.target.closest('[data-km]'); if (kb) { kmCar = CARS[+kb.dataset.km]; openM('km'); return; }
   const h = e.target.closest('[data-vis]');
   if (h) { const t = +h.dataset.vis.split('|')[1], y = h.getBoundingClientRect().top; visOp = visOp === t ? null : t; drawCars(CARS); const n = $('cars').querySelector(`[data-vis$="|${t}"]`); if (n) { n.parentElement.hidden = false; scrollBy(0, n.getBoundingClientRect().top - y); } return; }
+  const ct = e.target.closest('[data-ct]'); if (ct) { carTb = ct.dataset.ct; carQ = ''; drawCars(CARS); return; }
   const cs = e.target.closest('[data-cs]'); if (cs) { const c = CARS[+cs.dataset.cs]; carGo(c.id || c.plate); history.pushState({ s: 1 }, ''); return; }
   if (e.target.closest('[data-cb]')) { history.back(); return; }
   const b = e.target.closest('[data-car]'); if (b) openCar(CARS[+b.dataset.car]); });
