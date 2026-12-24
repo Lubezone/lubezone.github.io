@@ -74,6 +74,8 @@ async function firebaseApi() {
     },
     watchMe(uid, cb) { return F.onSnapshot(F.doc(db, 'musteri', uid), d => cb(d.exists() ? d.data() : null), () => cb(undefined)); },
     async request(u, ph) { await F.setDoc(F.doc(db, 'musteri', u.uid), { ph, email: u.email || '', ad: u.displayName || '', st: 'gozleyir', t: Date.now(), pl: [] }); },
+    /* profil şəkli: servis də görsün (mfoto kiçik, mfotob böyük); yalnız müştəri özü və sahib oxuyur */
+    async foto(uid, k, d) { const b = F.writeBatch(db), t = Date.now(); if (k) { b.set(F.doc(db, 'mfoto', uid), { k, t }); b.set(F.doc(db, 'mfotob', uid), { d, t }); } else { b.delete(F.doc(db, 'mfoto', uid)); b.delete(F.doc(db, 'mfotob', uid)); } await b.commit(); },
     async setName(n) { await A.updateProfile(auth.currentUser, { displayName: n }); USER.displayName !== n && (USER = auth.currentUser); },
     async cars(uid) { const d = await F.getDoc(F.doc(db, 'mm', uid)); return d.exists() ? (d.data().cars || []) : []; },
     async savePl(uid, pl) { await F.updateDoc(F.doc(db, 'musteri', uid), { pl }); },
@@ -132,6 +134,7 @@ function demoApi() {
         ['BOSCH F 026 400 220', 'Hava filtri', 'BOSCH', 22, 0], ['MANN CUK 2939', 'Salon filtri', 'MANN', 28, 1]];
       return { items: L.map(([n, c, br, p, v], i) => ({ i: 'd' + i, n, c, br, p, v })) };
     },
+    async foto(uid, k, d) { window.demoFoto = k ? { k, d } : null; },
     async photos() { return {}; }, ...(window.demoPark ? { parkMap: async () => window.demoPark } : {}),
     async isOwner() { await new Promise(r => setTimeout(r, window.demoOwnMs || 0)); return sessionStorage.getItem('demoOwner') === '1'; },
     async photo() { return ''; },
@@ -585,7 +588,7 @@ const avPut = () => { const k = avK, w = k.im.width * k.b * k.z, h = k.im.height
   k.c.style.width = w + 'px'; k.c.style.height = h + 'px'; k.c.style.transform = `translate(calc(-50% + ${k.x}px),calc(-50% + ${k.y}px))`; $('avZ').value = k.z; };
 const avZm = z => { const k = avK, n = Math.max(1, Math.min(5, z)); k.x *= n / k.z; k.y *= n / k.z; k.z = n; avPut(); };
 function avCrop(im) { let d = $('avC');
-  if (!d) { d = document.createElement('div'); d.id = 'avC'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Şəkli yerləşdir'); d.innerHTML = '<div id="avS"><div id="avO"></div></div><div id="avP"><p>Şəkli barmağınızla sürüşdürün</p><input type="range" id="avZ" min="1" max="5" step="0.01" aria-label="Böyüt"><div><button type="button" class="ghost" id="avCx">Ləğv et</button><button type="button" class="pri" id="avCs">Yadda saxla</button></div></div>'; document.body.append(d);
+  if (!d) { d = document.createElement('div'); d.id = 'avC'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', 'Şəkli yerləşdir'); d.innerHTML = '<div id="avS"><div id="avO"></div></div><div id="avP"><p>Şəkli barmağınızla sürüşdürün<br><small>Bu şəkli Lubezone servisi də görəcək</small></p><input type="range" id="avZ" min="1" max="5" step="0.01" aria-label="Böyüt"><div><button type="button" class="ghost" id="avCx">Ləğv et</button><button type="button" class="pri" id="avCs">Yadda saxla</button></div></div>'; document.body.append(d);
     const P = new Map(), st = $('avS'), ds = () => { const [a, b] = [...P.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
     st.addEventListener('pointerdown', e => { try { st.setPointerCapture(e.pointerId); } catch (x) { } P.set(e.pointerId, { x: e.clientX, y: e.clientY }); });
     st.addEventListener('pointermove', e => { const q = P.get(e.pointerId); if (!q || !avK) return; const d0 = P.size === 2 ? ds() : 0, n = P.size; avK.x += (e.clientX - q.x) / n; avK.y += (e.clientY - q.y) / n; P.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (d0) avZm(avK.z * ds() / d0); else avPut(); });
@@ -595,12 +598,19 @@ function avCrop(im) { let d = $('avC');
   d.hidden = false; const st = $('avS'), D = Math.round(Math.min(st.clientWidth * .86, st.clientHeight * .86, 420)), k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
   const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); st.querySelector('canvas')?.remove(); st.prepend(c); $('avO').style.width = $('avO').style.height = D + 'px';
   const first = !avK; avK = { im: { width: c.width, height: c.height }, c, D, b: D / Math.min(c.width, c.height), z: 1, x: 0, y: 0 }; avPut(); if (first) history.pushState({ c: 1 }, ''); }
+/* yeni qoyulan (və ya silinən) şəkil servisə göndərilir; internet yoxdursa, növbəti açılışda təkrar edilir */
+let fotoT = false;
+async function fotoSync() { const u = USER; if (!u || !ME || ME.st === 'redd' || fotoT) return; const K = 'lzAvP_' + u.uid; let f = ''; try { f = localStorage.getItem(K) || ''; } catch (e) { } if (!f) return; fotoT = true;
+  try { if (f === 'x') await api.foto(u.uid, ''); else { const im = new Image(); im.src = avGet(); await im.decode(); const bg = new Image(); bg.src = avBs(); await bg.decode();
+      const J = (i, m, q) => { const r = Math.min(1, m / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth * r); c.height = Math.round(i.naturalHeight * r); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q); };
+      let d = J(bg, 1000, .8); for (const m of [800, 600]) if (d.length > 6e5) d = J(bg, m, .7); await api.foto(u.uid, J(im, 128, .8), d); }
+    if (localStorage.getItem(K) === f) localStorage.removeItem(K); } catch (e) { } finally { fotoT = false; } }
 const hideCr = () => { avK = null; $('avC').hidden = true; };
 function avSave() { const k = avK; if (!k) return; const er = $('avE'), f = k.b * k.z, S = k.D / f, sx = k.im.width / 2 - (k.x + k.D / 2) / f, sy = k.im.height / 2 - (k.y + k.D / 2) / f;
   const mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   try { const c = mk(320, 320); c.getContext('2d').drawImage(k.c, sx, sy, S, S, 0, 0, 320, 320); localStorage.removeItem('lzAvB_' + USER.uid); localStorage.setItem('lzAv_' + USER.uid, c.toDataURL('image/jpeg', .85));
     try { const r = Math.min(1, 1280 / Math.max(k.im.width, k.im.height)), d = mk(Math.round(k.im.width * r), Math.round(k.im.height * r)); d.getContext('2d').drawImage(k.c, 0, 0, d.width, d.height); localStorage.setItem('lzAvB_' + USER.uid, d.toDataURL('image/jpeg', .85)); } catch (x) { }
-    avDraw(); if (avB) avBig(); }
+    lsS('lzAvP_' + USER.uid, '1'); fotoSync(); avDraw(); if (avB) avBig(); }
   catch (x) { if (er) { er.textContent = 'Şəkil yadda saxlanmadı.'; er.hidden = false; } } history.back(); }
 let mOpen = '', kmCar = null;
 function openM(k, in_) { // in_ = açıq pəncərənin içində keçid (profildən)
@@ -639,7 +649,7 @@ $('mInfo').addEventListener('click', e => { const pb = e.target.closest('[data-p
   const kb = e.target.closest('[data-kmp]'); if (kb) { kShow(KMP[+kb.dataset.kmp]); return; }
   const ko = e.target.closest('[data-koff]'); if (ko) { try { ko.dataset.koff === '1' ? localStorage.setItem('lzKmpOff', '1') : localStorage.removeItem('lzKmpOff'); } catch (x) { } kSub(); remDraw(); return; }
   const rb = e.target.closest('[data-rem]'); if (rb) { rb.disabled = true; remSet(rb.dataset.rem === '1'); return; }
-  if (e.target.closest('[data-av]')) { if (Date.now() - avL < 500) return; avBig(); return; } if (e.target.closest('#avN')) { $('avQ').hidden = true; return; } if (e.target.closest('#avX')) { localStorage.removeItem('lzAv_' + USER.uid); localStorage.removeItem('lzAvB_' + USER.uid); avDraw(); return; }
+  if (e.target.closest('[data-av]')) { if (Date.now() - avL < 500) return; avBig(); return; } if (e.target.closest('#avN')) { $('avQ').hidden = true; return; } if (e.target.closest('#avX')) { localStorage.removeItem('lzAv_' + USER.uid); localStorage.removeItem('lzAvB_' + USER.uid); lsS('lzAvP_' + USER.uid, 'x'); fotoSync(); avDraw(); return; }
   const b = e.target.closest('[data-rm]'); if (!b) return; const pl = normPl(CARS[+b.dataset.rm].plate || CARS[+b.dataset.rm].id);
   setHid([...new Set([...hidPl(), pl])]); drawCars(CARS.filter((_, i) => i !== +b.dataset.rm)); });
 /* sahib: satış proqramı və ya müştəri görünüşü */
@@ -660,7 +670,7 @@ function start(u) {
   unMe = api.watchMe(u.uid, me => {
     const req = $('fReq'), w = $('wait'), box = $('cars'), add = $('fPl');
     if (me === undefined) { req.hidden = true; w.hidden = true; add.hidden = true; box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
-    ME = me;
+    ME = me; fotoSync();
     if (!me || me.st === 'redd') {
       box.innerHTML = ''; add.hidden = true; w.hidden = !me; if (me) w.innerHTML = '<p class="err">' + esc(nice(me.ph)) + ' nömrəsi təsdiqlənmədi. Düzgün nömrəni yazın və ya dükana zəng edin.</p>';
       req.hidden = false; CARS = []; homeTip(); return;
