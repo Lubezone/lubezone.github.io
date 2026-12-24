@@ -181,17 +181,23 @@ document.querySelector('.bar').addEventListener('click', e => {
 });
 /* telefonun geriyə düyməsi (tətbiqdə): açıq pəncərə → əvvəlki bölmə → ana səhifə → (sahibdə) seçim pəncərəsi. false = tətbiq arxa plana keçir */
 const tabY = []; let tabN = false;
+let geriT = 0; const geriX = () => { if (Date.now() - geriT < 2500) return false; geriT = Date.now(); let d = $('geriM'); if (!d) { d = document.createElement('div'); d.id = 'geriM'; d.setAttribute('role', 'status'); d.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#10201c;color:#fff;border:1px solid #f4b400;padding:12px 18px;border-radius:12px;font-size:16px;z-index:999;white-space:nowrap'; d.textContent = 'Çıxmaq üçün bir də geriyə basın'; document.body.append(d); } d.hidden = false; clearTimeout(geriX.h); geriX.h = setTimeout(() => d.hidden = true, 2200); return true; };
 window.lzGeri = () => {
-  if (!$('kil').hidden) return false;
+  if (!$('kil').hidden) return geriX();
   if (kNow || pOpen || cOpen || mOpen) { history.back(); return true; }
-  if ($('vMain').hidden) return false;
+  if ($('vMain').hidden) return geriX();
   const c = document.querySelector('.bar .on')?.dataset.t;
   if (c === 'tCars' && carSel !== null) { history.back(); return true; }
   while (tabY.length) { const t = tabY.pop(); if (t !== c) { tabN = true; goT(t); tabN = false; return true; } }
   if (c !== 'tHome') { tabN = true; goT('tHome'); tabN = false; return true; }
   if (!$('bSale').hidden) { $('bSale').click(); return true; }
-  return false;
+  return geriX();
 };
+/* brauzerdə (tətbiqdən kənar) telefonun geriyə düyməsi də eyni qayda ilə işləyir: hər toxunuşda ehtiyat addım qoyulur, geriyə basanda lzGeri() həll edir */
+if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())){let n=0,bye=false;const arm=()=>{if(n<4&&!bye){n++;try{history.pushState({g:1},'')}catch(e){}}};
+  addEventListener('pointerup',arm,true);addEventListener('keydown',e=>{if(e.key!=='Escape')arm()},true);
+  window.lzTrap=()=>{if(bye){history.back();return}n=Math.max(0,n-1);if(window.lzGeri()){if(n<2)arm()}else{bye=true;setTimeout(()=>{bye=false;n=0},1500);history.back()}}}
+
 const goT = t => document.querySelector('.bar [data-t=' + t + ']').click();
 
 /* xidmətlərimiz (ana səhifə): c = Məhsullar bölməsindəki kateqoriya */
@@ -483,7 +489,7 @@ const PIC = {}; let pOpen = null;
 let SPEC = null;
 async function specDraw(p) {
   const el = $('pSp'); el.hidden = true; el.innerHTML = '';
-  if (!SPEC) try { SPEC = await (await fetch('spec.json?v=14')).json(); } catch (e) { return; }
+  if (!SPEC) try { SPEC = await (await fetch('spec.json?v=15')).json(); } catch (e) { return; }
   if (pOpen !== p) return; const n = String(p.n).toUpperCase(), k = Object.keys(SPEC.s).filter(x => n.startsWith(x + ' ')).sort((a, b) => b.length - a.length)[0], s = k ? SPEC.s[k] : {}, br = String(p.br || '').trim(), c = SPEC.b[br.toUpperCase()];
   const FX = { 'Yağ filtri': 'Mühərrik yağını metal qırıntısından və çirkdən təmizləyir. Yağla birlikdə dəyişilir.', 'Hava filtri': 'Mühərrikə girən havanı tozdan təmizləyir.', 'Salon filtri': 'Salona girən havanı tozdan və tozcuqdan təmizləyir.', 'Yanacaq filtri': 'Yanacağı çirkdən təmizləyir, forsunkaları qoruyur.', 'Sürət qutusu filtri': 'Avtomat sürətlər qutusunun yağını təmizləyir.', 'AdBlue': 'Dizel maşınların işlənmiş qazını təmizləyən sistem üçün mayedir. Yanacaq çəninə tökülmür.', 'Distillə olunmuş su': 'Duzlardan təmizlənmiş sudur.' };
   const om = String(p.o || '').split(',').map(x => x.trim()).filter(Boolean).join(', '), flt = /filtri?$/i.test(p.c || '');
@@ -503,7 +509,7 @@ async function openP(p) {
 }
 const hideP = () => { pOpen = null; $('pD').hidden = true; if (!cOpen) document.body.style.overflow = ''; };
 const closeP = () => { if (pOpen) history.back(); };
-window.addEventListener('popstate', () => { if (kNow) { hideK(); return; } if (pOpen) { hideP(); return; } if (cOpen) { hideCar(); return; } if (mOpen) { hideM(); return; } if (carSel !== null) carGo(null); });
+window.addEventListener('popstate', () => { if (kNow) { hideK(); return; } if (pOpen) { hideP(); return; } if (cOpen) { hideCar(); return; } if (mOpen) { hideM(); return; } if (carSel !== null) { carGo(null); return; } if (window.lzTrap) lzTrap(); });
 $('prods').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) openP(SHOWN[+b.dataset.p]); });
 $('pX').onclick = closeP; $('pD').addEventListener('click', e => { if (e.target.id === 'pD') closeP(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (kNow) closeK(); else if (pOpen) closeP(); else { closeCar(); closeM(); } menuOff(); } });
