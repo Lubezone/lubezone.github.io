@@ -300,7 +300,7 @@ nav button[aria-selected=true] .nvi{stroke:var(--g)}
 .gsl{display:block;margin-top:12px;font-weight:700}.gsl small{color:var(--mut);font-weight:500}
 .qm tr.hit td{background:#fff4d6;font-weight:600}.slpi{display:grid;gap:6px;margin-top:8px}.slpi>div{background:var(--card);border-radius:10px;padding:8px 12px;color:var(--ink)}.slpi small{color:var(--mut)}
 #cuN{width:100%;margin-top:4px}label.custh{display:block;font-size:15px;color:var(--ink)}label.custh small{font-size:13px}.rdd .ri[disabled]{opacity:.45;cursor:not-allowed}.rdd .low{color:var(--cor)}
-.vinw{position:relative;grid-column:span 2}.vinh{position:absolute;right:60px;bottom:13px;font-size:12px;color:var(--mut);pointer-events:none;background:var(--bg,#fff);padding-left:4px}.vinh.bad{color:var(--cor)}@media(max-width:560px){.vinw{grid-column:auto}}#vVin{letter-spacing:.5px;padding-right:90px}
+.vinw{position:relative;grid-column:span 2}.vinh{position:absolute;right:52px;top:0;font-size:12px;line-height:1.3;color:var(--mut);pointer-events:none}.vinh.ok{color:#1f9d57;font-weight:700}@media(max-width:560px){.vinw{grid-column:auto}}#vVin{letter-spacing:.5px;padding-right:10px!important}
 .ntw{position:relative}.ntb{position:relative;background:#ffffff1f;color:#fff;width:44px;min-height:38px;height:38px;padding:0;font-size:18px;line-height:1}.ntb[aria-expanded=true]{background:#fff}
 .ntb span{position:absolute;top:-5px;right:-5px;background:#e5483b;color:#fff;border-radius:10px;font-size:11px;min-width:18px;height:18px;line-height:18px;padding:0 4px;font-weight:700;box-shadow:0 0 0 2px #00463c}
 .ntp{position:absolute;right:0;top:44px;width:min(440px,92vw);max-height:72vh;overflow:auto;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;box-shadow:0 12px 32px #0005;z-index:70;padding:8px 10px;font-size:12px;text-align:start}@media(max-width:700px){.ntp{position:fixed;left:8px;right:8px;width:auto;top:var(--ntT,110px);max-height:calc(100vh - var(--ntT,110px) - 12px)}}
@@ -511,7 +511,7 @@ input:not([type=checkbox]):not([type=radio]):hover,select:hover,textarea:hover{b
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 24.12.2026 · 371 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 24.12.2026 · 372 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -1712,7 +1712,7 @@ function splitCar(car){car=String(car||'').trim();if(!car)return['',''];car=car.
 const getCar=()=>[$('vMk').value.trim(),$('vMd').value.trim()].filter(Boolean).join(' ');
 function setCar(v){const [mk,md]=v.mk!=null||v.md!=null?[v.mk||'',v.md||'']:splitCar(v.car);$('vMk').value=mkAl(mk);$('vMd').value=md;if('yr' in v||'vin' in v){$('vYr').value=v.yr||'';$('vVin').value=v.vin||''}vinChk()}
 const vinN=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
-function vinChk(){const v=vinN($('vVin').value),h=$('vVinH');if(!h)return;h.textContent=!v?'':v.length!==17?v.length+'/17 simvol':/[IOQ]/.test(v)?'VIN-də I, O, Q hərfləri olmur':'✓ 17 simvol';h.className='vinh'+(v&&(v.length!==17||/[IOQ]/.test(v))?' bad':'')}
+function vinChk(){const v=vinN($('vVin').value),h=$('vVinH');if(!h)return;h.textContent=!v?'':v.length===17?'✓':v.length+'/17';h.className='vinh'+(v.length===17?' ok':'')}
 function brandList(){const M=carMem(),set=new Map();Object.keys(CARS).forEach(b=>set.set(azL(b),b));Object.keys(M).forEach(b=>{if(!set.has(azL(b)))set.set(azL(b),b)});return[...set.values()].sort((a,b)=>a.localeCompare(b,'az'))}
 function modelList(){const mk=$('vMk').value.trim(),b=brandOf(mk)||mk,M=carMem(),set=new Map();
   const add=x=>{if(x&&!set.has(azL(x)))set.set(azL(x),x)};
@@ -1975,7 +1975,7 @@ function carCard(pl,c){const it=(l,v,w)=>`<div class="${w?'w':''}"><span>${l}</s
   return `<details class="cinf cinfd" ${carCard.o===pl?'open':''} data-cip="${esc(pl)}"><summary><b>🚗 Maşın məlumatı</b><i aria-hidden="true">›</i></summary><div class="cinfg">${it('Marka',c.mk)}${it('Model',c.md)}${it('VIN kodu',c.vin,1)}${it('Buraxılış ili',c.yr)}${it('Müştərinin adı',c.cn)}${it('Telefon',c.ph)}</div><button type="button" class="cinfe" data-ci="${esc(pl)}">✎ Yaz / dəyiş</button></details>`}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('cinfd')&&d.isConnected)carCard.o=d.open?d.dataset.cip:null},true);
 let ciPl=null;
-const ciVU=()=>{const v=vinN($('ciVin').value);$('ciVH').textContent=!v?'':v.length!==17?v.length+'/17 simvol':/[IOQ]/.test(v)?'VIN-də I, O, Q hərfləri olmur':'✓ 17 simvol'};
+const ciVU=()=>{const v=vinN($('ciVin').value);$('ciVH').textContent=!v?'':v.length===17?'✓':v.length+'/17'};
 function ciOpen(pl){ciPl=pl;const L=carVis(pl),c=carInf(pl,L);$('ciH').textContent='Maşın məlumatı · '+((L[0]&&L[0].svc.plate)||pl);$('ciMk').value=c.mk;$('ciMd').value=c.md;$('ciVin').value=c.vin;$('ciYr').value=c.yr;$('ciCn').value=c.cn;$('ciPh').value=c.ph;ciVU();$('ciD').classList.add('on')}
 const ciClose=()=>{$('ciD').classList.remove('on');ciPl=null};
 combo($('ciMk'),brandList,()=>$('ciMd').focus());
