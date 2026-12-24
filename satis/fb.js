@@ -118,7 +118,9 @@
       t.set(b,{t:Date.now(),adj:true,why:'Sayım fərqi',note:'Rəfdə 2 qab sayıldı',items:[{id:'pm1310',n:v.n,q:1,p:0,c:v.cost==null?null:+v.cost}],sub:0,d:0,total:0,pay:'—'});t.set(a,{...v,s:2})});cvMsg('G-ENERGY FAR EAST 0W-20 4L: qalıq 2 edildi')}catch(e){console.error('[fb] fx',e)}}
   /* market botu (Chrome əlavəsi) üçün: yağların qalığı və mayası yalnız bu kompüterin yaddaşında saxlanır */
   let boT=0;function botOut(){clearTimeout(boT);boT=setTimeout(()=>{try{if(NAT||!LZ.products||!LZ.purchases)return;const Lc={};for(const u of Object.values(LZ.purchases).sort((a,b)=>a.t-b.t)){if(u.ret)continue;for(const i of u.items||[]){const p=LZ.products[i.id];if(!p||!(+i.cost>0))continue;const k=p.u0&&i.n===p.u0.n?+p.u0.k||1:C5.test(i.n||'')&&!C5.test(p.n||'')?5:1;Lc[i.id]=+i.cost*k}}
-    const o={};for(const [id,p] of Object.entries(LZ.products))if(p&&/ühərrik yağ/.test(p.c||''))o[id]=[p.n,+p.s||0,+p.p||0,+p.cost||0,Lc[id]||0];localStorage.setItem('lz_bot',JSON.stringify({t:Date.now(),p:o}))}catch(e){}},1500)}
+    /* rəfdə olmayan, amma proqramda qalığı görünən mal: bot üçün 0 sayılır; qalıq bu rəqəmdən çox olanda özü normal işləyir */
+    const HB={pm1115:1.9};
+    const o={};for(const [id,p] of Object.entries(LZ.products))if(p&&/ühərrik yağ/.test(p.c||''))o[id]=[p.n,HB[id]!=null&&(+p.s||0)<=HB[id]+1e-6?0:+p.s||0,+p.p||0,+p.cost||0,Lc[id]||0];localStorage.setItem('lz_bot',JSON.stringify({t:Date.now(),p:o}))}catch(e){}},1500)}
   setInterval(()=>{if(F&&navigator.onLine)botOut()},6e5);
   async function csRun(){if(csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
     try{if(cvB)return;
