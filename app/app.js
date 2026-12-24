@@ -486,8 +486,8 @@ async function loadShop() {
 /* eyni malın həcmləri (5 L, 4 L, 1 L) bir sətirdir; satış proqramında isə ayrı-ayrı qalır */
 const vRe = /\s*\(?(\d+(?:[.,]\d+)?)\s*(ML|LT|L)\b\)?/i, vBase = p => vRe.test(p.n) && !/filtri?$/i.test(p.c || '') ? String(p.n).replace(new RegExp(vRe, 'gi'), ' ').replace(/\s+/g, ' ').trim() : '',
   vLit = p => { const x = String(p.n).match(vRe); return x ? +x[1].replace(',', '.') / (/ml/i.test(x[2]) ? 1000 : 1) : 0; }, vTx = p => String(+vLit(p).toFixed(3)).replace('.', ',') + ' L', vKey = p => (p.c || '') + '|' + vBase(p).toUpperCase();
-/* bir malın göstəriləcək həcmləri: stokda olanlar böyükdən kiçiyə; heç biri yoxdursa, hamısı */
-const vAll = p => { if (!vBase(p)) return [p]; const k = vKey(p), A = (CAT || []).filter(x => vBase(x) && vKey(x) === k), B = A.filter(x => x.v); const L = (B.length ? B : A).sort((a, b) => vLit(b) - vLit(a) || a.p - b.p); return L.length ? L : [p]; };
+/* bir malın bütün həcmləri böyükdən kiçiyə; stokda olmayan da qalır, üstündə "Stokda yoxdur" yazılır */
+const vAll = p => { if (!vBase(p)) return [p]; const k = vKey(p), A = (CAT || []).filter(x => vBase(x) && vKey(x) === k), D = new Map(); for (const x of A) { const l = vLit(x), o = D.get(l); if (!o || (!o.v && x.v)) D.set(l, x); } const L = [...D.values()].sort((a, b) => vLit(b) - vLit(a)); return L.length ? L : [p]; };
 /* siyahını adlara yığır, sıra pozulmur */
 const vGrp = L => { const M = new Map(), O = []; for (const p of L) { const k = vBase(p) ? vKey(p) : ''; if (!k) { O.push(p); continue; } const i = M.get(k); if (i == null) { M.set(k, O.length); O.push(p); } else if (!O[i].v && p.v) O[i] = p; } return O; };
 function drawShop() {
@@ -523,12 +523,12 @@ async function specDraw(p) {
 }
 let pL = [];
 /* həcmi seç: şəkil lentində sağa-sola çəkmək və ya düymə ilə */
-function pSet(i) { const p = pL[i]; if (!p) return; pOpen = p; $('pWa').href = waUrl('Salam! Bu məhsul haqqında soruşmaq istəyirəm: ' + p.n + ' (' + m(p.p) + ')'); $('pPrice').textContent = m(p.p);
+function pSet(i) { const p = pL[i]; if (!p) return; pOpen = p; $('pWa').href = waUrl('Salam! Bu məhsul haqqında soruşmaq istəyirəm: ' + p.n + ' (' + m(p.p) + ')'); $('pPrice').textContent = m(p.p); $('pSt').textContent = p.v ? 'Stokda var' : 'Stokda yoxdur'; $('pSt').className = 'st pst ' + (p.v ? 'ok' : 'no');
   [...$('pVol').children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); }); }
 const pGo = (i, fast) => { const b = $('pPic'); b.scrollTo({ left: i * b.clientWidth, behavior: fast ? 'instant' : 'smooth' }); pSet(i); };
 function openP(p) {
-  const L = pL = vAll(p), i0 = Math.max(0, L.findIndex(x => x.i === p.i)), b = $('pPic'), any = L.some(x => x.i && PH[x.i]), g = L.length > 1;
-  $('pName').textContent = vBase(p) || p.n; $('pVol').innerHTML = vBase(p) ? L.map((x, k) => `<button type="button" data-pv="${k}">${vTx(x)}</button>`).join('') : ''; $('pVol').hidden = !vBase(p);
+  const L = pL = vAll(p), i0 = Math.max(0, L.findIndex(x => x.i === p.i || (vBase(p) && vLit(x) === vLit(p)))), b = $('pPic'), any = L.some(x => x.i && PH[x.i]), g = L.length > 1;
+  $('pName').textContent = vBase(p) || p.n; $('pVol').innerHTML = vBase(p) ? L.map((x, k) => `<button type="button" data-pv="${k}"${x.v ? '' : ' class="off"'}>${vTx(x)}${x.v ? '' : '<small>yoxdur\</small>'}</button>`).join('') : ''; $('pVol').hidden = !vBase(p);
   $('pD').hidden = false; document.body.style.overflow = 'hidden'; $('pX').focus(); history.pushState({ p: 1 }, '');
   b.hidden = !any; b.classList.toggle('car', g); $('pD').classList.toggle('nop', !any); // heç birinin şəkli yoxdursa, şəkil yeri görünmür
   b.innerHTML = any ? L.map(x => `<div class="ps">${PH[x.i] ? '<div class="spin"></div>' : `<span class="pn">${vBase(x) ? vTx(x) : ''}<small>şəkli yoxdur</small></span>`}</div>`).join('') : '';
