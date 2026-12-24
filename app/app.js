@@ -449,14 +449,21 @@ let CAT = null, cat = 'Hamısı', N = 40, PH = {}, SHOWN = [];
 let catAt = 0; // qiymət və stok: 1 dəqiqədən köhnədirsə yenidən oxunur
 const catLoad = async () => { if (CAT && Date.now() - catAt < 6e4) return; const [k, ph] = await Promise.all([api.catalog(), api.photos()]); CAT = k.items || []; PH = ph; catAt = Date.now(); };
 /* maşına uyğun mallar: son servisdə qoyulan mal, stokda olan özü və ya OEM kodu eyni olan əvəzi */
-let UYL = [];
+let UYL = []; const r2u = x => Math.round(x * 10) / 10, SPU = 'spec.json?v=16';
 async function openUy(c) {
   const head = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><div class="vhd"><b>Uyğun mallar</b><span>${esc([c.mk, c.md].filter(Boolean).join(' '))}</span></div>`;
   $('cBody').innerHTML = head + '<div class="empty">Yüklənir…</div>'; cOpen = c; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
   try { await catLoad(); } catch (x) { if (cOpen === c) $('cBody').innerHTML = head + '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
+  if (!SPEC) try { SPEC = await (await fetch(SPU)).json(); } catch (x) { }
   if (cOpen !== c) return; const by = new Map(CAT.map(p => [p.i, p])); UYL = [];
-  $('cBody').innerHTML = head + c.uy.map(u => { const L = (u.i || []).map(i => by.get(i)).filter(p => p && p.v);
-    return `<section class="uy"><h4>${esc(u.c)}</h4><p class="mut">Son dəfə: ${esc(u.m)} · ${fmtD(u.t)}</p>${L.map(p => `<button type="button" class="pr" data-up="${UYL.push(p) - 1}"><div><div class="n">${esc(p.n)}</div>${PH[p.i] ? '<small>📷 şəkil</small>' : ''}</div><div class="r"><div class="p">${m(p.p)}</div><div class="st ok">Stokda var</div></div></button>`).join('') || `<p class="uyn">Hazırda stokda yoxdur. <a href="${waUrl('Salam! ' + (c.plate || c.id) + ' nömrəli maşınım üçün soruşuram: ' + u.c + ' (son dəfə: ' + u.m + '). Varmı?')}" target="_blank" rel="noopener">WhatsApp ilə soruş</a></p>`}</section>`; }).join('') + '<p class="mut uyf">Siyahı əvvəlki servislərinizə görə hazırlanıb. Dəqiq uyğunluğu quraşdırmadan əvvəl servisdə yoxlayırıq.</p>';
+  const row = (p, w) => `<button type="button" class="pr" data-up="${UYL.push(p) - 1}"><div><div class="n">${esc(p.n)}</div>${w || PH[p.i] ? `<small>${[w && '✓ ' + esc(w), PH[p.i] && '📷 şəkil'].filter(Boolean).join(' · ')}</small>` : ''}</div><div class="r"><div class="p">${m(p.p)}</div><div class="st ok">Stokda var</div></div></button>`;
+  $('cBody').innerHTML = head + c.uy.map(u => { let L = (u.i || []).map(i => by.get(i)).filter(p => p && p.v), H = L.map(p => row(p)).join(''), n = L.length, tk = '';
+    if (u.c === OIL && window.LZUY) { const U = LZUY, V = (c.visits || []).filter(v => v.t === u.t).flatMap(v => v.items || []).filter(x => String(x.n).trim() === u.m),
+        vol = V.reduce((a, x) => { const q = String(x.x || ''), k = parseFloat(q.replace(',', '.')) || 0; return a + (/L/.test(q) ? k : (k || 1) * U.lit(x.n)); }, 0), ok = p => U.fits(vol, U.lit(p.n)), has = new Set(L.map(p => p.i));
+      L = L.filter(ok); const W = SPEC ? CAT.filter(p => p.v && p.c === OIL && !has.has(p.i) && ok(p)).map(p => [p, U.match(SPEC.s, u.m, p.n, c.mk)]).filter(x => x[1]) : [], v0 = U.vis(u.m), g = v => W.filter(x => U.vis(x[0].n) === v).sort((a, b) => a[0].p - b[0].p).map(x => row(...x)).join('');
+      const vs = [v0, ...[...new Set(W.map(x => U.vis(x[0].n)))].filter(v => v !== v0).sort()];
+      H = L.map(p => row(p)).join('') + vs.map(v => { const h = g(v); return h ? `<h5>Eyni tələbə uyğun · ${esc(v)}</h5>${h}` : ''; }).join(''); n = L.length + W.length; if (vol) tk = ' · ' + String(r2u(vol)).replace('.', ',') + ' L'; }
+    return `<details class="uy" name="uy"><summary><b>${esc(u.c)}</b><span>${n || 'yoxdur'}</span></summary><p class="mut">Son dəfə: ${esc(u.m)}${tk} · ${fmtD(u.t)}</p>${H || `<p class="uyn">Hazırda stokda yoxdur. <a href="${waUrl('Salam! ' + (c.plate || c.id) + ' nömrəli maşınım üçün soruşuram: ' + u.c + ' (son dəfə: ' + u.m + '). Varmı?')}" target="_blank" rel="noopener">WhatsApp ilə soruş</a></p>`}</details>`; }).join('') + '<p class="mut uyf">Siyahı əvvəlki servislərinizə görə hazırlanıb. Dəqiq uyğunluğu quraşdırmadan əvvəl servisdə yoxlayırıq.</p>';
 }
 $('cBody').addEventListener('click', e => { const q = s => e.target.closest(s); let x;
   if ((x = q('[data-yd]'))) { yzS.di = +x.dataset.yd; yzS.t = 0; yzForm(); } else if ((x = q('[data-yt]'))) { yzS.t = +x.dataset.yt; yzForm(); } else if ((x = q('[data-yi]'))) { yzS.is = x.dataset.yi; yzForm(); } else if (q('#yzGo')) yzGo(); });
@@ -494,7 +501,7 @@ let SPEC = null;
 const specTx = t => [['Sıxlıq, ' + t[1] + '°C', t[0], 'kq/m³'], ['Özlülük, 40°C', t[2], 'mm²/s'], ['Özlülük, 100°C', t[3], 'mm²/s'], ['Özlülük indeksi', t[4], ''], ['HTHS, 150°C', t[5], 'mPa·s'], ['Axma nöqtəsi', t[6], '°C'], ['Alışma nöqtəsi', t[7], '°C'], ['Qələvi ədədi (TBN)', t[8], 'mq KOH/q'], ['Sulfat külü', t[9], '%'], ['Buxarlanma (Noack)', t[10], '%']].filter(x => x[1] != null).map(([l, v, u]) => `<div><dt>${l}</dt><dd>${String(v).replace('.', ',').replace('-', '−')}${u && ' ' + u}</dd></div>`).join('');
 async function specDraw(p) {
   const el = $('pSp'); el.hidden = true; el.innerHTML = '';
-  if (!SPEC) try { SPEC = await (await fetch('spec.json?v=16')).json(); } catch (e) { return; }
+  if (!SPEC) try { SPEC = await (await fetch(SPU)).json(); } catch (e) { return; }
   if (pOpen !== p) return; const n = String(p.n).toUpperCase(), k = Object.keys(SPEC.s).filter(x => n.startsWith(x + ' ')).sort((a, b) => b.length - a.length)[0], s = k ? SPEC.s[k] : {}, br = String(p.br || '').trim(), c = SPEC.b[br.toUpperCase()];
   const FX = { 'Yağ filtri': 'Mühərrik yağını metal qırıntısından və çirkdən təmizləyir. Yağla birlikdə dəyişilir.', 'Hava filtri': 'Mühərrikə girən havanı tozdan təmizləyir.', 'Salon filtri': 'Salona girən havanı tozdan və tozcuqdan təmizləyir.', 'Yanacaq filtri': 'Yanacağı çirkdən təmizləyir, forsunkaları qoruyur.', 'Sürət qutusu filtri': 'Avtomat sürətlər qutusunun yağını təmizləyir.', 'AdBlue': 'Dizel maşınların işlənmiş qazını təmizləyən sistem üçün mayedir. Yanacaq çəninə tökülmür.', 'Distillə olunmuş su': 'Duzlardan təmizlənmiş sudur.' };
   const om = String(p.o || '').split(',').map(x => x.trim()).filter(Boolean).join(', '), flt = /filtri?$/i.test(p.c || '');
