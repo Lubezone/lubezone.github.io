@@ -145,3 +145,6 @@ button.pr{width:100%;text-align:left;min-height:0}
 @media(min-height:780px){.hero{grid-template-columns:1fr;justify-items:center;text-align:center;gap:6px;padding:14px 16px;margin-bottom:12px}.hero img{width:60px;height:60px}.hero h2{font-size:24px;text-wrap:balance}.hero p{font-size:15px}.abt{margin-bottom:12px}.abt h3{font-size:18px}.abt p{font-size:15.5px}.why{gap:10px;margin-bottom:0}.why div{padding:12px 10px}.why b{font-size:23px}}
 @media(min-height:860px){.hero{padding:18px 16px;gap:8px}.hero img{width:74px;height:74px}.hero h2{font-size:26px}.hero p{font-size:16px}.abt{padding:14px 16px}.abt h3{font-size:19px}.abt p{font-size:16.5px}.why div{padding:14px 10px}.why h3{font-size:16px}.why p{font-size:14px}}
 .pic[hidden]{display:none}.nop #pX{top:12px;right:14px}.nop #pName{margin:6px 56px 8px 0}
+
+#wait{margin-bottom:14px}#wait h3{margin-bottom:8px}#wait p{margin:0 0 10px}#wait .wa{margin-top:6px}
+#wait .wn{margin:14px 0 6px;text-align:center}.w2{display:grid;grid-template-columns:1fr 1fr;gap:10px}.w2 a{display:grid;place-items:center;min-height:46px;border:1.5px solid var(--line);border-radius:12px;color:var(--ink);font-weight:600;text-decoration:none}

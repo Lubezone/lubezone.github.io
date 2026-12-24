@@ -108,7 +108,7 @@ function demoApi() {
   return {
     onUser: cb => cb(sessionStorage.getItem('demoIn') ? { uid: 'demo', email: 'musteri@gmail.com', displayName: 'Sınaq Müştəri' } : null),
     async signIn() { sessionStorage.setItem('demoIn', 1); location.reload(); },
-    watchMe(uid, cb) { const v = sessionStorage.getItem('demoReq'); cb(v ? { ph: v, st: 'gozleyir' } : null); return () => { }; },
+    watchMe(uid, cb) { const v = sessionStorage.getItem('demoReq'); cb(v ? { ph: v, st: window.demoSt || 'tesdiq' } : null); return () => { }; },
     async carByPlate(pl) { const c = (await this.cars()).find(x => normPl(x.plate) === pl); return c || null; },
     async setName(n) { USER.displayName = n; },
     async request(u, ph) { sessionStorage.setItem('demoReq', ph); location.reload(); },
@@ -381,9 +381,9 @@ function bonHtml(c) {
   return `<div class="bon"><b>🎁 ${left === 1 ? 'Növbəti gəlişdə' : left + ' gəlişdən sonra'}: ${esc(B.t)}</b><span class="bd" aria-hidden="true">${Array.from({ length: B.n }, (_, i) => `<i class="${i < k ? 'on' : ''}">${i === B.n - 1 ? '🎁' : i + 1}</i>`).join('')}</span><small>Hər ${ordN(B.n)} yağ dəyişmədə. İndi: ${k} / ${B.n}</small></div>`;
 }
 function drawCars(L) {
-  CARS = L; homeTip(); remind().catch(() => { }); if (mOpen !== 'cars') $('tCars').insertBefore($('fPl'), $('cars')); $('fPl').hidden = mOpen !== 'cars' && L.length > 0; if (mOpen === 'cars') carList();
+  CARS = L; homeTip(); remind().catch(() => { }); if (mOpen !== 'cars') $('tCars').insertBefore($('fPl'), $('cars')); $('fPl').hidden = mOpen !== 'cars' && (L.length > 0 || ME?.st !== 'tesdiq'); if (mOpen === 'cars') carList();
   const box = $('cars'); yzDraw();
-  $('plH').hidden = !!L.length || !YZON;
+  $('plH').hidden = !!L.length || !YZON; if (!L.length && !YZON && ME?.st !== 'tesdiq') { box.innerHTML = ''; return; }
   if (!L.length && YZON) { if ($('fNw')) return; box.innerHTML = `<form id="fNw" class="card login" novalidate><h3>İlk dəfə gəlirsiniz?</h3><p class="mut">Maşınınızı yazın və sizə uyğun günü, saatı seçin.</p><label for="nwPl">Nömrə nişanı</label><input id="nwPl" type="text" autocomplete="off" autocapitalize="characters" placeholder="10-AA-123" maxlength="12"><label for="nwMd" style="margin-top:12px">Marka və model</label><input id="nwMd" type="text" autocomplete="off" placeholder="Məsələn: Toyota Camry 2018" maxlength="40"><p class="err" id="nwE" hidden></p><button class="pri" type="submit">📅 Servisə yazıl</button></form>`; return; }
   if (!L.length) { box.innerHTML = '<div class="card empty">Sizin nömrənizə bağlı maşın hələ yoxdur.<br>Yuxarıda maşınınızın nömrə nişanını yazın. Hələ servisimizdə olmamısınızsa, ilk xidmətdən sonra tarixçə burada görünəcək.</div>'; return; }
   if (L.length < 2) carSel = null; const si = carSel === null ? -1 : L.findIndex(c => (c.id || c.plate) === carSel);
@@ -515,11 +515,19 @@ let USER = null, unMe = null, ME = null;
 const myPl = () => { let L = []; try { L = JSON.parse(localStorage.getItem('lzPl_' + USER.uid) || '[]'); } catch (e) { } return [...new Set([...(ME && ME.pl || []), ...L])]; };
 const setPl = L => { try { localStorage.setItem('lzPl_' + USER.uid, JSON.stringify(L)); } catch (e) { }
   if (ME && JSON.stringify(ME.pl || []) !== JSON.stringify(L) && api.savePl) api.savePl(USER.uid, L).catch(() => { }); };
+/* təsdiq gözləyən müştəri: nömrənin onun olduğunu WhatsApp mesajı sübut edir (mesaj öz nömrəsindən gəlir) */
+const waKod = () => String(Math.abs([...String(USER.uid + ME.ph)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)) % 9000 + 1000);
+function waitUi() {
+  const w = $('wait'), P = myPl(), tx = 'Lubezone tətbiqi: ' + nice(ME.ph) + ' nömrəsi mənimdir.' + (P.length ? ' Maşınım: ' + P.join(', ') + '.' : '') + ' Kod: ' + waKod(); w.hidden = false; $('fPl').hidden = true; $('plH').hidden = true;
+  w.innerHTML = `<h3>Nömrənizi təsdiqləyin</h3><p>Nömrəniz: <b>${esc(nice(ME.ph))}</b></p><p class="mut">Tarixçənizi yalnız siz görəsiniz deyə nömrəni yoxlayırıq. Düyməyə basın və hazır mesajı <b>bu nömrədən</b> göndərin. Dükan təsdiqləyən kimi tarixçəniz burada açılacaq.</p><a class="wa" href="${waUrl(tx)}" target="_blank" rel="noopener">WhatsApp ilə təsdiqlə</a><p class="mut wn">Bu nömrədə WhatsApp yoxdur?</p><div class="w2"><a href="sms:+${WA}?body=${encodeURIComponent(tx)}">SMS göndər</a><a href="tel:+${WA}">Zəng et</a></div><button type="button" class="lnk" id="wPh">Nömrəni dəyiş</button>`;
+}
+$('wait').addEventListener('click', e => { if (e.target.id === 'wPh') { $('fReq').hidden = false; $('inPhone').focus(); } });
 async function loadAll() {
   const box = $('cars'); box.innerHTML = '<div class="empty">Yüklənir…</div>';
   let L = [];
   await yzLoad();
   try { const b = await api.bonus(); BON = b || BON0; } catch (x) { BON = null; }
+  if (ME.st !== 'tesdiq') { CARS = []; drawCars([]); waitUi(); pinOffer(); return; }
   try {
     if (ME.st === 'tesdiq') L = await api.cars(USER.uid);
     const have = new Set(L.map(c => normPl(c.plate))), keep = [];
