@@ -77,6 +77,8 @@ async function firebaseApi() {
     async setName(n) { await A.updateProfile(auth.currentUser, { displayName: n }); USER.displayName !== n && (USER = auth.currentUser); },
     async cars(uid) { const d = await F.getDoc(F.doc(db, 'mm', uid)); return d.exists() ? (d.data().cars || []) : []; },
     async savePl(uid, pl) { await F.updateDoc(F.doc(db, 'musteri', uid), { pl }); },
+    /* sahib: maşının parkı birbaşa bazadan (müştərilərdə satış proqramı göndərir) */
+    async parkMap() { const [a, b] = await Promise.all([F.getDocs(F.collection(db, 'parks')), F.getDocs(F.collection(db, 'parkcar'))]), n = {}, o = {}; a.docs.forEach(d => { n[d.id] = d.data().n || ''; }); b.docs.forEach(d => { o[d.id] = n[d.data().pk] || ''; }); return o; },
     async carByPlate(pl) { try { const d = await F.getDoc(F.doc(db, 'masinlar', pl)); return d.exists() ? d.data() : null; } catch (e) { if (e && e.code === 'permission-denied') return null; throw e; } },
     async catalog() { const d = await F.getDoc(F.doc(db, 'katalog', 'hamisi')); return d.exists() ? d.data() : { items: [] }; },
     async photos() { try { const d = await F.getDoc(F.doc(db, 'katalog', 'sekiller')); return d.exists() ? (d.data().ids || {}) : {}; } catch (e) { return {}; } },
@@ -130,7 +132,7 @@ function demoApi() {
         ['BOSCH F 026 400 220', 'Hava filtri', 'BOSCH', 22, 0], ['MANN CUK 2939', 'Salon filtri', 'MANN', 28, 1]];
       return { items: L.map(([n, c, br, p, v], i) => ({ i: 'd' + i, n, c, br, p, v })) };
     },
-    async photos() { return {}; },
+    async photos() { return {}; }, ...(window.demoPark ? { parkMap: async () => window.demoPark } : {}),
     async isOwner() { await new Promise(r => setTimeout(r, window.demoOwnMs || 0)); return sessionStorage.getItem('demoOwner') === '1'; },
     async photo() { return ''; },
     async kmp() { return window.demoKmp || []; }, async kmpPic() { return window.demoPic || ''; }, async tokSave(own, tk) { window.demoTok = [own, tk]; }, async tokDel() { window.demoTok = null; }, async yzOn() { return true; }, async yzBusy() { return (window.demoBusy || []).concat(this._b ? [this._b.t] : []); }, async yzMine() { return this._b || null; }, yzWatch(t, cb) { window.demoYz = cb; return () => { }; }, async yzBook(o) { if (window.demoTaken) throw { code: 'permission-denied' }; this._b = o; }, async yzCancel() { this._b = null; },
@@ -525,7 +527,10 @@ function waitUi() {
   w.innerHTML = `<h3>Nömrənizi təsdiqləyin</h3><p>Nömrəniz: <b>${esc(nice(ME.ph))}</b></p><p class="mut">Tarixçənizi yalnız siz görəsiniz deyə nömrəni yoxlayırıq. Düyməyə basın və hazır mesajı <b>bu nömrədən</b> göndərin. Dükan təsdiqləyən kimi tarixçəniz burada açılacaq.</p><a class="wa" href="${waUrl(tx)}" target="_blank" rel="noopener">WhatsApp ilə təsdiqlə</a><p class="mut wn">Bu nömrədə WhatsApp yoxdur?</p><div class="w2"><a href="sms:+${WA}?body=${encodeURIComponent(tx)}">SMS göndər</a><a href="tel:+${WA}">Zəng et</a></div><button type="button" class="lnk" id="wPh">Nömrəni dəyiş</button>`;
 }
 $('wait').addEventListener('click', e => { if (e.target.id === 'wPh') { $('fReq').hidden = false; $('inPhone').focus(); } });
+let ldT = 0;
+document.addEventListener('visibilitychange', () => { if (!document.hidden && USER && ME && ME.st === 'tesdiq' && Date.now() - ldT > 6e4 && carSel === null && !mOpen && !cOpen && !pOpen) loadAll(); });
 async function loadAll() {
+  ldT = Date.now();
   const box = $('cars'); box.innerHTML = '<div class="empty">Yüklənir…</div>';
   let L = [];
   await yzLoad();
@@ -535,6 +540,7 @@ async function loadAll() {
     if (ME.st === 'tesdiq') L = await api.cars(USER.uid);
     const have = new Set(L.map(c => normPl(c.plate))), keep = [];
     for (const pl of myPl()) { if (have.has(pl)) { keep.push(pl); continue; } const c = await api.carByPlate(pl); if (c) { L.push(c); have.add(pl); keep.push(pl); } }
+    if (api.parkMap && L.length > 1 && await api.isOwner()) try { const pm = await api.parkMap(); L.forEach(c => { const k = normPl(c.plate); if (k in pm) c.pk = pm[k]; }); } catch (e) { }
     setPl(keep); const hd = new Set(hidPl()); L = L.filter(c => !hd.has(normPl(c.plate)));
   } catch (x) { box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
   drawCars(L); pinOffer();
