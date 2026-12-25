@@ -162,3 +162,10 @@ details.uy{border:1.5px solid var(--line);border-radius:14px;padding:0 14px;marg
 .nb{white-space:nowrap}
 .pst{font-size:16px;margin:2px 0 12px}.pv .off{border-style:dashed;opacity:.75;line-height:1.1}.pv .off small{display:block;font-size:12px;font-weight:400}
 .pr .go{font-style:normal;font-size:24px;opacity:.5}
+
+/* Apple düyməsi: Google düyməsi ilə eyni ölçü, yazı hündürlüyün 43%-i, açıq fonda qara, tünd fonda ağ */
+.apl{width:100%;height:48px;margin-top:10px;background:#000;color:#fff;font-size:20.6px;font-weight:600;line-height:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:7px}.apl svg{flex:none;margin-top:-3px}.apl:disabled{opacity:.6}@media (prefers-color-scheme:dark){.apl{background:#fff;color:#000}}
+.hsl{color:var(--mut);margin-top:18px;font-size:15px}.hsq{margin-top:18px}.hsq p{margin:8px 0 12px}.hsy{width:100%;background:#b3261e;color:#fff;margin-bottom:8px}.hsq .ghost{width:100%}
+@supports (-webkit-touch-callout:none){.demo{left:calc(50% + 20px);transform:none;top:calc(24px + env(safe-area-inset-top));z-index:6}.pb{max-height:calc(100dvh - env(safe-area-inset-top) - 10px)}.kd .pb{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 40px)}#cBody .cg div:last-child b{font-size:15px}#goShop{color:var(--g2)}@media (prefers-color-scheme:dark){.lnk,#goShop,.foot a,#shop a,.uyn a,.kk .kf{color:var(--ok)}.kd4 i{border-color:var(--ok)}.kd4 .on{background:var(--ok)}}}
+/* hesabsız qonaq: qiymət yerinə giriş */
+.gir{min-height:44px;background:var(--y);color:#1d1600;font-weight:700}.qg{color:var(--g2);font-weight:600;font-size:14px;line-height:1.25;max-width:104px;text-align:right;padding:6px 0}.pp .qg{max-width:none;background:none;font-size:17px;padding:0;text-decoration:underline}@media (prefers-color-scheme:dark){.qg{color:var(--ok)}}

@@ -16,7 +16,7 @@ const visBody = v => {
   return `<table class="vt">${L.join('')}</table>`;
 };
 const fmtD = t => { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
-const fmtKm = (k, u) => k == null || k === '' ? '' : Number(k).toLocaleString('az-AZ').replace(/,/g, ' ') + (u === 'mi' ? ' mil' : ' km');
+const fmtKm = (k, u) => k == null || k === '' ? '' : (IOS ? Number(k).toLocaleString('az-AZ', { maximumFractionDigits: 0 }).replace(/[.,]/g, ' ') : Number(k).toLocaleString('az-AZ').replace(/,/g, ' ')) + (u === 'mi' ? ' mil' : ' km');
 const koL = k => k === 'hev' ? 'HEV ' : k === 'odo' ? 'ODO ' : ''; // sahib seçibsə göstərilir
 const ssG = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, ssS = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) { } };
 const show = id => { ['vLogin', 'vMain', 'vOwner'].forEach(v => $(v).hidden = v !== id); $('load').hidden = true; };
@@ -72,6 +72,21 @@ async function firebaseApi() {
       try { await A.signInWithPopup(auth, p); }
       catch (e) { if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) await A.signInWithRedirect(auth, p); else throw e; }
     },
+    // iPhone-da Apple ilə giriş (App Store tələbi 4.8)
+    async signInApple() { const FA = window.Capacitor.Plugins.FirebaseAuthentication, r = await FA.signInWithApple({ skipNativeAuth: true }), c = r?.credential; if (!c?.idToken) throw { code: 'auth/no-token' };
+      const u = await A.signInWithCredential(auth, new A.OAuthProvider('apple.com').credential({ idToken: c.idToken, rawNonce: c.nonce })); if (!u.user.displayName && r.user?.displayName) { try { await A.updateProfile(u.user, { displayName: r.user.displayName }); } catch (e) { } } },
+    /* hesabı tətbiqin içindən silmək: əvvəl giriş təzədən təsdiqlənir, sonra şəxsi məlumatlar, axırda hesab silinir */
+    async delAcc(yzT, blk) { const u = auth.currentUser, ap = u.providerData.some(p => p.providerId === 'apple.com'), FA = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.FirebaseAuthentication; let code = '';
+      if (FA && ap) { const r = await FA.signInWithApple({ skipNativeAuth: true }); code = r?.credential?.authorizationCode || ''; await A.reauthenticateWithCredential(u, new A.OAuthProvider('apple.com').credential({ idToken: r.credential.idToken, rawNonce: r.credential.nonce })); }
+      else if (FA) { const r = await FA.signInWithGoogle(); await A.reauthenticateWithCredential(u, A.GoogleAuthProvider.credential(r?.credential?.idToken)); }
+      else await A.reauthenticateWithPopup(u, ap ? new A.OAuthProvider('apple.com') : new A.GoogleAuthProvider());
+      if (yzT) { const b = F.writeBatch(db); b.delete(F.doc(db, 'yazilma', String(yzT))); b.delete(F.doc(db, 'yz_dolu', String(yzT))); b.set(F.doc(db, 'yz_me', u.uid), { t: 0 }); await b.commit(); }
+      // köhnə yazılmalar da (ad, telefon, nişan) silinir
+      for (const d of (await F.getDocs(F.query(F.collection(db, 'yazilma'), F.where('uid', '==', u.uid)))).docs) { const b = F.writeBatch(db); b.delete(d.ref); b.delete(F.doc(db, 'yz_dolu', d.id)); await b.commit(); }
+      const b = F.writeBatch(db); for (const c of ['mm', 'mfoto', 'mfotob', 'cihaz', 'yz_me']) b.delete(F.doc(db, c, u.uid)); if (!blk) b.delete(F.doc(db, 'musteri', u.uid)); await b.commit();
+      /* Apple icazəsinin ləğvi: plagin bunu yalnız telefonun öz Firebase girişi olanda edir (bizdə yoxdur), ona görə Firebase-in həmin ünvanı birbaşa çağırılır (firebase-ios-sdk: RevokeTokenRequest, tokenType 3 = authorizationCode). Alınmasa da hesab silinir */
+      let apl = false; if (FA && ap) { apl = true; try { if (code) { const r = await fetch('https://identitytoolkit.googleapis.com/v2/accounts:revokeToken?key=' + encodeURIComponent(firebaseConfig.apiKey), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ providerId: 'apple.com', tokenType: '3', token: code, idToken: await u.getIdToken() }), signal: AbortSignal.timeout(15000) }); apl = !r.ok; } } catch (e) { } if (apl) console.warn('apple revoke'); }
+      await A.deleteUser(u); try { await FA?.signOut?.(); } catch (e) { } return { apl }; }, // apl: Apple icazəsi ləğv olunmadı, müştəri özü silməlidir
     watchMe(uid, cb) { return F.onSnapshot(F.doc(db, 'musteri', uid), d => cb(d.exists() ? d.data() : null), () => cb(undefined)); },
     async request(u, ph) { await F.setDoc(F.doc(db, 'musteri', u.uid), { ph, email: u.email || '', ad: u.displayName || '', st: 'gozleyir', t: Date.now(), pl: [] }); },
     /* profil şəkli: servis də görsün (mfoto kiçik, mfotob böyük); yalnız müştəri özü və sahib oxuyur */
@@ -83,6 +98,7 @@ async function firebaseApi() {
     async parkMap() { const [a, b] = await Promise.all([F.getDocs(F.collection(db, 'parks')), F.getDocs(F.collection(db, 'parkcar'))]), n = {}, o = {}; a.docs.forEach(d => { n[d.id] = d.data().n || ''; }); b.docs.forEach(d => { o[d.id] = n[d.data().pk] || ''; }); return o; },
     async carByPlate(pl) { try { const d = await F.getDoc(F.doc(db, 'masinlar', pl)); return d.exists() ? d.data() : null; } catch (e) { if (e && e.code === 'permission-denied') return null; throw e; } },
     async catalog() { const d = await F.getDoc(F.doc(db, 'katalog', 'hamisi')); return d.exists() ? d.data() : { items: [] }; },
+    async openCat() { const d = await F.getDoc(F.doc(db, 'katalog_aciq', 'hamisi')); return d.exists() ? d.data() : { items: [] }; }, // hesabsız: qiymətsiz siyahı
     async photos() { try { const d = await F.getDoc(F.doc(db, 'katalog', 'sekiller')); return d.exists() ? (d.data().ids || {}) : {}; } catch (e) { return {}; } },
     async photo(id) { const d = await F.getDoc(F.doc(db, 'katalog', 's_' + id)); return d.exists() ? (d.data().d || '') : ''; },
     // sahib yoxlaması: bazanın qaydası yalnız sahibə icazə verir
@@ -112,6 +128,7 @@ function demoApi() {
   return {
     onUser: cb => cb(sessionStorage.getItem('demoIn') ? { uid: 'demo', email: 'musteri@gmail.com', displayName: 'Sınaq Müştəri' } : null),
     async signIn() { sessionStorage.setItem('demoIn', 1); location.reload(); },
+    async delAcc() { window.demoDel = 1; },
     watchMe(uid, cb) { const v = sessionStorage.getItem('demoReq'); cb(v ? { ph: v, st: window.demoSt || 'tesdiq' } : null); return () => { }; },
     async carByPlate(pl) { const c = (await this.cars()).find(x => normPl(x.plate) === pl); return c || null; },
     async setName(n) { USER.displayName = n; },
@@ -134,13 +151,14 @@ function demoApi() {
         ['BOSCH F 026 400 220', 'Hava filtri', 'BOSCH', 22, 0], ['MANN CUK 2939', 'Salon filtri', 'MANN', 28, 1]];
       return { items: L.map(([n, c, br, p, v], i) => ({ i: 'd' + i, n, c, br, p, v })) };
     },
+    async openCat() { return { items: (await this.catalog()).items.map(({ i, n, c, br, v }) => ({ i, n, c, br, v: !!v })) }; },
     async foto(uid, k, d) { window.demoFoto = k ? { k, d } : null; },
     async photos() { return {}; }, ...(window.demoPark ? { parkMap: async () => window.demoPark } : {}),
     async isOwner() { await new Promise(r => setTimeout(r, window.demoOwnMs || 0)); return sessionStorage.getItem('demoOwner') === '1'; },
     async photo() { return ''; },
     async kmp() { return window.demoKmp || []; }, async kmpPic() { return window.demoPic || ''; }, async tokSave(own, tk) { window.demoTok = [own, tk]; }, async tokDel() { window.demoTok = null; }, async yzOn() { return true; }, async yzBusy() { return (window.demoBusy || []).concat(this._b ? [this._b.t] : []); }, async yzMine() { return this._b || null; }, yzWatch(t, cb) { window.demoYz = cb; return () => { }; }, async yzBook(o) { if (window.demoTaken) throw { code: 'permission-denied' }; this._b = o; }, async yzCancel() { this._b = null; },
     async bonus() { return window.demoBonus || { on: false, n: 3, t: '10% endirim', pc: 10, from: Date.now() - 200 * 864e5 }; },
-    async shop() { return { ad: 'Lubezone', unvan: 'Ünvan burada yazılacaq', tel: '+994 50 000 00 00', saat: 'Hər gün 09:00–19:00', xerite: '' }; },
+    async shop() { return { ad: 'Lubezone', unvan: 'Bakı, Azərbaycan', tel: '+994 51 848 44 44', saat: 'Hər gün 09:00–19:00', xerite: '' }; },
     async signOut() { sessionStorage.removeItem('demoIn'); sessionStorage.removeItem('demoReq'); sessionStorage.removeItem('demoMode'); }
   };
 }
@@ -163,6 +181,7 @@ $('bGoogle').onclick = async () => {
   const b = $('bGoogle'), er = $('eLogin'); er.hidden = true; b.disabled = true;
   try { await api.signIn(); } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
 };
+if (window.Capacitor?.getPlatform?.() === 'ios') { $('bApple').hidden = false; document.querySelector('[data-m=pin]').textContent = 'PIN və Face ID'; { for (const x of document.querySelectorAll('#vLogin p.mut')) if (/^Google hesabınızla/.test(x.textContent)) x.textContent = x.textContent.replace('Google hesabınızla', 'Google və ya Apple hesabınızla'); } $('kilF').setAttribute('aria-label', 'Face ID ilə aç'); $('bApple').onclick = async () => { const b = $('bApple'), er = $('eLogin'); er.hidden = true; b.disabled = true; try { await api.signInApple(); } catch (x) { if (!/cancel|1001/i.test(String(x?.message || x?.code || ''))) { er.textContent = errTxt(x); er.hidden = false; } } finally { b.disabled = false; } }; }
 $('fReq').addEventListener('submit', async e => {
   e.preventDefault(); const p = normPhone($('inPhone').value), er = $('ePhone'); er.hidden = true;
   if (!p) { er.textContent = 'Nömrəni 9 rəqəmlə yazın. Məsələn: 50 123 45 67'; er.hidden = false; return; }
@@ -170,7 +189,7 @@ $('fReq').addEventListener('submit', async e => {
   try { await api.request(USER, p); if (!DEMO) oyat(); closeM(); } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
 });
 $('goShop').onclick = e => { e.preventDefault(); document.querySelector('.bar [data-t=tShop]').click(); };
-$('bOut').onclick = async () => { lsS('lzPin', null); lsS('lzPinAsk', null); lsS('lzFp', null); $('kil').hidden = true; if (tokNow) { try { await api.tokDel(...tokNow); } catch (e) { } tokNow = null; } await api.signOut(); if (DEMO) location.reload(); };
+$('bOut').onclick = async () => { lsS('lzPin', null); lsS('lzPinAsk', null); lsS('lzFp', null); $('kil').hidden = true; if (tokNow) { try { await api.tokDel(...tokNow); } catch (e) { } tokNow = null; } await pushOff(); await api.signOut(); if (DEMO) location.reload(); };
 
 /* ---------- bölmələr ---------- */
 document.querySelector('.bar').addEventListener('click', e => {
@@ -239,17 +258,17 @@ const at11 = t => { const d = new Date(t); d.setHours(11, 0, 0, 0); return d.get
 const nid = s => { let h = 7; for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) | 0; return Math.abs(h) % 2e9 + 1; };
 const remOff = () => { try { return localStorage.getItem('lzRemOff') === '1'; } catch (e) { return false; } };
 const remClear = async () => { try { const p = (await LN.getPending()).notifications || []; if (p.length) await LN.cancel({ notifications: p.map(x => ({ id: x.id })) }); } catch (e) { } };
-const remSet = async on => { try { on ? localStorage.removeItem('lzRemOff') : localStorage.setItem('lzRemOff', '1'); } catch (e) { } if (!on) { $('rem').hidden = true; await remClear(); } else await remind(true); if (mOpen === 'rem') await remDraw(on); };
-async function remDraw(asked) {
+const remSet = async on => { try { on ? localStorage.removeItem('lzRemOff') : localStorage.setItem('lzRemOff', '1'); } catch (e) { } if (!on) { $('rem').hidden = true; await remClear(); } else { await iosAsk(); await remind(true); } if (mOpen === 'rem') await remDraw(on); };
+async function remDraw(asked, kAsk) {
   let p = 'denied'; try { p = (await LN.checkPermissions()).display; } catch (e) { } if (mOpen !== 'rem') return;
-  const on = p === 'granted' && !remOff();
-  $('mInfo').innerHTML = `<p style="margin:0">Yağ dəyişmə xatırlatması: <b>${on ? 'açıqdır' : 'bağlıdır'}</b></p><p class="mut">${on ? 'Yağ dəyişmə vaxtı yaxınlaşanda bildiriş gələcək. Ayda bir dəfə də yürüşə baxmağı xatırladacağıq.' : 'Bildiriş gəlmir. Açsanız, yağ dəyişmə vaxtı yaxınlaşanda sizə xəbər verəcəyik.'}</p>${asked && !on ? '<p class="err">Telefon icazə vermədi. Telefonun ayarlarında Lubezone üçün bildirişləri açın.</p>' : ''}<button type="button" class="${on ? 'ghost wide' : 'pri'}" data-rem="${on ? 0 : 1}">${on ? 'Xatırlatmanı bağla' : 'Xatırlatmanı aç'}</button>${FM && p === 'granted' ? `<p style="margin:22px 0 0">Kampaniya xəbərləri: <b>${kOff() ? 'bağlıdır' : 'açıqdır'}</b></p><button type="button" class="ghost wide" data-koff="${kOff() ? 0 : 1}">${kOff() ? 'Kampaniya xəbərlərini aç' : 'Kampaniya xəbərlərini bağla'}</button>` : ''}`;
+  const on = p === 'granted' && !remOff(), kO = kOff() || p !== 'granted';
+  $('mInfo').innerHTML = `<p style="margin:0">Yağ dəyişmə xatırlatması: <b>${on ? 'açıqdır' : 'bağlıdır'}</b></p><p class="mut">${on ? 'Yağ dəyişmə vaxtı yaxınlaşanda bildiriş gələcək. Ayda bir dəfə də yürüşə baxmağı xatırladacağıq.' : 'Bildiriş gəlmir. Açsanız, yağ dəyişmə vaxtı yaxınlaşanda sizə xəbər verəcəyik.'}</p>${asked && !on ? '<p class="err">Telefon icazə vermədi. Telefonun ayarlarında Lubezone üçün bildirişləri açın.</p>' : ''}<button type="button" class="${on ? 'ghost wide' : 'pri'}" data-rem="${on ? 0 : 1}">${on ? 'Xatırlatmanı bağla' : 'Xatırlatmanı aç'}</button>${FM && (IOS || p === 'granted') ? `<p style="margin:22px 0 0">Kampaniya xəbərləri: <b>${kO ? 'bağlıdır' : 'açıqdır'}</b></p>${IOS ? `<p class="mut">${kO ? 'Razısınızsa, Lubezone-un endirim və kampaniya xəbərlərini telefonunuza bildiriş kimi göndərəcəyik. İstədiyiniz vaxt burada bağlaya bilərsiniz.' : 'Endirim və kampaniya xəbərləri bildiriş kimi gəlir. İstəməsəniz, bağlayın.'}</p>${kAsk ? '<p class="err">Telefon icazə vermədi. Telefonun ayarlarında Lubezone üçün bildirişləri açın.</p>' : ''}` : ''}<button type="button" class="ghost wide" data-koff="${kO ? 0 : 1}">${kO ? (IOS ? 'Razıyam, kampaniya xəbərlərini aç' : 'Kampaniya xəbərlərini aç') : 'Kampaniya xəbərlərini bağla'}</button>` : ''}`;
 }
 async function remind(ask) {
   const box = $('rem'); $('mRem').hidden = !LN; if (!LN || remOff()) { box.hidden = true; return; }
   const D = CARS.map(due).filter(Boolean); if (!CARS.length) { box.hidden = true; return; }
   let p = 'denied'; try { p = (await LN.checkPermissions()).display; if (ask && p !== 'granted') p = (await LN.requestPermissions()).display; } catch (e) { box.hidden = true; return; }
-  if (p !== 'granted') { box.hidden = true; if (ask) return; box.innerHTML = '<p><b>Yağ dəyişmə vaxtını xatırladaq?</b></p><p class="mut">Vaxt yaxınlaşanda telefonunuza bildiriş gələcək.</p><button class="pri" type="button" id="bRem">Xatırlat</button><button class="lnk" type="button" id="bRemNo">Lazım deyil</button>'; box.hidden = false; $('bRem').onclick = () => remind(true); $('bRemNo').onclick = () => remSet(false); return; }
+  if (p !== 'granted') { box.hidden = true; if (ask) return; box.innerHTML = '<p><b>Yağ dəyişmə vaxtını xatırladaq?</b></p><p class="mut">Vaxt yaxınlaşanda telefonunuza bildiriş gələcək.</p><button class="pri" type="button" id="bRem">Xatırlat</button><button class="lnk" type="button" id="bRemNo">Lazım deyil</button>'; box.hidden = false; $('bRem').onclick = async () => { await iosAsk(); remind(true); }; $('bRemNo').onclick = () => remSet(false); return; }
   let done = {}; try { done = JSON.parse(localStorage.getItem('lzRem') || '{}'); } catch (e) { }
   const now = Date.now(), N = [];
   for (const d of D) {
@@ -267,10 +286,15 @@ async function remind(ask) {
 
 /* serverdən gələn bildirişlər (tətbiq bağlı olanda da): sahibə yeni yazılma, müştəriyə cavab */
 const FM = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.FirebaseMessaging; let tokNow = null;
+/* iPhone: çıxanda və hesab silinəndə kampaniya mövzusundan çıxılır, bildiriş kodu silinir; internet yoxdursa gözlətmir */
+async function pushOff() { if (!IOS) return; lsS('lzKmpOff', null); if (!FM) return; const q = f => Promise.race([Promise.resolve().then(f).catch(() => { }), new Promise(z => setTimeout(z, 2500))]); await q(() => FM.unsubscribeFromTopic({ topic: 'hami' })); await q(() => FM.deleteToken()); }
+/* iPhone: bildiriş icazəsi girişdə yox, yalnız müştəri xatırlatmanı və ya kampaniyanı açanda soruşulur */
+async function iosAsk() { if (!IOS || !LN) return false; try { if ((await LN.requestPermissions()).display !== 'granted') return false; } catch (e) { return false; } pushReg(OWNR(), false); return true; }
 async function pushReg(own, ask) {
-  if (!FM) return; try {
+  if (!FM) return; if (IOS && ask && !$('kil').hidden) { while (!$('kil').hidden) await new Promise(z => setTimeout(z, 500)); if (!USER) return; } // iPhone-da icazə pəncərəsi PIN ekranını örtməsin
+  try {
     let p = (await FM.checkPermissions()).receive; if (p !== 'granted' && ask) p = (await FM.requestPermissions()).receive; if (p !== 'granted') return;
-    await FM.createChannel({ id: 'yazilma', name: 'Servisə yazılma', description: 'Yeni sorğular və cavablar', importance: 5, vibration: true, visibility: 1 });
+    if (window.Capacitor.getPlatform() === 'android') await FM.createChannel({ id: 'yazilma', name: 'Servisə yazılma', description: 'Yeni sorğular və cavablar', importance: 5, vibration: true, visibility: 1 });
     const { token } = await FM.getToken(); if (!token) return; await api.tokSave(own, token); tokNow = [own, token];
   } catch (e) { console.warn('push', e); }
 }
@@ -293,18 +317,20 @@ function kShow(k) {
 const hideK = () => { const k = kNow; kNow = null; $('kD').hidden = true; if (!cOpen && !mOpen && !pOpen) document.body.style.overflow = ''; if (k) try { localStorage.setItem('lzKmp', JSON.stringify([...new Set([...kSeen(), kKey(k)])].slice(-60))); } catch (e) { } setTimeout(kNext, 350); };
 const closeK = () => { if (kNow) history.back(); };
 function kNext() { if (!$('kil').hidden) { setTimeout(kNext, 800); return; } if (kNow || cOpen || mOpen || pOpen || $('vMain').hidden) return; const S = new Set(kSeen()), k = KMP.find(x => !S.has(kKey(x))); if (k) kShow(k); }
-async function kLoad(id) { try { const now = Date.now(); KMP = (await api.kmp()).filter(k => k.on && k.t && (!k.f || k.f <= now) && (!k.u || k.u + DAY > now)); } catch (e) { return; } $('mKmp').hidden = $('bKmp').hidden = !KMP.length; const k = id && KMP.find(x => x.id === id); if (k && !kNow) kShow(k); else kNext(); }
+async function kLoad(id) { if (GUEST) return; try { const now = Date.now(); KMP = (await api.kmp()).filter(k => k.on && k.t && (!k.f || k.f <= now) && (!k.u || k.u + DAY > now)); } catch (e) { return; } $('mKmp').hidden = $('bKmp').hidden = !KMP.length; const k = id && KMP.find(x => x.id === id); if (k && !kNow) kShow(k); else kNext(); }
 $('bKmp').onclick = () => KMP.length === 1 ? kShow(KMP[0]) : openM('kmp');
 $('kC').onclick = closeK; $('kD').addEventListener('click', e => { if (e.target.id === 'kD') closeK(); });
-/* kampaniya bildirişləri: "hami" mövzusuna yazılma */
-const kOff = () => { try { return localStorage.getItem('lzKmpOff') === '1'; } catch (e) { return false; } };
-async function kSub() { if (!FM) return; try { if ((await FM.checkPermissions()).receive !== 'granted') return; await FM.createChannel({ id: 'kampaniya', name: 'Kampaniyalar', description: 'Endirim və kampaniya xəbərləri', importance: 4 }); if (kOff()) await FM.unsubscribeFromTopic({ topic: 'hami' }); else await FM.subscribeToTopic({ topic: 'hami' }); } catch (e) { console.warn('topic', e); } }
+/* kampaniya bildirişləri: "hami" mövzusuna yazılma; iPhone-da yalnız müştəri özü açanda (Apple 4.5.4) */
+const kOff = () => { try { const v = localStorage.getItem('lzKmpOff'); return IOS ? v !== '0:' + USER?.uid : v === '1'; } catch (e) { return false; } };
+async function kSub() { if (!FM || iosDemo) return; try { if ((await FM.checkPermissions()).receive !== 'granted') return; if (window.Capacitor.getPlatform() === 'android') await FM.createChannel({ id: 'kampaniya', name: 'Kampaniyalar', description: 'Endirim və kampaniya xəbərləri', importance: 4 }); if (kOff()) await FM.unsubscribeFromTopic({ topic: 'hami' }); else await FM.subscribeToTopic({ topic: 'hami' }); } catch (e) { console.warn('topic', e); } }
 
 /* tətbiqin kilidi: 4 rəqəmli PIN + telefonun barmaq izi / üz tanıması. PIN yalnız bu telefonda, qarışdırılmış (hash) saxlanır; unudulsa, yenidən Google ilə girilir */
 const KLD = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.Kilid;
+const bio = t => window.Capacitor?.getPlatform?.() === 'ios' ? t.replace(/[Bb]armaq izi və ya üz tanıma(?= ilə)|[Bb]armaq izi və ya üz(?= ilə)|[Bb]armaq izi(?!ni)/g, 'Face ID').replace(/[Bb]armaq izini/g, 'Face ID-ni') : t; // iPhone-da "barmaq izi" əvəzinə
 const lsG = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, lsS = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
 const pinH = async (salt, p) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + p)))].map(x => x.toString(16).padStart(2, '0')).join('');
-const kilMust = !!window.Capacitor?.isNativePlatform?.(); // tətbiqdə PIN məcburidir, saytda istəyə bağlı
+const IOS = window.Capacitor?.getPlatform?.() === 'ios', iosDemo = IOS && DEMO; // iPhone-da hesabsız nümunə PIN və bildiriş icazəsi istəmir
+const kilMust = !!window.Capacitor?.isNativePlatform?.() && !IOS; // Android tətbiqində PIN məcburidir; iPhone-da girişdən sonra bir dəfə təklif olunur, saytda istəyə bağlı
 let kilM = '', kilP = '', kil1 = '', kilB = false, kilT = 0, kilX = 0, kilTil = 0, kilFp = false;
 const kilMsg = (t, e) => { $('kilE').textContent = t; $('kilE').className = e ? 'err' : 'mut'; };
 const kilDots = () => { [...$('kilD').children].forEach((x, i) => x.className = i < kilP.length ? 'on' : ''); };
@@ -312,12 +338,12 @@ const kilUn = () => { $('kil').hidden = true; kilP = ''; try { sessionStorage.se
 // barmaq izi yalnız istifadəçi razı olanda işləyir (lzFp: 1 = bəli, 0 = xeyr, yoxdur = hələ soruşulmayıb); PIN yazılandan sonra bir dəfə soruşulur
 const fpOn = () => !!KLD && lsG('lzFp') === '1';
 async function kilFin() { if (KLD && lsG('lzFp') == null) { let v = false; try { v = !!(await KLD.yoxla()).var; } catch (e) { } if (v) { kilView('sual'); return; } } kilUn(); if (mOpen === 'pin') pinDraw(); }
-async function fpAns(y) { if (kilB) return; if (y) { kilB = true; try { await KLD.ac({ basliq: 'Lubezone', metn: 'Barmaq izi və ya üz ilə təsdiqləyin' }); } catch (e) { kilMsg('Alınmadı. Yenidən basın və ya "Xeyr" seçin.', 1); return; } finally { setTimeout(() => kilB = false, 500); } } lsS('lzFp', y ? '1' : '0'); kilUn(); if (mOpen === 'pin') pinDraw(); }
-async function kilBio() { if (kilB || !KLD || kilM !== 'ac' || $('kil').hidden) return; kilB = true; try { await KLD.ac({ basliq: 'Lubezone', metn: 'Barmaq izi və ya üz ilə girin' }); kilUn(); } catch (e) { } finally { setTimeout(() => kilB = false, 500); } }
+async function fpAns(y) { if (kilB) return; if (y) { kilB = true; try { await KLD.ac({ basliq: 'Lubezone', metn: bio('Barmaq izi və ya üz ilə təsdiqləyin') }); } catch (e) { kilMsg('Alınmadı. Yenidən basın və ya "Xeyr" seçin.', 1); return; } finally { setTimeout(() => kilB = false, 500); } } lsS('lzFp', y ? '1' : '0'); kilUn(); if (mOpen === 'pin') pinDraw(); }
+async function kilBio() { if (kilB || !KLD || kilM !== 'ac' || $('kil').hidden) return; kilB = true; try { await KLD.ac({ basliq: 'Lubezone', metn: bio('Barmaq izi və ya üz ilə girin') }); kilUn(); } catch (e) { } finally { setTimeout(() => kilB = false, 500); } }
 function kilView(m) { // ac = giriş, yeni = PIN qoy, tekrar = bir də yaz, sual = barmaq izi olsunmu
-  { const q = m === 'sual'; $('kilS').hidden = !q; $('kilD').hidden = $('kilK').hidden = q; if (q) { kilM = m; kilP = ''; $('kilH').textContent = 'Barmaq izi ilə giriş olsun?'; kilMsg('Növbəti dəfə PIN yazmadan, barmaq izi və ya üz tanıma ilə girəcəksiniz. PIN kodunuz da qalır.'); $('kilN').hidden = true; $('kil').hidden = false; return; } }
-  kilM = m; kilP = ''; kilDots(); $('kilH').textContent = m === 'ac' ? 'PIN kodu yazın' : m === 'yeni' ? (lsG('lzPin') ? 'Yeni PIN seçin' : 'PIN kod seçin') : 'PIN-i bir də yazın'; kilMsg(m === 'yeni' ? 'Tətbiqə girmək üçün 4 rəqəm seçin' : '');
-  $('kilF').style.visibility = m === 'ac' && KLD && kilFp ? 'visible' : 'hidden'; $('kilN').textContent = m === 'ac' ? 'PIN-i unutdum' : 'Ləğv et'; $('kilN').hidden = m !== 'ac' && kilMust && !lsG('lzPin'); $('kilN').dataset.s = ''; $('kil').hidden = false;
+  { const q = m === 'sual'; $('kilS').hidden = !q; $('kilD').hidden = $('kilK').hidden = q; if (q) { kilM = m; kilP = ''; $('kilH').textContent = bio('Barmaq izi ilə giriş olsun?'); kilMsg(bio('Növbəti dəfə PIN yazmadan, barmaq izi və ya üz tanıma ilə girəcəksiniz. PIN kodunuz da qalır.')); $('kilN').hidden = true; $('kil').hidden = false; return; } }
+  kilM = m; kilP = ''; kilDots(); $('kilH').textContent = m === 'ac' ? 'PIN kodu yazın' : m === 'yeni' ? (lsG('lzPin') ? 'Yeni PIN seçin' : 'PIN kod seçin') : 'PIN-i bir də yazın'; kilMsg(m !== 'yeni' ? '' : IOS && !lsG('lzPin') ? 'İstəsəniz, tətbiqi PIN ilə qoruyun. 4 rəqəm seçin.' : 'Tətbiqə girmək üçün 4 rəqəm seçin');
+  $('kilF').style.visibility = m === 'ac' && KLD && kilFp ? 'visible' : 'hidden'; $('kilN').textContent = m === 'ac' ? 'PIN-i unutdum' : IOS && !lsG('lzPin') ? 'İndi yox' : 'Ləğv et'; $('kilN').hidden = m !== 'ac' && kilMust && !lsG('lzPin'); $('kilN').dataset.s = ''; $('kil').hidden = false;
 }
 async function kilKey(k) {
   if (kilM === 'sual' || kilTil > Date.now()) return; if (k === 'x') { kilP = kilP.slice(0, -1); kilDots(); return; } if (kilP.length >= 4) return; kilP += k; kilDots(); if (kilP.length < 4) return;
@@ -329,12 +355,12 @@ async function kilKey(k) {
   if (kilX % 5 === 0) { kilTil = Date.now() + 3e4; kilMsg('Çox səhv oldu. 30 saniyə gözləyin.', 1); setTimeout(() => kilMsg(''), 3e4); } else kilMsg('PIN səhvdir', 1);
 }
 const kilShow = () => { if (!lsG('lzPin')) return; try { if (sessionStorage.getItem('lzUn')) return; } catch (e) { } if (!$('kil').hidden && kilM !== 'sual') return; kilFp = false; kilView('ac'); if (fpOn()) KLD.yoxla().then(x => { kilFp = !!x.var; $('kilF').style.visibility = kilFp ? 'visible' : 'hidden'; if (kilFp) setTimeout(kilBio, 250); }).catch(() => { }); };
-const pinDraw = () => { const on = !!lsG('lzPin'); $('mInfo').innerHTML = `<p style="margin:0">Vəziyyət: <b>${on ? 'qoşulub' : 'qoşulmayıb'}</b></p><p class="mut">${on ? 'Tətbiq açılanda PIN' + (fpOn() ? ' və ya barmaq izi' : '') + ' istəyir.' : 'Tətbiqi yalnız siz açın: 4 rəqəmli PIN seçin' + (KLD ? ', sonra barmaq izi və ya üz tanıma ilə də girə bilərsiniz' : '') + '.'}</p><button type="button" class="pri" data-pin="yeni">${on ? 'PIN-i dəyiş' : 'PIN qoy'}</button>${KLD && on ? `<p style="margin:22px 0 0">Barmaq izi ilə giriş: <b>${fpOn() ? 'açıqdır' : 'bağlıdır'}</b></p><button type="button" class="ghost wide" data-pin="fp">${fpOn() ? 'Barmaq izini söndür' : 'Barmaq izini aç'}</button>` : ''}${kilMust ? '' : `<button type="button" class="${on ? 'ghost wide' : 'lnk'}" data-pin="${on ? 'sil' : 'sonra'}">${on ? 'PIN-i söndür' : 'Sonra'}</button>`}`; };
-const pinOffer = () => setTimeout(() => { if (kilMust || lsG('lzPin') || lsG('lzPinAsk') || !$('bSale').hidden || kNow || mOpen || cOpen || pOpen || $('vMain').hidden || !CARS.length) return; lsS('lzPinAsk', '1'); openM('pin'); }, 2500);
+const pinDraw = () => { const on = !!lsG('lzPin'); $('mInfo').innerHTML = bio(`<p style="margin:0">Vəziyyət: <b>${on ? 'qoşulub' : 'qoşulmayıb'}</b></p><p class="mut">${on ? 'Tətbiq açılanda PIN' + (fpOn() ? ' və ya barmaq izi' : '') + ' istəyir.' : 'Tətbiqi yalnız siz açın: 4 rəqəmli PIN seçin' + (KLD ? ', sonra barmaq izi və ya üz tanıma ilə də girə bilərsiniz' : '') + '.'}</p><button type="button" class="pri" data-pin="yeni">${on ? 'PIN-i dəyiş' : 'PIN qoy'}</button>${KLD && on ? `<p style="margin:22px 0 0">Barmaq izi ilə giriş: <b>${fpOn() ? 'açıqdır' : 'bağlıdır'}</b></p><button type="button" class="ghost wide" data-pin="fp">${fpOn() ? 'Barmaq izini söndür' : 'Barmaq izini aç'}</button>` : ''}${kilMust ? '' : `<button type="button" class="${on ? 'ghost wide' : 'lnk'}" data-pin="${on ? 'sil' : 'sonra'}">${on ? 'PIN-i söndür' : 'Sonra'}</button>`}`); };
+const pinOffer = () => setTimeout(() => { if (kilMust || IOS || lsG('lzPin') || lsG('lzPinAsk') || !$('bSale').hidden || kNow || mOpen || cOpen || pOpen || $('vMain').hidden || !CARS.length) return; lsS('lzPinAsk', '1'); openM('pin'); }, 2500);
 $('kilK').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) b.dataset.k === 'f' ? kilBio() : kilKey(b.dataset.k); });
 document.addEventListener('keydown', e => { if ($('kil').hidden) return; if (/^\d$/.test(e.key)) kilKey(e.key); else if (e.key === 'Backspace') kilKey('x'); });
 $('kilS').addEventListener('click', e => { const b = e.target.closest('[data-fp]'); if (b) fpAns(b.dataset.fp === '1'); });
-$('kilN').onclick = async () => { if (kilM !== 'ac') { $('kil').hidden = true; return; } const b = $('kilN'); if (!b.dataset.s) { b.dataset.s = '1'; b.textContent = 'PIN silinsin, Google ilə yenidən girim'; return; } await $('bOut').onclick(); };
+$('kilN').onclick = async () => { if (kilM !== 'ac') { if (IOS) lsS('lzPinAsk', '1'); $('kil').hidden = true; return; } const b = $('kilN'); if (!b.dataset.s) { b.dataset.s = '1'; b.textContent = IOS ? 'PIN silinsin, hesabımla yenidən girim' : 'PIN silinsin, Google ilə yenidən girim'; return; } await $('bOut').onclick(); };
 kilShow();
 document.addEventListener('visibilitychange', () => { if (document.hidden) { kilT = Date.now(); return; } if (kilT && Date.now() - kilT > 6e4 && !kilB) { try { sessionStorage.removeItem('lzUn'); } catch (e) { } kilShow(); } });
 
@@ -380,7 +406,7 @@ function yzForm(err) {
 }
 async function yzGo() {
   const { c, t, is } = yzS, o = { t, uid: USER.uid, ph: ME.ph, ad: String(USER.displayName || '').slice(0, 60), pl: String(c.plate || c.id).slice(0, 15), is: c.nw ? [is, c.nw, 'yeni müştəri'].join(' · ').slice(0, 120) : is, c: Date.now() }; $('yzGo').disabled = true; $('yzGo').textContent = 'Göndərilir…';
-  try { await api.yzBook(o); if (!DEMO) oyat(); YZ = o; yzOnv(); closeCar(); yzDraw(); if ($('tHome').hidden) goT('tHome'); if ($('bSale').hidden) pushReg(false, true); remind().catch(() => { }); window.scrollTo({ top: 0 }); }
+  try { await api.yzBook(o); if (!DEMO) oyat(); YZ = o; yzOnv(); closeCar(); yzDraw(); if ($('tHome').hidden) goT('tHome'); { const q = $('bSale').hidden && !iosDemo ? pushReg(false, true) : null; if (IOS && q) await q; } remind().catch(() => { }); window.scrollTo({ top: 0 }); }
   catch (x) { try { const b = new Set(await api.yzBusy()); yzS.days.forEach(S => S.forEach(y => y.b = b.has(y.t))); } catch (e) { } const tk = yzS.days.some(S => S.some(y => y.t === t && y.b)); yzS.t = 0; yzForm(tk ? 'Bu saatı indicə başqası götürdü. Başqa saat seçin.' : 'Yazılmaq alınmadı. İnterneti yoxlayıb yenidən cəhd edin.'); }
 }
 /* bonus: ayarlanan tarixdən bəri yağ dəyişilən gəlişlər (gündə bir dəfə) */
@@ -444,10 +470,20 @@ $('cars').addEventListener('click', e => { const all = e.target.closest('[data-a
   const b = e.target.closest('[data-car]'); if (b) openCar(CARS[+b.dataset.car]); });
 $('cX').onclick = closeCar; $('cD').addEventListener('click', e => { if (e.target.id === 'cD') closeCar(); });
 
+/* hesabsız qonaq: ana səhifə, xidmətlər, mallar (qiymətsiz, katalog_aciq) və əlaqə; PIN, bildiriş, kampaniya yoxdur. Qiymət, tarixçə, yazılma və profil üçün giriş istənir */
+let GUEST = false;
+const qReset = () => { CAT = null; catAt = 0; SHOWN = []; $('cats').innerHTML = $('prods').innerHTML = ''; $('more').hidden = true; KMP = []; $('pPrice').textContent = $('kT').textContent = $('kX').textContent = $('cBody').innerHTML = ''; $('pWa').removeAttribute('href'); }; // qiymətli siyahı qonağa, qiymətsiz siyahı müştəriyə keçməsin
+const qUi = g => { GUEST = g; ssS('lzQonaq', g ? '1' : null); $('bGir').hidden = !g; $('bMenu').hidden = g; qReset(); };
+function qonaq() { qUi(true); $('bSale').hidden = $('mKmp').hidden = $('bKmp').hidden = true; $('fReq').hidden = $('fPl').hidden = $('wait').hidden = $('rem').hidden = true; $('who').textContent = 'Xoş gəldiniz'; $('bAv').textContent = '👤';
+  $('cars').innerHTML = '<div class="card"><p style="margin:0">Servis tarixçəniz və servisə yazılmaq üçün daxil olun.</p><button type="button" class="pri" data-gir>Daxil ol</button></div>'; homeTip(); show('vMain'); if (!$('tShop').hidden) loadShop(); }
+const qLog = () => { if (pOpen) closeP(); qUi(false); show('vLogin'); window.scrollTo({ top: 0 }); };
+$('bQonaq').onclick = qonaq;
+document.addEventListener('click', e => { if (GUEST && e.target.closest('[data-gir]')) qLog(); });
+const GIR = 'Qiymət üçün daxil olun';
 /* kataloq */
 let CAT = null, cat = 'Hamısı', N = 40, PH = {}, SHOWN = [];
 let catAt = 0; // qiymət və stok: 1 dəqiqədən köhnədirsə yenidən oxunur
-const catLoad = async () => { if (CAT && Date.now() - catAt < 6e4) return; const [k, ph] = await Promise.all([api.catalog(), api.photos()]); CAT = k.items || []; PH = ph; catAt = Date.now(); };
+const catLoad = async () => { if (CAT && Date.now() - catAt < 6e4) return; const g = GUEST, [k, ph] = await Promise.all([g ? api.openCat() : api.catalog(), api.photos()]); if (g !== GUEST) return catLoad(); CAT = k.items || []; PH = ph; catAt = Date.now(); };
 /* maşına uyğun mallar: son servisdə qoyulan mal, stokda olan özü və ya OEM kodu eyni olan əvəzi */
 let UYL = []; const r2u = x => Math.round(x * 10) / 10, SPU = 'spec.json?v=17';
 async function openUy(c) {
@@ -495,7 +531,7 @@ function drawShop() {
   const q = $('q').value; if (q.trim() && cat !== 'Hamısı' && !catT) { cat = 'Hamısı'; [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === cat)); $('cats').scrollLeft = 0; }
   const base = CAT.filter(p => cat === 'Hamısı' || p.c === cat), L = vGrp(q.trim() ? search(q, base) : [...base].sort(lCmp));
   SHOWN = L.slice(0, N);
-  $('prods').innerHTML = SHOWN.map((p, i) => (p.c === OIL && p.br && (!i || SHOWN[i - 1].br !== p.br || SHOWN[i - 1].c !== p.c) ? `<h3 class="brh">${esc(p.br)}</h3>` : '') + `<button type="button" class="pr" data-p="${i}"><div><div class="n">${esc(vBase(p) || p.n).replace(/\d{1,2}W-\d{2}/, x => `<span class="nb">${x}</span>`)}</div><small>${esc(p.c || '')}${vAll(p).some(x => PH[x.i]) ? ' · 📷 şəkil' : ''}</small></div><div class="r">${vBase(p) ? '' : `<div class="p">${m(p.p)}</div>`}<div class="st ${p.v ? 'ok' : 'no'}">${p.v ? 'Stokda var' : 'Stokda yoxdur'}</div></div></button>`).join('') || '<div class="empty">Heç nə tapılmadı</div>';
+  $('prods').innerHTML = SHOWN.map((p, i) => (p.c === OIL && p.br && (!i || SHOWN[i - 1].br !== p.br || SHOWN[i - 1].c !== p.c) ? `<h3 class="brh">${esc(p.br)}</h3>` : '') + `<button type="button" class="pr" data-p="${i}"><div><div class="n">${esc(vBase(p) || p.n).replace(/\d{1,2}W-\d{2}/, x => `<span class="nb">${x}</span>`)}</div><small>${esc(p.c || '')}${vAll(p).some(x => PH[x.i]) ? ' · 📷 şəkil' : ''}</small></div><div class="r">${vBase(p) ? '' : GUEST ? `<div class="qg" data-gir>${GIR}</div>` : `<div class="p">${m(p.p)}</div>`}<div class="st ${p.v ? 'ok' : 'no'}">${p.v ? 'Stokda var' : 'Stokda yoxdur'}</div></div></button>`).join('') || '<div class="empty">Heç nə tapılmadı</div>';
   $('more').hidden = L.length <= N;
 }
 let qT = 0, catT = false; // yazılanda bütün bölmələrdə axtarır; yazıdan sonra bölmə seçilsə, həmin bölmədə
@@ -524,7 +560,7 @@ async function specDraw(p) {
 }
 let pL = [];
 /* həcmi seç: şəkil lentində sağa-sola çəkmək və ya düymə ilə */
-function pSet(i) { const p = pL[i]; if (!p) return; pOpen = p; $('pWa').href = waUrl('Salam! Bu məhsul haqqında soruşmaq istəyirəm: ' + p.n + ' (' + m(p.p) + ')'); $('pPrice').textContent = m(p.p); $('pSt').textContent = p.v ? 'Stokda var' : 'Stokda yoxdur'; $('pSt').className = 'st pst ' + (p.v ? 'ok' : 'no');
+function pSet(i) { const p = pL[i]; if (!p) return; pOpen = p; $('pWa').href = waUrl('Salam! Bu məhsul haqqında soruşmaq istəyirəm: ' + p.n + (GUEST ? '' : ' (' + m(p.p) + ')')); if (GUEST) $('pPrice').innerHTML = `<button type="button" class="qg" data-gir>${GIR}</button>`; else $('pPrice').textContent = m(p.p); $('pSt').textContent = p.v ? 'Stokda var' : 'Stokda yoxdur'; $('pSt').className = 'st pst ' + (p.v ? 'ok' : 'no');
   [...$('pVol').children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); }); }
 const pGo = (i, fast) => { const b = $('pPic'); b.scrollTo({ left: i * b.clientWidth, behavior: fast ? 'instant' : 'smooth' }); pSet(i); };
 function openP(p) {
@@ -543,7 +579,7 @@ $('pVol').addEventListener('click', e => { const b = e.target.closest('[data-pv]
 const hideP = () => { pOpen = null; pL = []; $('pD').hidden = true; if (!cOpen) document.body.style.overflow = ''; };
 const closeP = () => { if (pOpen) history.back(); };
 window.addEventListener('popstate', () => { if (avK) { hideCr(); return; } if (avB) { hideAv(); return; } if (kNow) { hideK(); return; } if (pOpen) { hideP(); return; } if (cOpen) { hideCar(); return; } if (mOpen) { hideM(); return; } if (carSel !== null) { carGo(null); return; } if (window.lzTrap) lzTrap(); });
-$('prods').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) openP(SHOWN[+b.dataset.p]); });
+$('prods').addEventListener('click', e => { if (e.target.closest('[data-gir]')) return; const b = e.target.closest('[data-p]'); if (b) openP(SHOWN[+b.dataset.p]); });
 $('pX').onclick = closeP; $('pD').addEventListener('click', e => { if (e.target.id === 'pD') closeP(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (kNow) closeK(); else if (pOpen) closeP(); else { closeCar(); closeM(); } menuOff(); } });
 
@@ -601,7 +637,7 @@ let avT = 0, avL = 0;
 $('mInfo').addEventListener('pointerdown', e => { if (!e.target.closest('.av.big')) return; clearTimeout(avT); avL = 0; if (avGet()) avT = setTimeout(() => { avL = Date.now(); if ($('avQ')) $('avQ').hidden = false; if (navigator.vibrate) navigator.vibrate(30); }, 600); });
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('mInfo').addEventListener(t, () => { clearTimeout(avT); if (avL) avL = Date.now(); }));
 $('mInfo').addEventListener('contextmenu', e => { if (e.target.closest('.av.big')) e.preventDefault(); });
-$('bAv').onclick = () => openM('prof');
+$('bAv').onclick = () => GUEST ? qLog() : openM('prof');
 /* profil şəklinə basanda böyük ekranda açılır (şəkil yoxdursa birbaşa seçim); qələm başqa şəkil seçir */
 let avB = false;
 const avBs = () => { let b = ''; try { b = localStorage.getItem('lzAvB_' + USER.uid) || ''; } catch (e) { } return b || avGet() || (/^https:\/\//.test(USER.photoURL || '') ? USER.photoURL.replace(/=s\d+(-c)?$/, '=s800') : ''); };
@@ -642,13 +678,20 @@ function avSave() { const k = avK; if (!k) return; const er = $('avE'), f = k.b 
     try { const r = Math.min(1, 1280 / Math.max(k.im.width, k.im.height)), d = mk(Math.round(k.im.width * r), Math.round(k.im.height * r)); d.getContext('2d').drawImage(k.c, 0, 0, d.width, d.height); localStorage.setItem('lzAvB_' + USER.uid, d.toDataURL('image/jpeg', .85)); } catch (x) { }
     lsS('lzAvP_' + USER.uid, '1'); fotoSync(); avDraw(); if (avB) avBig(); }
   catch (x) { if (er) { er.textContent = 'Şəkil yadda saxlanmadı.'; er.hidden = false; } } history.back(); }
+/* Profilim → Hesabı sil */
+const OWNR = () => !$('bSale').hidden;
+$('mInfo').addEventListener('click', async e => { if (e.target.id === 'hsB') { $('hsD').innerHTML = `<div class="card hsq"><b>Hesabınız silinsin?</b><p class="mut">${ME?.st === 'redd' ? 'Hesabınız, profil şəkliniz və yazılmalarınız həmişəlik silinəcək. Nömrəniz təsdiqlənmədiyi üçün adınız, e-poçtunuz və telefon nömrəniz dükanın qeydində qalacaq. Onları da silmək üçün bizə yazın.' : 'Adınız, e-poçtunuz, telefon nömrəniz, profil şəkliniz və yazılmalarınız həmişəlik silinəcək.'} Servis tarixçəsi dükanın öz qeydlərində qalır, sizə daha görünməyəcək.${IOS ? ' Orada telefon nömrəniz də ola bilər.' : ''} Təsdiq üçün hesabınıza bir də daxil olmağınız istənəcək.</p><p class="err" id="hsE" hidden></p><button type="button" class="hsy" id="hsY">Bəli, həmişəlik sil</button><button type="button" class="ghost" id="hsN">Yox, qalsın</button></div>`; $('hsN').focus(); return; }
+  if (e.target.id === 'hsN') { openM('prof', true); return; } if (e.target.id !== 'hsY') return;
+  const b = e.target, u = USER.uid; b.disabled = $('hsN').disabled = true; b.textContent = 'Silinir…'; let sil = 'Hesabınız silindi.';
+  try { if (LN) { try { const n = (await LN.getPending()).notifications; if (n.length) await LN.cancel({ notifications: n }); } catch (x) { } } await api.delAcc(YZ && !YZ.off && YZ.t > Date.now() ? YZ.t : 0, ME?.st === 'redd').then(async r => { await pushOff(); if (r?.apl) sil += ' Apple ilə bağlantını özünüz silin: iPhone-un ayarlarında adınıza basın, "Sign in with Apple" bölməsində Lubezone seçib silin.'; }); ['lzPin', 'lzPinAsk', 'lzFp', 'lzAv_' + u, 'lzAvB_' + u, 'lzAvP_' + u, 'lzKm_' + u].forEach(k => lsS(k, null)); tokNow = null; sessionStorage.clear(); alert(sil); location.reload(); }
+  catch (x) { const er = $('hsE'); if (!er) return; b.disabled = $('hsN').disabled = false; b.textContent = 'Bəli, həmişəlik sil'; er.textContent = /cancel|1001|popup-closed/i.test(String(x?.message || x?.code || '')) ? 'Təsdiqlənmədi, hesab silinmədi.' : x?.code === 'auth/user-mismatch' ? 'Başqa hesab seçildi. Bu tətbiqə girdiyiniz hesabı seçin.' : errTxt(x); er.hidden = false; } });
 let mOpen = '', kmCar = null;
 function openM(k, in_) { // in_ = açıq pəncərənin içində keçid (profildən)
   const reg = ME && ME.st !== 'redd';
   if (k !== 'prof' && k !== 'rem' && k !== 'kmp' && k !== 'pin' && k !== 'km' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); if (!$('fReq').hidden) $('inPhone').focus(); return; }
-  mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım', rem: 'Bildirişlər', kmp: 'Kampaniyalar', km: 'İndiki yürüş', pin: 'PIN və barmaq izi' }[k]; if (k === 'pin') pinDraw();
+  mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım', rem: 'Bildirişlər', kmp: 'Kampaniyalar', km: 'İndiki yürüş', pin: bio('PIN və barmaq izi') }[k]; if (k === 'pin') pinDraw();
   if (k === 'km') { const d = due(kmCar); $('mInfo').innerHTML = `<form id="fKm" class="login" novalidate><p class="mut">${esc(d.plate)}: spidometrdə yazılan rəqəm. Son servisdə ${fmtKm(d.v.km, d.v.ku)} idi.</p><label for="inKm">Yürüş, ${d.v.ku === 'mi' ? 'mil' : 'km'}</label><input id="inKm" type="text" inputmode="numeric" autocomplete="off" maxlength="9"><p class="err" id="eKm" hidden></p><button class="pri" type="submit">Yadda saxla</button></form>`; } if (k === 'rem') remDraw();
-  if (k === 'prof') { const row = (l, v, k) => `<div class="w${k ? ' wed' : ''}"${k === 'ad' ? ' id="adR"' : ''}><span>${l}</span>${k ? `<button type="button" class="edb" data-ed="${k}" aria-label="${l}: dəyiş">✏️</button>` : ''}${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="avb"><button type="button" class="av big" data-av aria-label="Profil şəklini aç"></button><div><div id="avQ" hidden><b>Şəkil silinsin?</b> <button type="button" class="ghost" id="avX">Sil</button> <button type="button" class="ghost" id="avN">Yox</button></div></div></div><p class="err" id="avE" hidden></p><div class="cg">${row('Ad', USER.displayName, 'ad')}${row('E-poçt', USER.email)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '', 'phone')}</div>`; avDraw(); }
+  if (k === 'prof') { const row = (l, v, k) => `<div class="w${k ? ' wed' : ''}"${k === 'ad' ? ' id="adR"' : ''}><span>${l}</span>${k ? `<button type="button" class="edb" data-ed="${k}" aria-label="${l}: dəyiş">✏️</button>` : ''}${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="avb"><button type="button" class="av big" data-av aria-label="Profil şəklini aç"></button><div><div id="avQ" hidden><b>Şəkil silinsin?</b> <button type="button" class="ghost" id="avX">Sil</button> <button type="button" class="ghost" id="avN">Yox</button></div></div></div><p class="err" id="avE" hidden></p><div class="cg">${row('Ad', USER.displayName, 'ad')}${row('E-poçt', USER.email)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '', 'phone')}</div><div id="hsD"><button type="button" class="lnk hsl" id="hsB">Hesabı sil</button></div><p class="mut" style="text-align:center"><a href="privacy.html" target="_blank" rel="noopener">Məxfilik qaydaları</a></p>`; avDraw(); if (OWNR()) $('hsD').remove(); }
   if (k === 'phone') { $('mInfo').innerHTML = `<p class="mut">İndiki nömrə: <b>${esc(nice(ME.ph))}</b></p>`; $('mForm').append($('fReq')); $('fReq').hidden = false; }
   if (k === 'kmp') $('mInfo').innerHTML = KMP.map((x, i) => `<button type="button" class="pr" data-kmp="${i}"><div><div class="n">${esc(x.t)}</div>${x.u ? `<small>${kFmt(x.u)} tarixinədək</small>` : ''}</div><div class="r">›</div></button>`).join('') || '<p class="mut">Hazırda kampaniya yoxdur.</p>';
   if (k === 'cars') { carList(); $('mForm').append($('fPl')); $('fPl').hidden = false; $('ePl').hidden = true; }
@@ -675,28 +718,30 @@ $('mInfo').addEventListener('submit', e => { if (e.target.id !== 'fKm') return; 
 function kmRes(d, n) { const L = Math.round(toKm(d.v.nx, d.v.nu || d.v.ku) / (d.v.ku === 'mi' ? 1.609344 : 1)) - n, F = x => fmtKm(x, d.v.ku);
   document.activeElement?.blur(); $('mT').textContent = 'Yağ dəyişmə';
   $('mInfo').innerHTML = `<div class="kmr ${L > 500 ? '' : L > 0 ? 'az' : 'son'}" role="status"><small>${esc(d.plate)}</small>${L > 0 ? `<b>${F(L)}</b><span>qalıb</span>` : `<b>Vaxtı çatıb</b>${L < 0 ? `<span>${F(-L)} keçib</span>` : ''}`}</div><p class="mut" style="text-align:center">Növbəti yağ dəyişmə: ${esc(d.nx)}</p><button type="button" class="pri" data-pin="bagla">Bağla</button>`; $('mInfo').querySelector('.pri').focus(); }
-$('mInfo').addEventListener('click', e => { const pb = e.target.closest('[data-pin]'); if (pb) { const a = pb.dataset.pin; if (a === 'yeni') kilView('yeni'); else if (a === 'fp') { if (fpOn()) { lsS('lzFp', '0'); pinDraw(); } else KLD.ac({ basliq: 'Lubezone', metn: 'Barmaq izi və ya üz ilə təsdiqləyin' }).then(() => { lsS('lzFp', '1'); pinDraw(); }).catch(() => { }); } else if (a === 'sil') { lsS('lzPin', null); pinDraw(); } else closeM(); return; }
+$('mInfo').addEventListener('click', e => { const pb = e.target.closest('[data-pin]'); if (pb) { const a = pb.dataset.pin; if (a === 'yeni') kilView('yeni'); else if (a === 'fp') { if (fpOn()) { lsS('lzFp', '0'); pinDraw(); } else KLD.ac({ basliq: 'Lubezone', metn: bio('Barmaq izi və ya üz ilə təsdiqləyin') }).then(() => { lsS('lzFp', '1'); pinDraw(); }).catch(() => { }); } else if (a === 'sil') { lsS('lzPin', null); pinDraw(); } else closeM(); return; }
   const kb = e.target.closest('[data-kmp]'); if (kb) { kShow(KMP[+kb.dataset.kmp]); return; }
-  const ko = e.target.closest('[data-koff]'); if (ko) { try { ko.dataset.koff === '1' ? localStorage.setItem('lzKmpOff', '1') : localStorage.removeItem('lzKmpOff'); } catch (x) { } kSub(); remDraw(); return; }
+  const ko = e.target.closest('[data-koff]'); if (ko && IOS) { const a = ko.dataset.koff === '0'; ko.disabled = true; (a ? iosAsk() : Promise.resolve(true)).then(ok => { lsS('lzKmpOff', a && ok ? '0:' + USER.uid : null); kSub(); if (mOpen === 'rem') remDraw(false, !ok); }); return; }
+  if (ko) { try { ko.dataset.koff === '1' ? localStorage.setItem('lzKmpOff', '1') : localStorage.removeItem('lzKmpOff'); } catch (x) { } kSub(); remDraw(); return; }
   const rb = e.target.closest('[data-rem]'); if (rb) { rb.disabled = true; remSet(rb.dataset.rem === '1'); return; }
   if (e.target.closest('[data-av]')) { if (Date.now() - avL < 500) return; avBig(); return; } if (e.target.closest('#avN')) { $('avQ').hidden = true; return; } if (e.target.closest('#avX')) { localStorage.removeItem('lzAv_' + USER.uid); localStorage.removeItem('lzAvB_' + USER.uid); lsS('lzAvP_' + USER.uid, 'x'); fotoSync(); avDraw(); return; }
   const b = e.target.closest('[data-rm]'); if (!b) return; const pl = normPl(CARS[+b.dataset.rm].plate || CARS[+b.dataset.rm].id);
   setHid([...new Set([...hidPl(), pl])]); drawCars(CARS.filter((_, i) => i !== +b.dataset.rm)); });
 /* sahib: satış proqramı və ya müştəri görünüşü */
-$('oSale').onclick = () => { location.href = '../satis/'; };
+$('oSale').onclick = () => { if (IOS) window.Capacitor.Plugins?.SystemBars?.setStyle({ style: 'DARK' }).catch(() => { }); location.href = '../satis/'; };
 $('oCust').onclick = () => { ssS('lzView', 'm'); show('vMain'); kLoad(); };
 $('bSale').onclick = () => { ssS('lzView', null); show('vOwner'); };
 $('oOut').onclick = () => $('bOut').click();
 let reT = ''; try { const a = JSON.parse(ssG('lzRe') || 'null'); if (a && $(a[0])) reT = a[0]; } catch (e) { }
 function start(u) {
-  USER = u; if (kilMust && !lsG('lzPin') && $('kil').hidden) kilView('yeni'); whoDraw(); $('bSale').hidden = true; avDraw();
+  if (GUEST || ssG('lzQonaq')) qUi(false); if (!CAT && !$('tShop').hidden) loadShop();
+  USER = u; if ((kilMust || IOS && !iosDemo && !lsG('lzPinAsk')) && !lsG('lzPin') && $('kil').hidden) kilView('yeni'); whoDraw(); $('bSale').hidden = true; avDraw();
   // sahib bu telefonda yadda qalır: seçim pəncərəsi dərhal açılır, ana səhifə qabağa düşmür. Bilinmirsə, cavab gələnə qədər yükləmə görünür
   const h = lsG('lzOwn'), own = h === '1:' + u.uid ? 1 : h === '0:' + u.uid ? 0 : -1, must = ssG('lzView') === 'm'; let open = false;
   const ownUi = () => { $('bSale').hidden = false; $('oWho').textContent = u.email || ''; };
   const view = v => { open = true; show(v); if (reT) { goT(reT); reT = ''; } };
   if (own === 1) ownUi(); if (must || own === 0) view('vMain'); else if (own === 1) view('vOwner'); else { ['vLogin', 'vMain', 'vOwner'].forEach(v => $(v).hidden = true); $('load').hidden = false; setTimeout(() => { if (!open && USER === u) view('vMain'); }, 5000); }
   api.isOwner().then(o => { if (USER !== u) return; if (o === null) o = own === 1; else lsS('lzOwn', (o ? '1:' : '0:') + u.uid);
-    if (o) ownUi(); else { $('bSale').hidden = true; if (!$('vOwner').hidden) show('vMain'); } if (!open) view(o ? 'vOwner' : 'vMain'); let ask = !!o; if (!o) { try { ask = !localStorage.getItem('lzAsk'); localStorage.setItem('lzAsk', '1'); } catch (e) { } } pushReg(!!o, ask).then(() => { kSub(); if (!o) remind().catch(() => { }); }); if (!o) kLoad(); }); if (unMe) unMe();
+    if (o) ownUi(); else { $('bSale').hidden = true; if (!$('vOwner').hidden) show('vMain'); } if (!open) view(o ? 'vOwner' : 'vMain'); let ask = !!o; if (!o && !IOS) { try { ask = !localStorage.getItem('lzAsk'); localStorage.setItem('lzAsk', '1'); } catch (e) { } } pushReg(!!o, ask).then(() => { kSub(); if (!o) remind().catch(() => { }); }); if (!o) kLoad(); }); if (unMe) unMe();
   unMe = api.watchMe(u.uid, me => {
     const req = $('fReq'), w = $('wait'), box = $('cars'), add = $('fPl');
     if (me === undefined) { req.hidden = true; w.hidden = true; add.hidden = true; box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
@@ -721,9 +766,9 @@ $('fPl').addEventListener('submit', async e => {
 });
 (async () => {
   try { api = DEMO ? demoApi() : await firebaseApi(); }
-  catch (x) { $('load').innerHTML = '<div class="empty">Tətbiq açılmadı. İnterneti yoxlayıb yenidən açın.</div>'; return; }
+  catch (x) { if (IOS && window.lzTekrar) { lzTekrar(); return; } $('load').innerHTML = '<div class="empty">Tətbiq açılmadı. İnterneti yoxlayıb yenidən açın.</div>'; return; }
   if (DEMO) { const d = document.createElement('div'); d.className = 'demo'; d.textContent = 'SINAQ REJİMİ'; document.body.append(d); }
-  api.onUser(u => { if (!u) { USER = null; CARS = []; YZ = null; yzOnv(); yzDraw(); if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(x => ({ id: x.id })) })).catch(() => { }); ME = null; menuOff(); show('vLogin'); return; } start(u); });
+  api.onUser(u => { if (!u) { USER = null; CARS = []; YZ = null; yzOnv(); yzDraw(); if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(x => ({ id: x.id })) })).catch(() => { }); ME = null; menuOff(); if (ssG('lzQonaq') === '1') qonaq(); else show('vLogin'); return; } start(u); });
 })();
 /* özü yenilənmə: açılanda və ön plana qayıdanda yeni versiya varsa, açıq pəncərə yoxdursa səhifə təzələnir (hər versiya üçün bir dəfə) */
 const verNow = +(new URL(import.meta.url).searchParams.get('v') || 0); let verT = 0, inT = 0; document.addEventListener('input', () => { inT = Date.now(); }, true);
@@ -738,3 +783,5 @@ async function verChk() {
   }; go();
 }
 { let a = null; try { a = JSON.parse(ssG('lzRe') || 'null'); } catch (e) { } ssS('lzRe', null); if (a && a[1]) $('q').value = a[1]; } setTimeout(verChk, 300); document.addEventListener('visibilitychange', () => { if (!document.hidden) verChk(); }); setInterval(verChk, 3e5);
+/* iPhone: saat və batareya yazısı tünd yaşıl başlığın üstündə ağ, açıq fonda (giriş, PIN) sistemin öz rəngində */
+if (IOS && window.Capacitor.Plugins?.SystemBars) { let son = ''; const f = () => { const st = !$('vMain').hidden && $('kil').hidden ? 'DARK' : 'DEFAULT'; if (st !== son) { son = st; window.Capacitor.Plugins.SystemBars.setStyle({ style: st }).catch(() => { }); } }, o = new MutationObserver(f); ['vMain', 'kil'].forEach(i => o.observe($(i), { attributes: true, attributeFilter: ['hidden'] })); f(); }
