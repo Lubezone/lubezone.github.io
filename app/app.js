@@ -282,7 +282,8 @@ async function remind(ask) {
 /* serverdən gələn bildirişlər (tətbiq bağlı olanda da): sahibə yeni yazılma, müştəriyə cavab */
 const FM = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.FirebaseMessaging; let tokNow = null;
 async function pushReg(own, ask) {
-  if (!FM) return; try {
+  if (!FM) return; if (IOS && ask && !$('kil').hidden) { while (!$('kil').hidden) await new Promise(z => setTimeout(z, 500)); if (!lsG('lzPin')) return; } // iPhone-da icazə pəncərəsi PIN ekranını örtməsin
+  try {
     let p = (await FM.checkPermissions()).receive; if (p !== 'granted' && ask) p = (await FM.requestPermissions()).receive; if (p !== 'granted') return;
     if (window.Capacitor.getPlatform() === 'android') await FM.createChannel({ id: 'yazilma', name: 'Servisə yazılma', description: 'Yeni sorğular və cavablar', importance: 5, vibration: true, visibility: 1 });
     const { token } = await FM.getToken(); if (!token) return; await api.tokSave(own, token); tokNow = [own, token];
@@ -319,7 +320,8 @@ const KLD = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.
 const bio = t => window.Capacitor?.getPlatform?.() === 'ios' ? t.replace(/[Bb]armaq izi və ya üz tanıma(?= ilə)|[Bb]armaq izi və ya üz(?= ilə)|[Bb]armaq izi(?!ni)/g, 'Face ID').replace(/[Bb]armaq izini/g, 'Face ID-ni') : t; // iPhone-da "barmaq izi" əvəzinə
 const lsG = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, lsS = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
 const pinH = async (salt, p) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + p)))].map(x => x.toString(16).padStart(2, '0')).join('');
-const kilMust = !!window.Capacitor?.isNativePlatform?.(); // tətbiqdə PIN məcburidir, saytda istəyə bağlı
+const IOS = window.Capacitor?.getPlatform?.() === 'ios', iosDemo = IOS && DEMO; // iPhone-da hesabsız nümunə PIN və bildiriş icazəsi istəmir
+const kilMust = !!window.Capacitor?.isNativePlatform?.() && !iosDemo; // tətbiqdə PIN məcburidir, saytda istəyə bağlı
 let kilM = '', kilP = '', kil1 = '', kilB = false, kilT = 0, kilX = 0, kilTil = 0, kilFp = false;
 const kilMsg = (t, e) => { $('kilE').textContent = t; $('kilE').className = e ? 'err' : 'mut'; };
 const kilDots = () => { [...$('kilD').children].forEach((x, i) => x.className = i < kilP.length ? 'on' : ''); };
@@ -345,7 +347,7 @@ async function kilKey(k) {
 }
 const kilShow = () => { if (!lsG('lzPin')) return; try { if (sessionStorage.getItem('lzUn')) return; } catch (e) { } if (!$('kil').hidden && kilM !== 'sual') return; kilFp = false; kilView('ac'); if (fpOn()) KLD.yoxla().then(x => { kilFp = !!x.var; $('kilF').style.visibility = kilFp ? 'visible' : 'hidden'; if (kilFp) setTimeout(kilBio, 250); }).catch(() => { }); };
 const pinDraw = () => { const on = !!lsG('lzPin'); $('mInfo').innerHTML = bio(`<p style="margin:0">Vəziyyət: <b>${on ? 'qoşulub' : 'qoşulmayıb'}</b></p><p class="mut">${on ? 'Tətbiq açılanda PIN' + (fpOn() ? ' və ya barmaq izi' : '') + ' istəyir.' : 'Tətbiqi yalnız siz açın: 4 rəqəmli PIN seçin' + (KLD ? ', sonra barmaq izi və ya üz tanıma ilə də girə bilərsiniz' : '') + '.'}</p><button type="button" class="pri" data-pin="yeni">${on ? 'PIN-i dəyiş' : 'PIN qoy'}</button>${KLD && on ? `<p style="margin:22px 0 0">Barmaq izi ilə giriş: <b>${fpOn() ? 'açıqdır' : 'bağlıdır'}</b></p><button type="button" class="ghost wide" data-pin="fp">${fpOn() ? 'Barmaq izini söndür' : 'Barmaq izini aç'}</button>` : ''}${kilMust ? '' : `<button type="button" class="${on ? 'ghost wide' : 'lnk'}" data-pin="${on ? 'sil' : 'sonra'}">${on ? 'PIN-i söndür' : 'Sonra'}</button>`}`); };
-const pinOffer = () => setTimeout(() => { if (kilMust || lsG('lzPin') || lsG('lzPinAsk') || !$('bSale').hidden || kNow || mOpen || cOpen || pOpen || $('vMain').hidden || !CARS.length) return; lsS('lzPinAsk', '1'); openM('pin'); }, 2500);
+const pinOffer = () => setTimeout(() => { if (kilMust || iosDemo || lsG('lzPin') || lsG('lzPinAsk') || !$('bSale').hidden || kNow || mOpen || cOpen || pOpen || $('vMain').hidden || !CARS.length) return; lsS('lzPinAsk', '1'); openM('pin'); }, 2500);
 $('kilK').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) b.dataset.k === 'f' ? kilBio() : kilKey(b.dataset.k); });
 document.addEventListener('keydown', e => { if ($('kil').hidden) return; if (/^\d$/.test(e.key)) kilKey(e.key); else if (e.key === 'Backspace') kilKey('x'); });
 $('kilS').addEventListener('click', e => { const b = e.target.closest('[data-fp]'); if (b) fpAns(b.dataset.fp === '1'); });
@@ -705,7 +707,7 @@ $('mInfo').addEventListener('click', e => { const pb = e.target.closest('[data-p
   const b = e.target.closest('[data-rm]'); if (!b) return; const pl = normPl(CARS[+b.dataset.rm].plate || CARS[+b.dataset.rm].id);
   setHid([...new Set([...hidPl(), pl])]); drawCars(CARS.filter((_, i) => i !== +b.dataset.rm)); });
 /* sahib: satış proqramı və ya müştəri görünüşü */
-$('oSale').onclick = () => { location.href = '../satis/'; };
+$('oSale').onclick = () => { if (IOS) window.Capacitor.Plugins?.SystemBars?.setStyle({ style: 'DARK' }).catch(() => { }); location.href = '../satis/'; };
 $('oCust').onclick = () => { ssS('lzView', 'm'); show('vMain'); kLoad(); };
 $('bSale').onclick = () => { ssS('lzView', null); show('vOwner'); };
 $('oOut').onclick = () => $('bOut').click();
@@ -718,7 +720,7 @@ function start(u) {
   const view = v => { open = true; show(v); if (reT) { goT(reT); reT = ''; } };
   if (own === 1) ownUi(); if (must || own === 0) view('vMain'); else if (own === 1) view('vOwner'); else { ['vLogin', 'vMain', 'vOwner'].forEach(v => $(v).hidden = true); $('load').hidden = false; setTimeout(() => { if (!open && USER === u) view('vMain'); }, 5000); }
   api.isOwner().then(o => { if (USER !== u) return; if (o === null) o = own === 1; else lsS('lzOwn', (o ? '1:' : '0:') + u.uid);
-    if (o) ownUi(); else { $('bSale').hidden = true; if (!$('vOwner').hidden) show('vMain'); } if (!open) view(o ? 'vOwner' : 'vMain'); let ask = !!o; if (!o) { try { ask = !localStorage.getItem('lzAsk'); localStorage.setItem('lzAsk', '1'); } catch (e) { } } pushReg(!!o, ask).then(() => { kSub(); if (!o) remind().catch(() => { }); }); if (!o) kLoad(); }); if (unMe) unMe();
+    if (o) ownUi(); else { $('bSale').hidden = true; if (!$('vOwner').hidden) show('vMain'); } if (!open) view(o ? 'vOwner' : 'vMain'); let ask = !!o; if (!o && !iosDemo) { try { ask = !localStorage.getItem('lzAsk'); localStorage.setItem('lzAsk', '1'); } catch (e) { } } pushReg(!!o, ask).then(() => { kSub(); if (!o) remind().catch(() => { }); }); if (!o) kLoad(); }); if (unMe) unMe();
   unMe = api.watchMe(u.uid, me => {
     const req = $('fReq'), w = $('wait'), box = $('cars'), add = $('fPl');
     if (me === undefined) { req.hidden = true; w.hidden = true; add.hidden = true; box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
@@ -760,3 +762,5 @@ async function verChk() {
   }; go();
 }
 { let a = null; try { a = JSON.parse(ssG('lzRe') || 'null'); } catch (e) { } ssS('lzRe', null); if (a && a[1]) $('q').value = a[1]; } setTimeout(verChk, 300); document.addEventListener('visibilitychange', () => { if (!document.hidden) verChk(); }); setInterval(verChk, 3e5);
+/* iPhone: saat və batareya yazısı tünd yaşıl başlığın üstündə ağ, açıq fonda (giriş, PIN) sistemin öz rəngində */
+if (IOS && window.Capacitor.Plugins?.SystemBars) { let son = ''; const f = () => { const st = !$('vMain').hidden && $('kil').hidden ? 'DARK' : 'DEFAULT'; if (st !== son) { son = st; window.Capacitor.Plugins.SystemBars.setStyle({ style: st }).catch(() => { }); } }, o = new MutationObserver(f); ['vMain', 'kil'].forEach(i => o.observe($(i), { attributes: true, attributeFilter: ['hidden'] })); f(); }
