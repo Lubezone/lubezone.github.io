@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex,nofollow">
 <script>document.documentElement.className="boot"</script><style>.boot,.boot body{background:#00463c!important}.boot header,.boot main{visibility:hidden}</style>
-<script src="fb.js?v=52"></script>
+<script src="fb.js?v=53"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lubezone satış proqramı</title>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/inter-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -534,7 +534,7 @@ input:not([type=checkbox]):not([type=radio]):hover,select:hover,textarea:hover{b
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 390 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 391 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <main class="wrap">
@@ -1951,7 +1951,7 @@ async function plLoop(){const my=++vcR,v=$('vcV'),live=()=>my===vcR&&vcS;let er=
     await new Promise(r=>setTimeout(r,40))}}
 const vcGal=()=>{$('vVinG').value='';$('vVinG').click()};
 /* canlı kamera yoxdursa qara pəncərə gizlənir, "Şəkil çək" çıxır */
-const vcNo=x=>{$('vcW').hidden=x;$('vcGo').hidden=!x},vcNoT=()=>window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?'Canlı kamera tətbiqin yeni versiyasında açılır: Play Market-də Lubezone tətbiqini yeniləyin. Hələlik şəkil çəkin və ya qaleriyadan seçin.':'Kameraya icazə verilməyib. Brauzerin ünvan sətrində kilid nişanına basıb kameraya icazə verin. Hələlik şəkil çəkin və ya qaleriyadan seçin.';
+const vcNo=x=>{$('vcW').hidden=x;$('vcGo').hidden=!x},vcNoT=()=>window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?window.Capacitor.getPlatform()==='ios'?'Kameraya icazə verilməyib. iPhone-un ayarlarına girin, Lubezone seçin və kameranı açın. Hələlik şəkil çəkin və ya qaleriyadan seçin.':'Canlı kamera tətbiqin yeni versiyasında açılır: Play Market-də Lubezone tətbiqini yeniləyin. Hələlik şəkil çəkin və ya qaleriyadan seçin.':'Kameraya icazə verilməyib. Brauzerin ünvan sətrində kilid nişanına basıb kameraya icazə verin. Hələlik şəkil çəkin və ya qaleriyadan seçin.';
 const vcOpen=async to=>{vcTo=to;$('vcH').textContent=to==='cq'?'Maşın nömrəsini oxut':'VIN skaneri';
   const t0=vcR;$('vcD').classList.add('on');vcNo(false);vcSay('Kamera açılır…');
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){vcNo(true);vcSay(vcNoT());return}
