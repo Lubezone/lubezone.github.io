@@ -533,7 +533,7 @@ function drawShop() {
   const q = $('q').value; if (q.trim() && cat !== 'Hamısı' && !catT) { cat = 'Hamısı'; [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === cat)); $('cats').scrollLeft = 0; }
   const base = CAT.filter(p => cat === 'Hamısı' || p.c === cat), L = vGrp(q.trim() ? search(q, base) : [...base].sort(lCmp));
   SHOWN = L.slice(0, N);
-  $('prods').innerHTML = SHOWN.map((p, i) => (p.c === OIL && p.br && (!i || SHOWN[i - 1].br !== p.br || SHOWN[i - 1].c !== p.c) ? `<h3 class="brh">${esc(p.br)}</h3>` : '') + `<button type="button" class="pr" data-p="${i}"><div><div class="n">${esc(vBase(p) || p.n).replace(/\d{1,2}W-\d{2}/, x => `<span class="nb">${x}</span>`)}</div><small>${esc(p.c || '')}${vAll(p).some(x => PH[x.i]) ? ' · 📷 şəkil' : ''}</small></div><div class="r">${vBase(p) ? '' : GUEST ? `<div class="qg" data-gir>${GIR}</div>` : `<div class="p">${m(p.p)}</div>`}<div class="st ${p.v ? 'ok' : 'no'}">${p.v ? 'Stokda var' : 'Stokda yoxdur'}</div></div></button>`).join('') || '<div class="empty">Heç nə tapılmadı</div>';
+  $('prods').innerHTML = SHOWN.map((p, i) => (p.c === OIL && p.br && (!i || SHOWN[i - 1].br !== p.br || SHOWN[i - 1].c !== p.c) ? `<h3 class="brh">${esc(p.br)}</h3>` : '') + `<button type="button" class="pr" data-p="${i}"><div><div class="n">${esc(vBase(p) || p.n).replace(/\d{1,2}W-\d{2}/, x => `<span class="nb">${x}</span>`)}</div><small>${esc(p.c || '')}${vAll(p).some(x => PH[x.i]) ? ' · 📷 şəkil' : ''}</small></div><div class="r">${vBase(p) ? '' : GUEST ? `<div class="qg" data-gir>${GIR}</div>` : `<div class="p">${m(p.p)}</div>`}</div></button>`).join('') || '<div class="empty">Heç nə tapılmadı</div>';
   $('more').hidden = L.length <= N;
 }
 let qT = 0, catT = false; // yazılanda bütün bölmələrdə axtarır; yazıdan sonra bölmə seçilsə, həmin bölmədə
@@ -567,7 +567,7 @@ function pSet(i) { const p = pL[i]; if (!p) return; pOpen = p; $('pWa').href = w
 const pGo = (i, fast) => { const b = $('pPic'); b.scrollTo({ left: i * b.clientWidth, behavior: fast ? 'instant' : 'smooth' }); pSet(i); };
 function openP(p) {
   const L = pL = vAll(p), i0 = Math.max(0, L.findIndex(x => x.i === p.i || (vBase(p) && vLit(x) === vLit(p)))), b = $('pPic'), any = L.some(x => x.i && PH[x.i]), g = L.length > 1;
-  $('pName').textContent = vBase(p) || p.n; $('pVol').innerHTML = vBase(p) ? L.map((x, k) => `<button type="button" data-pv="${k}"${x.v ? '' : ' class="off"'}>${vTx(x)}${x.v ? '' : '<small>yoxdur\</small>'}</button>`).join('') : ''; $('pVol').hidden = !vBase(p);
+  $('pName').textContent = vBase(p) || p.n; $('pVol').innerHTML = vBase(p) ? L.map((x, k) => `<button type="button" data-pv="${k}"${x.v ? '' : ' class="off"'}>${vTx(x)}<small>${x.v ? 'var' : 'yoxdur'}</small></button>`).join('') : ''; $('pVol').hidden = !vBase(p);
   $('pD').hidden = false; document.body.style.overflow = 'hidden'; $('pX').focus(); history.pushState({ p: 1 }, '');
   b.hidden = !any; b.classList.toggle('car', g); $('pD').classList.toggle('nop', !any); // heç birinin şəkli yoxdursa, şəkil yeri görünmür
   b.innerHTML = any ? L.map(x => `<div class="ps">${PH[x.i] ? '<div class="spin"></div>' : `<span class="pn">${vBase(x) ? vTx(x) : ''}<small>şəkli yoxdur</small></span>`}</div>`).join('') : '';
