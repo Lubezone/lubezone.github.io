@@ -16,7 +16,7 @@ const visBody = v => {
   return `<table class="vt">${L.join('')}</table>`;
 };
 const fmtD = t => { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
-const fmtKm = (k, u) => k == null || k === '' ? '' : Number(k).toLocaleString('az-AZ').replace(/,/g, ' ') + (u === 'mi' ? ' mil' : ' km');
+const fmtKm = (k, u) => k == null || k === '' ? '' : (IOS ? Number(k).toLocaleString('az-AZ', { maximumFractionDigits: 0 }).replace(/[.,]/g, ' ') : Number(k).toLocaleString('az-AZ').replace(/,/g, ' ')) + (u === 'mi' ? ' mil' : ' km');
 const koL = k => k === 'hev' ? 'HEV ' : k === 'odo' ? 'ODO ' : ''; // sahib seçibsə göstərilir
 const ssG = k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, ssS = (k, v) => { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) { } };
 const show = id => { ['vLogin', 'vMain', 'vOwner'].forEach(v => $(v).hidden = v !== id); $('load').hidden = true; };
