@@ -122,6 +122,9 @@
     const HB={pm1115:1.9};
     const o={};for(const [id,p] of Object.entries(LZ.products))if(p&&/ühərrik yağ/.test(p.c||''))o[id]=[p.n,HB[id]!=null&&(+p.s||0)<=HB[id]+1e-6?0:+p.s||0,+p.p||0,+p.cost||0,Lc[id]||0];localStorage.setItem('lz_bot',JSON.stringify({t:Date.now(),p:o}))}catch(e){}},1500)}
   setInterval(()=>{if(F&&navigator.onLine)botOut()},6e5);
+  /* hesabsız qonaqlar üçün katalog_aciq/hamisi: yalnız ad, növ, brend, var/yoxdur (qiymət, say, maya, müştəri YOXDUR). Ayrıca yazılır: alınmasa, yalnız jurnala düşür, qalan heç nəyi dayandırmır */
+  let acB=false;function acRun(L){if(acB)return;try{const d={items:L.map(x=>({i:x.i,n:x.n,c:x.c,br:x.br,v:!!x.v}))},h=hsh(d);if(localStorage.getItem('lz_ac')===h)return;acB=true;
+    F.Fs.setDoc(F.Fs.doc(F.db,'katalog_aciq','hamisi'),d).then(()=>{try{localStorage.setItem('lz_ac',h)}catch(e){}},e=>console.warn('[fb] açıq kataloq',e&&e.code)).finally(()=>{acB=false})}catch(e){acB=false;console.warn('[fb] açıq kataloq',e)}}
   async function csRun(){if(csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
     try{if(cvB)return;
       /* bir dəfəlik düzəliş (sahib istədi, 23.12.2026): həcm "3.78 ML" yox, "3.78 L" */
@@ -137,7 +140,7 @@
       for(const p of Object.keys(H))if(!(p in out))ops.push([p,null,null]);
       for(let i=0;i<ops.length;i+=300){const b=F.Fs.writeBatch(F.db);ops.slice(i,i+300).forEach(([p,d])=>{const [c,id]=p.split('/');const r=F.Fs.doc(F.db,c,id);d?b.set(r,d):b.delete(r)});await b.commit();
         ops.slice(i,i+300).forEach(([p,,h])=>{if(h)H[p]=h;else delete H[p]});localStorage.setItem('lz_cs',JSON.stringify(H))}
-      if(ops.length)console.log('[fb] müştəri məlumatı yeniləndi: '+ops.length)}catch(e){console.error('[fb] müştəri sinxronu',e)}finally{csBusy=false}}
+      if(ops.length)console.log('[fb] müştəri məlumatı yeniləndi: '+ops.length);acRun(out['katalog/hamisi'].items)}catch(e){console.error('[fb] müştəri sinxronu',e)}finally{csBusy=false}}
   authed.then(f=>{f.Fs.onSnapshot(f.Fs.collection(f.db,'musteri'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.musteri=o;csKick();mtBadge();mqRing();const w=document.getElementById('mtW');if(w&&w.style.display!=='none')mtReq()});
     f.Fs.onSnapshot(f.Fs.collection(f.db,'masinph'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.masinph=o;csKick()});
     f.Fs.onSnapshot(f.Fs.doc(f.db,'katalog','sekiller'),d=>{LZ.pics=d.exists()?(d.data().ids||{}):{};mtPics()});
