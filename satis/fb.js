@@ -92,14 +92,14 @@
       const uy=UYK.filter(x=>c.uy&&c.uy[x]).map(x=>{const A=c.uy[x].sort((a,b)=>b.t-a.t),L=A.map(a=>uyFor(x,a.i,UM));/* bütün gəlişlər: əvvəl qoyulan malların özü (yenidən köhnəyə), sonra əvəzləri */
         return {c:CATN[x],m:String(A[0].i.n).trim(),t:A[0].t,i:[...new Set([...(x==='oil'||x==='gbo'?L[0]:[...L.map(l=>l[0]).filter(Boolean),...L.flat()])])].slice(0,16)}}).filter(u=>u.i.length||(/\d/.test(u.m)&&u.c!==CATN.gbo));
       out['masinlar/'+k]={plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,vin:c.vin||'',ph,visits:c.visits,uy,...(c.pkN?{pk:c.pkN}:{})}}
-    const items=Object.entries(LZ.products||{}).filter(([,p])=>p&&p.n&&+p.p>0).map(([i,p])=>({i,n:p.n,c:p.c||'',br:p.br||'',p:r2(p.p),v:+p.s>0,...(p.am?{m:String(p.am)}:{}),...(p.oem?{o:String(p.oem).slice(0,600)}:{})})).sort((a,b)=>a.n.localeCompare(b.n,'az'));
+    const items=Object.entries(LZ.products||{}).filter(([,p])=>p&&p.n&&+p.p>0).map(([i,p])=>({i,n:p.n,c:p.c||'',br:p.br||'',p:r2(p.p),v:+p.s>.999/* bir tam qabdan az qalıq müştəriyə "yoxdur" görünür */,...(p.am?{m:String(p.am)}:{}),...(p.oem?{o:String(p.oem).slice(0,600)}:{})})).sort((a,b)=>a.n.localeCompare(b.n,'az'));
     for(const [uid,m] of Object.entries(LZ.musteri||{})){if(!m||m.st!=='tesdiq')continue;const ph=normPh(m.ph);if(!ph)continue;
       const L=Object.keys(out).filter(p=>p.startsWith('masinlar/')&&out[p].ph.includes(ph)).map(p=>{const c=out[p];return {plate:c.plate,mk:c.mk,md:c.md,yr:c.yr,vin:c.vin||'',visits:c.visits,uy:c.uy,...(c.pk?{pk:c.pk}:{})}});
       out['mm/'+uid]={ph,cars:L}}
     out['katalog/hamisi']={items};return {out,cars}}
   const hsh=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
   function csKick(){clearTimeout(csT);csT=setTimeout(csRun,5000)}
-  const CSV=5; /* müştəri məlumatının forması; dəyişəndə artır: hamısı yenidən yazılır, köhnə versiyalı pəncərə isə yazmır */
+  const CSV=6; /* müştəri məlumatının forması; dəyişəndə artır: hamısı yenidən yazılır, köhnə versiyalı pəncərə isə yazmır */
   /* bir dəfəlik (sahib istədi, 24.12.2026): litrlə yazılan mallar qaba keçir: ad, maya və qiymət ×k, qalıq ÷k; u0 = köhnə ad və k. Köhnə alış-satışlara dəyilmir */
   const C5=/ 5L \(1L\)$/,CK={pm1084:['RAVENOL OTC 20L (1)','RAVENOL OTC 20L',20],pm1295:['IDEMITSU 0W-20 1L','IDEMITSU 0W-20 4L',4],pm1296:['IDEMITSU 5W-30 1L','IDEMITSU 5W-30 4L',4],pm1297:['IDEMITSU 5W-40 1L','IDEMITSU 5W-40 4L',4],
     pm1300:['G-ENERGY ACTIVE 5W-40 1L','G-ENERGY ACTIVE 5W-40 4L',4],pm1299:['G-ENERGY FAR EAST 5W-30 1L','G-ENERGY FAR EAST 5W-30 4L',4],pm1310:['G-ENERGY FAR EAST 0W-20 4L','G-ENERGY FAR EAST 0W-20 4L',4]};
