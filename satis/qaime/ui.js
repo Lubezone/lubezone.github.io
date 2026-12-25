@@ -1,6 +1,6 @@
 /* Qaimə oxuma: şəkil / PDF / Excel → siyahı → sahib yoxlayır → "Alınan mallar". Özü heç nəyi stoka yazmır. index.html-də QAIME=false edilsə, yox olur.
    Tanınan firma adları malda saxlanır: p.qn = ["k:18054019","a:SYNTIUM3000E5W404L"] */
-(()=>{const x$=window.BCX;if(!x$||!window.QP)return;const $=i=>document.getElementById(i),{esc,toast,pn,save,uid,findP,rUI,vwIm,m}=x$,VR='1';
+(()=>{const x$=window.BCX;if(!x$||!window.QP)return;const $=i=>document.getElementById(i),{esc,toast,pn,save,uid,findP,rUI,vwIm,m}=x$,VR='2';
 const key=s=>QP.fold(s).toUpperCase().replace(/[^A-Z0-9А-Я]/g,''),ks=x=>[x.code&&'k:'+key(x.code),x.n&&'a:'+key(x.n)].filter(k=>k&&k.length>5);
 const known=x=>{for(const k of ks(x)){const h=Object.entries(x$.P).filter(([,p])=>p&&Array.isArray(p.qn)&&p.qn.includes(k));if(h.length===1)return h[0][0]}return ''};
 /* oxşar mal: yalnız təklifdir, sahib təsdiqləyir. Özlülük və litr fərqlidirsə, təklif etmir */

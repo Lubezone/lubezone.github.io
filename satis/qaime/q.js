@@ -1,17 +1,19 @@
 /* Qaimə oxuyan: çap olunmuş qaimənin bütün mətnini koordinatları ilə qaytarır. PP-OCRv4 (Apache-2.0) + onnxruntime-web, hamısı cihazda işləyir.
-   giriş {id, im:ImageData} -> {id,pr:0..1}* , {id,r:{w,h,L:[{t,x,y,w,h,c}],rot,m}} və ya {id,err} */
+   giriş {id, im:ImageData} (im yoxdursa, yalnız modelləri yükləyir: {id,ok:1}) -> {id,pr:0..1}* , {id,r:{w,h,L:[{t,x,y,w,h,c}],rot,m}} (rot: saat əqrəbi üzrə düzəliş; m: 3x3, səhifə -> verilən şəkil) və ya {id,err} */
 importScripts('../vin/ort.wasm.min.js');
 ort.env.wasm.numThreads=1;ort.env.wasm.simd=true;
 const CN='vin-model-1',DIR='../vin/';
 async function get(u){let c=null;try{c=await caches.open(CN);const h=await c.match(u);if(h)return await h.arrayBuffer()}catch(_){}
   const r=await fetch(u);if(!r.ok)throw Error('net '+u);const b=await r.arrayBuffer();try{if(c)await c.put(u,new Response(b.slice(0)))}catch(_){}return b}
-let D,R,K,OK,rdy=null;
-const init=()=>rdy||(rdy=(async()=>{const o={executionProviders:['wasm'],graphOptimizationLevel:'all'};
-  const [d,r,k,w]=await Promise.all(['det.onnx','rec.onnx','keys.txt','ort-wasm-simd.wasm'].map(f=>get(DIR+f)));/* ort 1.17 wasmBinary-ni tanımır: keşdəki fayl blob ünvanı ilə verilir */ort.env.wasm.wasmPaths={'ort-wasm-simd.wasm':URL.createObjectURL(new Blob([w],{type:'application/wasm'}))};
-  D=await ort.InferenceSession.create(d,o);R=await ort.InferenceSession.create(r,o);
-  K=['',...new TextDecoder().decode(k).replace(/\r/g,'').replace(/\n$/,'').split('\n'),' '];OK=[];
-  /* model tək rəqəmləri tez-tez geniş (fullwidth) işarə kimi verir: ASCII-yə salınır */K=K.map(c=>{const u=c.charCodeAt(0);return c.length===1&&u>0xff00&&u<0xff5f?String.fromCharCode(u-0xfee0):c==='。'?'.':c});
-  K.forEach((c,i)=>{if(i===0||/^[0-9A-Za-z\-*.,:;\/ ()%"'&+#=@<>!?№üÜäéɔ®°_]$/.test(c))OK.push(i);})})().catch(e=>{rdy=null;throw e}));
+let D,R,K,OK,wb=null,rd=null,rr=null;const SO={executionProviders:['wasm'],graphOptimizationLevel:'all'};
+/* ort 1.17 wasmBinary-ni tanımır: keşdəki fayl blob ünvanı ilə verilir */
+const base=()=>wb||(wb=get(DIR+'ort-wasm-simd.wasm').then(w=>{ort.env.wasm.wasmPaths={'ort-wasm-simd.wasm':URL.createObjectURL(new Blob([w],{type:'application/wasm'}))}}).catch(e=>{wb=null;throw e}));
+const initD=()=>rd||(rd=(async()=>{const d=await get(DIR+'det.onnx');await base();D=await ort.InferenceSession.create(d,SO)})().catch(e=>{rd=null;throw e}));
+const initR=()=>rr||(rr=(async()=>{const [r,k]=await Promise.all([get(DIR+'rec.onnx'),get(DIR+'keys.txt')]);await base();R=await ort.InferenceSession.create(r,SO);
+  /* model tək rəqəmləri tez-tez geniş (fullwidth) işarə kimi verir: ASCII-yə salınır */
+  K=['',...new TextDecoder().decode(k).replace(/\r/g,'').replace(/\n$/,'').split('\n'),' '].map(c=>{const u=c.charCodeAt(0);return c.length===1&&u>0xff00&&u<0xff5f?String.fromCharCode(u-0xfee0):c==='。'?'.':c});
+  OK=[];K.forEach((c,i)=>{if(i===0||/^[0-9A-Za-z\-*.,:;\/ ()%"'&+#=@№üÜäéɔ®°_]$/.test(c))OK.push(i)})})().catch(e=>{rr=null;throw e}));
+const init=async()=>{await initR();await initD()};
 const med=a=>{if(!a.length)return 0;const b=[...a].sort((x,y)=>x-y);return b[b.length>>1]};
 const lim=(v,a,b)=>v<a?a:v>b?b:v;
 
@@ -81,27 +83,63 @@ function vert(P,k,H){const {w,h}=P,out=[],G=ink(P,Math.round(H*1.5),25),E=new Ui
   return out}
 
 /* ---- cədvəl xətləri: nazik və uzun xətləri mürəkkəbdən və şəkildən silir ---- */
-function rules(I,G,H){const {g,w,h}=I,V=new Uint8Array(w*h),Z=new Uint8Array(w*h),th=Math.max(3,Math.round(H*.24));
+function rules(I,G,H){const {g,w,h}=I,V=new Uint8Array(w*h),Z=new Uint8Array(w*h),th=Math.max(4,Math.round(H*.3));
   const hv=(x,y)=>G[y*w+x]||y&&G[y*w-w+x]||y+1<h&&G[y*w+w+x],vv=(x,y)=>G[y*w+x]||x&&G[y*w+x-1]||x+1<w&&G[y*w+x+1];
   const thick=(p,s,n)=>{let c=1;for(let i=1;i<=n&&G[p+i*s];i++)c++;for(let i=1;i<=n&&G[p-i*s];i++)c++;return c};
+  /* əsl cizgi demək olar hər yerdə nazikdir; hərflərin alt kənarı isə yox */
+  const mark=(A,p,s,t,r,f)=>{let c=0,n=0;for(let i=0;i<r;i++){let q=p+i*s;if(!G[q])q=G[q-t]?q-t:G[q+t]?q+t:-1;if(q<w*(th+1)||q>=w*(h-th-1))continue;c++;if(thick(q,t,th)<=th)n++}if(n>=c*f)for(let i=0;i<r;i++)A[p+i*s]=1};
   const L1=Math.round(H*3.2),L2=Math.round(H*1.4);
-  for(let y=0;y<h;y++){let r=0,gap=0;for(let x=0;x<=w;x++){if(x<w&&hv(x,y)){r+=gap+1;gap=0}else if(x<w&&r&&gap<2)gap++;else{if(r>=L1)for(let i=x-gap-r;i<x-gap;i++)Z[y*w+i]=1;r=gap=0}}}
-  for(let x=0;x<w;x++){let r=0,gap=0;for(let y=0;y<=h;y++){if(y<h&&vv(x,y)){r+=gap+1;gap=0}else if(y<h&&r&&gap<2)gap++;else{if(r>=L2)for(let i=y-gap-r;i<y-gap;i++)V[i*w+x]=1;r=gap=0}}}
+  for(let y=0;y<h;y++){let r=0,gap=0;for(let x=0;x<=w;x++){if(x<w&&hv(x,y)){r+=gap+1;gap=0}else if(x<w&&r&&gap<2)gap++;else{if(r>=L1)mark(Z,y*w+x-gap-r,1,w,r,r<H*7?.92:.72);r=gap=0}}}
+  for(let x=0;x<w;x++){let r=0,gap=0;for(let y=0;y<=h;y++){if(y<h&&vv(x,y)){r+=gap+1;gap=0}else if(y<h&&r&&gap<2)gap++;else{if(r>=L2)mark(V,(y-gap-r)*w+x,w,1,r,.6);r=gap=0}}}
   const m=new Uint8Array(w*h),R=new Uint8Array(w*h);for(let p=w*(th+1);p<w*(h-th-1);p++){if(!G[p])continue;if(Z[p]&&thick(p,w,th)<=th)m[p]=1;if(V[p]&&thick(p,1,th)<=th){m[p]|=2}}
   /* təsadüfi parçalar xətt deyil: şaquli xətt nişanı sütunda kifayət qədər uzun olmalıdır */
   for(let x=0;x<w;x++){let r=0,gap=0,s=0;for(let y=0;y<=h;y++){const on=y<h&&((m[y*w+x]&2)||(x&&(m[y*w+x-1]&2))||(x+1<w&&(m[y*w+x+1]&2)));if(on){if(!r)s=y;r=y-s+1;gap=0}else if(r&&++gap>2||y===h){if(r>=L2*.9)for(let i=s;i<s+r;i++)if(m[i*w+x]&2)R[i*w+x]=1;r=gap=0}}}
   const C=G.slice(),o=g.slice();for(let p=0;p<w*h;p++)if((m[p]&1)||R[p])C[p]=0;
   for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const p=y*w+x;if(C[p])continue;let k=0;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const q=p+j*w+i;if((m[q]&1)||R[q])k=1}if(k)o[p]=Math.max(o[p],238)}
-  return{C,R,I:{g:o,w,h,flat:1}}}
+  return{C,R,m,I:{g:o,w,h,flat:1}}}
 function comps(C,w,h){const L=new Int32Array(w*h),st=new Int32Array(w*h),O=[null];for(let s=0;s<w*h;s++){if(!C[s]||L[s])continue;const id=O.length;let n=0,e=1,x0=w,x1=0,y0=h,y1=0;st[0]=s;L[s]=id;
     while(n<e){const q=st[n++],x=q%w,y=q/w|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const X=x+i,Y=y+j;if(X<0||Y<0||X>=w||Y>=h)continue;const z=Y*w+X;if(C[z]&&!L[z]){L[z]=id;st[e++]=z}}}
     O.push({x0,x1:x1+1,y0,y1:y1+1,n,w:x1-x0+1,h:y1-y0+1,x:(x0+x1+1)/2,y:(y0+y1+1)/2})}return O.slice(1)}
 
 /* ---- rəqəmlərin səs çoxluğu ---- */
-const fixn=s=>{const t=s.replace(/[OoQD]/g,'0').replace(/[lI!]/g,'1');return/^[+-]?\d[\d.,\s]*(%| %)?$/.test(t)&&(s.match(/\d/g)||[]).length*2>=t.replace(/\D/g,'').length?t:s};
+const fixn=s=>{const z=s.replace(/^['",;:]+|['",;:]+$/g,'').trim();if(/^\d[\d.,\s]*$/.test(z))s=z;const t=s.replace(/[OoQD]/g,'0').replace(/[lI!]/g,'1');return/^[+-]?\d[\d.,\s]*(%| %)?$/.test(t)&&(s.match(/\d/g)||[]).length*2>=t.replace(/\D/g,'').length?t:s};
 const isn=s=>/^[^A-Za-z]*\d[^A-Za-z]*$/.test(s)&&s.length<=18;
 
-async function run(im,say,dbg){const T0=Date.now(),lg={};PF.n=PF.t=PF.w=0;await init();lg.t0=Date.now()-T0;say(.05);let I=gray(im);
+/* bir xananı oxuyur. dl: bu vaxtdan sonra əlavə təkrar oxu yoxdur */
+async function cell(I0,ch,c,dl,sub){const box=(c,px,py)=>({x:c.x,y:c.y,a:c.a,w:c.w+ch*px*2,h:Math.max(c.h,ch*.9)+ch*py*2});
+  /* onluq işarələri mürəkkəbdən say: sətrin altında duran kiçik ləkələr */
+  const dots=c=>{if(!c.q)return-1;let n=0;const S=Math.sin(c.a),t=c.q.filter(e=>e.h>ch*.6),b=t.length?med(t.map(e=>e.y1-(e.x-c.x)*S)):0;if(!t.length)return-1;for(const e of c.q)if(e.h<ch*.5&&e.w<ch*.4&&e.n>=3&&Math.abs(e.y0+e.w-(e.x-c.x)*S-b)<ch*.3&&e.x>c.q[0].x0+ch*.2)n++;return n};
+  const seps=s=>(s.match(/[.,]/g)||[]).length;
+  /* tək simvol: model tək rəqəmi buraxır, ona görə yan-yana təkrarlanır */
+  const small=async(c,a)=>{const V={};for(const [n,g,py] of a){const r=await read(crop(I0,box(c,.08,py),1,{n,g:g*ch})),t=r.s.replace(/ /g,'');if(!t)continue;const G={};if(t.length%n===0){const k=t.length/n;for(let i=0;i<n;i++){const u=t.slice(i*k,i*k+k);G[u]=(G[u]||0)+1}}else if(c.w<ch*1.1)for(const u of t)G[u]=(G[u]||0)+1;const e=Object.entries(G).sort((a,b)=>b[1]-a[1])[0];if(e){const u=fixn(e[0]);V[u]=(V[u]||0)+r.c*Math.min(1,e[1]/n)}}return V};
+  /* hərflər mürəkkəb ləkələri ilə bir-bir üst-üstə düşürsə, boşluqlar birbaşa şəkildən götürülür */
+  const glyphs=c=>{const g=[];for(const e of c.q.filter(e=>e.n>5||e.h>ch*.12).sort((a,b)=>a.x0-b.x0)){const l=g[g.length-1];if(l&&Math.min(l[1],e.x1)-e.x0>Math.min(l[1]-l[0],e.w)*.5)l[1]=Math.max(l[1],e.x1);else g.push([e.x0,e.x1])}return g};
+  const spaces=(c,r,s)=>{if(!c.q||s.length<3)return s;const g=glyphs(c),t=s.replace(/ /g,'');const ps=s.length===r.ps.length?r.ps.filter((_,i)=>s[i]!==' '):[],W=c.w+ch*.6,of=ps.length===g.length?ps.map((p,i)=>(g[i][0]+g[i][1])/2-c.x-p*W+W/2):[1e9],mo=med(of);if(g.length!==t.length||of.some(v=>Math.abs(v-mo)>ch*.62))return gapsp(c,r,s);const d=g.slice(1).map((e,i)=>e[0]-g[i][1]),T=Math.max(med(d.map(v=>Math.max(0,v)))+ch*.2,ch*.29);let o=t[0];for(let i=0;i<d.length;i++)o+=(d[i]>T?' ':'')+t[i+1];return o};
+  const gapsp=(c,r,s)=>{if(!c.q||s.length<4||s.length!==r.ps.length)return s;const q=glyphs(c),g=[];for(let i=1;i<q.length;i++)g.push([q[i][0]-q[i-1][1],(q[i][0]+q[i-1][1])/2]);const m=med(g.map(v=>Math.max(0,v[0]))),x0=c.x-c.w/2-ch*.3,w=c.w+ch*.6,I=[];
+    for(const [d,x] of g){if(d<m+ch*.2||d<ch*.29)continue;const u=(x-x0)/w;let k=0;while(k<s.length&&r.ps[k]<u)k++;if(k<1||k>=s.length)continue;if(s[k]===' '||s[k-1]===' '||s[k-2]===' '&&u-r.ps[k-1]<.2*ch/w||s[k+1]===' '&&r.ps[k]-u<.2*ch/w)continue;if(/[.,]/.test(s[k])||/\d[.,]$/.test(s.slice(0,k))&&/\d/.test(s[k]))continue;I.push(k)}
+    for(const k of [...new Set(I)].sort((a,b)=>b-a))s=s.slice(0,k)+' '+s.slice(k);return s};
+  /* itmiş onluq nöqtə: sondan iki rəqəm əvvəl yuxarısı boş, aşağısı qara olan dar yer */
+  const lost=s=>{const d=s.replace(/ /g,'');if(!c.q||!/^\d{3,9}$/.test(d))return s;const t=c.q.filter(e=>e.h>ch*.6);if(!t.length)return s;const hc=med(t.map(e=>e.h)),C=Math.cos(c.a),S=Math.sin(c.a);if(c.w<hc*(d.length*.76+.08))return s;
+    const b=med(t.map(e=>e.y1-(e.x-c.x)*S))-c.y,dk=(u,v0,v1)=>{let m=255;for(let v=v0;v<=v1;v+=1)m=Math.min(m,samp(I0,c.x+u*C-v*S-.5,c.y+u*S+v*C-.5));return m},mid=c.w/2-hc*1.7;let run=0,best=0,low=255;
+    for(let u=mid-hc*.38;u<=mid+hc*.38;u++){if(dk(u,b-hc*.9,b-hc*.42)>195){run++;const l=dk(u,b-hc*.2,b-hc*.02);if(l<low)low=l;best=Math.max(best,run)}else run=0}
+    if(best<hc*.2||low>(d.length>4?165:205))return s;const k=s.length-2;return s.slice(0,k).trimEnd()+'.'+s.slice(k)};
+  /* vergül yoxsa nöqtə: işarənin sətrin altına nə qədər düşdüyü */
+  const tail=s=>{if(!c.q||!/\d[.,]\d\d( ?%)?$/.test(s)||/%/.test(s))return-1;const t=c.q.filter(e=>e.h>ch*.6);if(!t.length)return-1;const hc=med(t.map(e=>e.h)),C=Math.cos(c.a),S=Math.sin(c.a),b=med(t.map(e=>e.y1-(e.x-c.x)*S))-c.y,P=(u,v)=>samp(I0,c.x+u*C-v*S-.5,c.y+u*S+v*C-.5),mid=c.w/2-hc*1.7;let low=255,um=0;
+    for(let u=mid-hc*.3;u<=mid+hc*.3;u++){let up=255;for(let v=b-hc*.9;v<b-hc*.42;v++)up=Math.min(up,P(u,v));if(up<180)continue;let m=0,n=0;for(let v=b-hc*.14;v<=b;v++){m+=P(u,v);n++}if(m/n<low){low=m/n;um=u}}
+    if(low>200)return-1;let bl=255;for(let u=um-hc*.12;u<=um+hc*.08;u++){let m=0,n=0;for(let v=b+hc*.08;v<=b+hc*.2;v++){m+=P(u,v);n++}bl=Math.min(bl,m/n)}return(240-bl)/(240-low)};
+  let r,s='',cf=0,l='';const nd=dots(c),late=Date.now()>dl;if(late&&c.x2)return{s:'',cf:0,k:-1,l:''};
+  if(c.w<ch*1.9){const V=await small(c,late||c.x2?[[3,0,.28]]:[[3,0,.28],[3,.25,.4]]);let E=Object.entries(V).sort((a,b)=>b[1]-a[1]);if(c.x2&&!(E.length&&E[0][1]>.6))return{s:'',cf:0,k:-1,l:''};
+    if(!late&&!(E.length===1&&E[0][1]>(c.x2?.95:1.7))){const Q=await small(c,[[4,.08,.2],[2,.5,.5]]);for(const k in Q)V[k]=(V[k]||0)+Q[k];E=Object.entries(V).sort((a,b)=>b[1]-a[1]);if(E.length){s=E[0][0];cf=E[0][1]/(c.x2?3:4)}}else if(E.length){s=E[0][0];cf=E[0][1]/(late||c.x2?1:2)}r={s,v:V}}
+  if(!s){r=await read(crop(I0,box(c,.3,.28)));s=fixn(r.s);cf=r.c;
+    if(isn(s)){const mn=Math.min(...r.cf.filter((_,i)=>!/[.,\s]/.test(r.s[i]))),ok=nd<0||seps(s)===nd;if(!late&&(!ok||mn<.93)){const V={};const ad=(s,q)=>{if(s)V[s]=(V[s]||0)+q+(nd>0&&seps(s)===nd?.35:0)};ad(s,cf);const vs=[[.45,.4,1],[.2,.18,1],[.3,.28,1.25],[.3,.34,.88]];let n=1;for(const [px,py,sx] of vs){const q=await read(crop(I0,box(c,px,py),sx));ad(fixn(q.s),q.c);n++;if(n>=3&&Object.keys(V).length===1)break}
+      const E=Object.entries(V).sort((a,b)=>b[1]-a[1])[0];cf=Math.min(1,E[1]/n);r.v=V;s=E[0]}l=lost(s);if(l===s)l='';if(/:/.test(s))s=spaces(c,r,s)}else{const s0=s;s=spaces(c,r,s);
+    /* mətnin sonundakı ədəd ayrıca, rəqəm qaydaları ilə oxunur */const m=!late&&!sub&&c.q&&/^(.*[^\d.,\s])\s*(\d[\d.,\s]*)$/.exec(s0);if(m&&s0.length===r.ps.length&&m[2].replace(/\D/g,'').length>2&&/[\s:=]/.test(s0.slice(m[1].length-1,m[1].length+1))){const x=c.x-c.w/2-ch*.3+(r.ps[m[1].length-1]+r.ps[s0.length-m[2].length])/2*(c.w+ch*.6),q=c.q.filter(e=>e.x>x&&e.h<ch*2);if(q.some(e=>e.h>ch*.6)){const x0=Math.min(...q.map(e=>e.x0)),x1=Math.max(...q.map(e=>e.x1)),X=(x0+x1)/2,t=q.filter(e=>e.h>ch*.6),y0=med(t.map(e=>e.y0)),y1=med(t.map(e=>e.y1)),z=await cell(I0,ch,{x:X,y:(y0+y1)/2,a:c.a,w:x1-x0,h:y1-y0,q},dl,1),D=t=>t.replace(/\D/g,'');if(D(z.s)===D(m[2])&&isn(z.s)&&seps(z.s)>=seps(m[2]))s=m[1]+' '+(z.l||z.s)}}}}
+  return{s,cf:Math.min(1,cf),v:r.v,k:tail(l||s),l}}
+const tick=()=>new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();r()};c.port2.postMessage(0)});
+/* ikinci nüvə: eyni fayl köməkçi worker kimi. Alınmasa, hamısı burada oxunur */
+let HW=null,HF=null;function helper(){if(HW||(navigator.hardwareConcurrency||1)<2||(navigator.deviceMemory||8)<=4||/iPhone|iPad|iPod/.test(navigator.userAgent||''))return;/* yaddaşı az telefonda bir nüsxə */try{HW=new Worker(self.location.href);HW.onmessage=e=>{if(HF)HF(e.data)};HW.onerror=e=>{if(e.preventDefault)e.preventDefault();HW=0};HW.postMessage({hp:0})}catch(_){HW=0}}
+let hj=0;
+async function run(im,say,dbg){const T0=Date.now(),lg={};PF.n=PF.t=PF.w=0;if(!(dbg&&dbg.one))helper();await init();lg.t0=Date.now()-T0;say(.05);let I=gray(im);
   /* 1. ilkin aşkarlama: istiqamət və həndəsə */
   const k0=I=>Math.min(1.5,1088/Math.max(I.w,I.h));let B=await detect(I,[0,0,I.w,I.h],k0(I),.3,.5,12),rot=0;const wt=b=>b.w>b.h*2.5?Math.min(b.w,b.h*15):0;
   let hz=0,vt=0;for(const b of B)if(Math.abs(Math.sin(b.a))>.707)vt+=wt(b);else hz+=wt(b);if(vt>hz){rot=90;I=turn(I,90);B=await detect(I,[0,0,I.w,I.h],k0(I),.3,.5,12)}
@@ -123,7 +161,9 @@ async function run(im,say,dbg){const T0=Date.now(),lg={};PF.n=PF.t=PF.w=0;await 
   /* 2. düzəldilmiş səhifə. Hərf hündürlüyü təxminən 22 piksel */
   let k=lim(22/(h0*.62),.4,3);const aw=A[2]-A[0],ah=A[3]-A[1];k=Math.min(k,3400/Math.max(aw,ah),Math.sqrt(7.5e6/(aw*ah)));const W=Math.round(aw*k),H=Math.round(ah*k);M=m3(M,[1/k,0,A[0],0,1/k,A[1],0,0,1]);
   const P=flat(warp(I,M,W,H),Math.max(32,Math.round(h0*k*2)));let ch=h0*.62*k;const G=ink(P,Math.round(ch*1.6),28);{/* böyük hərf hündürlüyü */const q=comps(G,W,H).filter(c=>c.h>ch*.5&&c.h<ch*1.45&&c.w<c.h*1.6&&c.w>c.h*.25&&c.n<c.w*c.h*.8).map(c=>c.h).sort((a,b)=>a-b);if(q.length>20)ch=lim(q[q.length*.72|0],ch*.7,ch*1.2)}const U=rules(P,G,ch);lg.t2=Date.now()-T0;say(.28);
-  let CC=comps(U.C,W,H).filter(c=>c.n>=4);
+  let CC=comps(U.C,W,H).filter(c=>{if(c.n<4)return false;if(c.w>ch*.5||c.h>ch*.5)return true;
+    /* cizgilərin kəsişmə nöqtəsi mətn deyil */let a=0,b=0;for(let y=Math.max(0,c.y0-2);y<Math.min(H,c.y1+2);y++)for(let x=Math.max(0,c.x0-2);x<Math.min(W,c.x1+2);x++){if(U.m[y*W+x]&1)a=1;if(U.R[y*W+x])b=1}
+    if(!a||!b)return true;for(let y=Math.max(0,c.y0-1);y<Math.min(H,c.y1+1);y++)for(let x=Math.max(0,c.x0-1);x<Math.min(W,c.x1+1);x++)U.I.g[y*W+x]=238;return false});
   /* 3. boş olmayan zolaqlarda dəqiq aşkarlama */
   const rowv=new Int32Array(H+1);for(const c of CC)if(c.h>ch*.45&&c.h<ch*3&&c.w<ch*4)for(let y=c.y0;y<c.y1;y++)rowv[y]++;
   const Zs=[];{const g=ch*5;let s=-1,l=-1;for(let y=0;y<=H;y++){if(y<H&&rowv[y]){if(s<0)s=y;l=y}else if(s>=0&&(y===H||y-l>g)){Zs.push([0,Math.max(0,s-ch*2|0),W,Math.min(H,l+ch*2|0)]);s=-1}}}
@@ -134,14 +174,16 @@ async function run(im,say,dbg){const T0=Date.now(),lg={};PF.n=PF.t=PF.w=0;await 
   const Lg=N.filter(b=>b.w>ch*6);const ang=(x,y,b)=>{if(b&&b.w>ch*8)return b.a;let s=0,w=1e-6*1;for(const l of Lg){const d=Math.hypot((l.x-x)/6,l.y-y)/ch,q=Math.min(l.w/ch,20)*Math.exp(-d*d/18);s+=q*lim(l.a,-.06,.06);w+=q}return s/w};
   /* 4. xanalar: aşkarlanan qutunun içindəki hərflər, sütun boşluğuna və cizgiyə görə bölünür */
   const line=(xa,xb,y)=>{const a=Math.max(0,xa|0),b=Math.min(W-1,Math.ceil(xb));let best=0;for(let x=a;x<=b;x++){let c=0;for(let j=-(ch*.5|0);j<=ch*.5;j++){const Y=y+j|0;if(Y>=0&&Y<H&&(U.R[Y*W+x]||x&&U.R[Y*W+x-1]||x+1<W&&U.R[Y*W+x+1]))c++}if(c>best)best=c}return best>ch*.5};
-  const cells=[],used=new Uint8Array(CC.length);const mk=(q,a,s,b)=>{const C=Math.cos(a),Sn=Math.sin(a),o=q[0];let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const c of q){const dx=c.x-o.x,dy=c.y-o.y,u=dx*C+dy*Sn,v=dy*C-dx*Sn;u0=Math.min(u0,u-c.w/2);u1=Math.max(u1,u+c.w/2);v0=Math.min(v0,v-c.h/2);v1=Math.max(v1,v+c.h/2)}
+  const near=(c,k=2.2)=>{let n=0;for(let y=Math.max(0,c.y0-ch*k|0);y<Math.min(H,c.y1+ch*k);y++){if(y>=c.y0&&y<c.y1)continue;for(let x=Math.max(0,c.x0-2);x<Math.min(W,c.x1+2);x++)if(U.R[y*W+x]){n++;break}}return n>ch*.8};
+  const cells=[],used=new Uint8Array(CC.length);const mk=(q,a,s,b)=>{/* hündürlük yalnız hərf ölçülü ləkələrdən */const nq=q.filter(c=>c.h<ch*1.7),my=nq.some(c=>c.h>ch*.5);const C=Math.cos(a),Sn=Math.sin(a),o=q[0];let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;for(const c of q){const dx=c.x-o.x,dy=c.y-o.y,u=dx*C+dy*Sn,v=dy*C-dx*Sn;u0=Math.min(u0,u-c.w/2);u1=Math.max(u1,u+c.w/2);if(!my||c.h<ch*1.7){v0=Math.min(v0,v-c.h/2);v1=Math.max(v1,v+c.h/2)}}
     const mu=(u0+u1)/2,mv=(v0+v1)/2;return{x:o.x+mu*C-mv*Sn,y:o.y+mu*Sn+mv*C,a,w:u1-u0,h:v1-v0,s,q}};
   const cuts=(q,a)=>{q.sort((x,y)=>x.x0-y.x0);const O=[];let cur=[q[0]],e=q[0].x1;for(let i=1;i<q.length;i++){const c=q[i],g=c.x0-e;if(g>ch*1.35||g>-1&&line(e-1,c.x0+1,c.y))O.push(cur),cur=[];cur.push(c);e=cur.length===1?c.x1:Math.max(e,c.x1)}O.push(cur);return O};
   const ord=N.map((b,i)=>i).sort((i,j)=>N[j].s-N[i].s);
   for(const i of ord){const b=N[i],a=ang(b.x,b.y,b),C=Math.cos(b.a),Sn=Math.sin(b.a),q=[];let cov=0;
     CC.forEach((c,j)=>{if(used[j]||Math.abs(c.x-b.x)>b.w/2+ch||c.h>b.h*1.35)return;const dx=c.x-b.x,dy=c.y-b.y,u=dx*C+dy*Sn,v=dy*C-dx*Sn;if(Math.abs(u)<b.w/2+ch*.1&&Math.abs(v)<b.h*.46){q.push(c);used[j]=1;cov+=c.w}});
     const big=q.filter(c=>c.h>ch*.4);if(!big.length||cov<b.w*.3){if(b.s>.55)cells.push({...b,h:b.h*.72,w:b.w-b.h*.4,raw:1});continue}
-    for(const p of cuts(q,a)){if(!p.some(c=>c.h>ch*.4||c.w>ch*.3))continue;cells.push(mk(p,a,b.s))}}
+    for(const p of cuts(q,a)){/* xananın kənarında qalan cizgi parçası */for(const e of [0,1])if(p.length>1){const c=p[e?p.length-1:0];if(c.w<=ch*.24&&c.h>ch*.5&&near(c))e?p.pop():p.shift()}
+      if(!p.some(c=>c.h>ch*.4||c.w>ch*.3))continue;cells.push(mk(p,a,b.s))}}
   /* aşkarlanmayan tək rəqəmlər: sahibsiz hərflər sətir boyu yığılır */
   let ex=0;{const F=[];CC.forEach((c,j)=>{if(!used[j]&&c.h>ch*.6&&c.h<ch*1.9&&c.w<ch*2.2&&c.w>ch*.12&&c.n>c.w*c.h*.12)F.push(c)});F.sort((a,b)=>a.x0-b.x0);const gr=[];for(const c of F){const g=gr.find(g=>{const l=g[g.length-1];return c.x0-l.x1<ch*.9&&c.x0-l.x1>-ch*.4&&Math.abs(c.y-l.y)<ch*.45&&!line(l.x1-1,c.x0+1,c.y)});if(g)g.push(c);else gr.push([c])}
     for(const g of gr){const y=g[0].y,x=g[0].x;/* həmin sətirdə artıq tanınan xana olmalıdır */if(!cells.some(b=>!b.x2&&Math.abs(b.y+(x-b.x)*Math.tan(b.a)-y)<ch*.7&&b.s>.5&&Math.abs(b.x-x)<W*.6))continue;const y0=Math.min(...g.map(c=>c.y0)),y1=Math.max(...g.map(c=>c.y1)),x0=g[0].x0,x1=Math.max(...g.map(c=>c.x1));CC.forEach((c,j)=>{if(!used[j]&&!g.includes(c)&&c.h<=ch*.6&&c.x>x0-ch*.3&&c.x<x1+ch*.3&&c.y>y0&&c.y<y1+ch*.3)g.push(c)});ex++;cells.push({...mk(g,ang(x,y),.3),x2:1})}}
@@ -149,27 +191,26 @@ async function run(im,say,dbg){const T0=Date.now(),lg={};PF.n=PF.t=PF.w=0;await 
   cells.sort((a,b)=>a.x-b.x);for(let i=0;i<cells.length;i++){const a=cells[i];if(!a||!a.q)continue;for(let j=i+1;j<cells.length;j++){const b=cells[j];if(!b||!b.q)continue;const g=b.x-b.w/2-(a.x+a.w/2),dy=Math.abs(b.y-a.y-(b.x-a.x)*Math.tan(a.a));if(g<ch*.75&&g>-ch*.5&&dy<ch*.45&&!line(a.x+a.w/2-1,b.x-b.w/2+1,(a.y+b.y)/2)){const m=mk([...a.q,...b.q],a.w>b.w?a.a:b.a,Math.max(a.s,b.s));cells[i]=m;Object.assign(a,m);cells[j]=null;j=i}}}
   const X=cells.filter(Boolean);lg.ex=ex;lg.cells=X.length;say(.58);
   /* 5. oxuma */
-  const L=[];const box=(c,px,py)=>({x:c.x,y:c.y,a:c.a,w:c.w+ch*px*2,h:Math.max(c.h,ch*.9)+ch*py*2});
-  /* onluq işarələri mürəkkəbdən say: sətrin altında duran kiçik ləkələr */
-  const dots=c=>{if(!c.q)return-1;let n=0;const S=Math.sin(c.a),t=c.q.filter(e=>e.h>ch*.6),b=t.length?med(t.map(e=>e.y1-(e.x-c.x)*S)):0;if(!t.length)return-1;for(const e of c.q)if(e.h<ch*.5&&e.w<ch*.4&&e.n>=3&&Math.abs(e.y0+e.w-(e.x-c.x)*S-b)<ch*.3&&e.x>c.q[0].x0+ch*.2)n++;return n};
-  const seps=s=>(s.match(/[.,]/g)||[]).length;
-  /* tək simvol: model tək rəqəmi buraxır, ona görə yan-yana təkrarlanır */
-  const small=async(c,a)=>{const V={};for(const [n,g,py] of a){const r=await read(crop(U.I,box(c,.08,py),1,{n,g:g*ch})),t=r.s.replace(/ /g,'');if(!t)continue;const G={};if(t.length%n===0){const k=t.length/n;for(let i=0;i<n;i++){const u=t.slice(i*k,i*k+k);G[u]=(G[u]||0)+1}}else if(c.w<ch*1.1)for(const u of t)G[u]=(G[u]||0)+1;const e=Object.entries(G).sort((a,b)=>b[1]-a[1])[0];if(e){const u=fixn(e[0]);V[u]=(V[u]||0)+r.c*Math.min(1,e[1]/n)}}return V};
-  const gapsp=(c,r,s)=>{if(!c.q||s.length<4||s.length!==r.ps.length)return s;const q=c.q.filter(e=>e.h>ch*.3).sort((a,b)=>a.x0-b.x0),g=[];let e=q.length?q[0].x1:0;for(let i=1;i<q.length;i++){g.push([q[i].x0-e,(q[i].x0+e)/2]);e=Math.max(e,q[i].x1)}const m=med(g.map(v=>Math.max(0,v[0]))),x0=c.x-c.w/2-ch*.3,w=c.w+ch*.6,I=[];
-    for(const [d,x] of g){if(d<m+ch*.24||d<ch*.3)continue;const u=(x-x0)/w;let k=0;while(k<s.length&&r.ps[k]<u)k++;if(k<1||k>=s.length)continue;if(s[k]===' '||s[k-1]===' '||s[k-2]===' '&&u-r.ps[k-1]<.2*ch/w||s[k+1]===' '&&r.ps[k]-u<.2*ch/w)continue;if(/[.,]/.test(s[k])||/\d[.,]$/.test(s.slice(0,k))&&/\d/.test(s[k]))continue;I.push(k)}
-    for(const k of [...new Set(I)].sort((a,b)=>b-a))s=s.slice(0,k)+' '+s.slice(k);return s};
-  for(let i=0;i<X.length;i++){const c=X[i];let r,s='',cf=0;const nd=dots(c);
-    if(c.w<ch*1.9){const V=await small(c,[[3,0,.28],[3,.25,.4]]);let E=Object.entries(V).sort((a,b)=>b[1]-a[1]);if(E.length!==1||E[0][1]<1.7){const Q=await small(c,[[4,.08,.2],[2,.5,.5]]);for(const k in Q)V[k]=(V[k]||0)+Q[k];E=Object.entries(V).sort((a,b)=>b[1]-a[1]);if(E.length){s=E[0][0];cf=E[0][1]/4}}else{s=E[0][0];cf=E[0][1]/2}r={s,v:V}}
-    if(!s){r=await read(crop(U.I,box(c,.3,.28)));s=fixn(r.s);cf=r.c;
-    if(isn(s)){const mn=Math.min(...r.cf),ok=nd<0||seps(s)===nd;if(!ok||mn<.93){const V={};const ad=(s,q)=>{if(s)V[s]=(V[s]||0)+q+(nd>0&&seps(s)===nd?.35:0)};ad(s,cf);const vs=[[.45,.4,1],[.2,.18,1],[.3,.28,1.25],[.3,.34,.88]];let n=1;for(const [px,py,sx] of vs){const q=await read(crop(U.I,box(c,px,py),sx));ad(fixn(q.s),q.c);n++;if(n>=3&&Object.keys(V).length===1)break}
-      const E=Object.entries(V).sort((a,b)=>b[1]-a[1])[0];cf=Math.min(1,E[1]/n);r.v=V;s=E[0]}}else s=gapsp(c,r,s)}
-    if(i%8===0)say(.58+.41*i/X.length);
-    if(dbg&&!s||cf<.6)(lg.drop||(lg.drop=[])).push([Math.round(c.x),Math.round(c.y),Math.round(c.w),Math.round(c.h),s,cf,c.x2]);if(!s||cf<(c.x2?.6:.35)||!/[0-9A-Za-zÜüɔ%№]/.test(s)&&!/^[-=*]+$/.test(s))continue;
-    L.push({t:s,x:c.x-c.w/2,y:c.y-c.h/2,w:c.w,h:c.h,c:cf,...(dbg?{v:r.v,x2:c.x2,raw:c.raw}:{})})}
+  const L=[];
+  const RS=new Array(X.length),dl=T0+17e3;let left=X.length,sid=0;const cc=X.map(({x,y,a,w,h,x2,q})=>({x,y,a,w,h,x2,q}));
+  if(HW&&X.length>6){HF=d=>{if(d.id===sid&&!RS[d.i]){RS[d.i]=d.r;left--;lg.hn=(lg.hn||0)+1}};sid=++hj;HW.postMessage({hp:1,id:sid,I:U.I,ch,X:cc,dl})}
+  for(let i=0;i<X.length&&left;i++){if(RS[i])continue;const r=await cell(U.I,ch,cc[i],dl);await tick();if(!RS[i]){RS[i]=r;left--}if(i%4===0)say(.58+.41*(1-left/X.length))}
+  if(HW)HW.postMessage({hp:2});HF=null;
+  /* itmiş nöqtənin bərpası yalnız uzun ədəddə və ya sütunun çoxu onluq olanda */
+  RS.forEach((r,i)=>{if(!r.l)return;const c=X[i],d=r.s.replace(/ /g,'');let a=0,b=0;RS.forEach((q,j)=>{const e=X[j];if(i!==j&&/^[\d.,\s]+$/.test(q.s)&&(Math.abs(e.x+e.w/2-c.x-c.w/2)<ch||Math.abs(e.x-c.x)<ch*.6)){b++;if(/[.,]\d\d$/.test(q.s))a++}});if(d.length>4||/^0/.test(d)||a>1&&a>=b*.6)r.s=r.l});
+  /* vergül/nöqtə: işarənin quyruğu və səhifədəki çoxluq */
+  const KT=RS.filter(r=>r.k>=0),cm=KT.length>5&&KT.filter(r=>/,\d\d$/.test(r.s)).length>KT.length*.15&&KT.filter(r=>r.k>.28).length>KT.length*.75;for(const r of KT)if(cm&&r.k>.12)r.s=r.s.replace(/\.(\d\d)$/,',$1');
+  for(let i=0;i<X.length;i++){const c=X[i],{v,k}=RS[i],r={v};let {s,cf}=RS[i];
+    if(c.q&&c.w<ch*.3&&c.q.filter(e=>e.h>ch*.3).length<2&&near(c.q[0],8))continue;
+    /* tək dik cizgi formalı işarə: yanında cədvəl xətti yoxdursa, 1-dir */if(c.w<ch*.45&&c.h>ch*.65&&!c.x2&&c.w>ch*.12&&(cf<.6||/^[Il|i]$/.test(s))&&!/^\d$/.test(s)&&!(c.q&&near(c.q[0],8))){s='1';cf=Math.max(.4,Math.min(cf,.6))}
+    if(dbg&&!s||cf<.6)(lg.drop||(lg.drop=[])).push([Math.round(c.x),Math.round(c.y),Math.round(c.w),Math.round(c.h),s,cf,c.x2]);if(!s||cf<(c.x2?.6:/\d/.test(s)?.12:.35)||!/[0-9A-Za-zÜüɔ%№]/.test(s)&&!/^[-=*]+$/.test(s))continue;
+    L.push({t:s,x:c.x-c.w/2,y:c.y-c.h/2,w:c.w,h:c.h,c:cf,...(dbg?{k,v:r.v,x2:c.x2,raw:c.raw}:{})})}
   L.sort((a,b)=>a.y+a.h/2-b.y-b.h/2);lg.t4=Date.now()-T0;
   /* m: səhifə -> verilən şəkil (çevrilmə daxil) */
   const w=im.width,h=im.height,t={0:[1,0,0,0,1,0,0,0,1],90:[0,1,0,-1,0,h,0,0,1],180:[-1,0,w,0,-1,h,0,0,1],270:[0,-1,w,1,0,0,0,0,1]}[rot];
   lg.PF={...PF};const o={w:W,h:H,L,rot,m:m3(t,M)};if(dbg){o.lg=lg;o.ch=ch;if(dbg.img)o.img=U.I}return o}
 
-let q=Promise.resolve();
-onmessage=e=>{const {id,im,o}=e.data;q=q.then(async()=>{try{if(!im){await init();postMessage({id,ok:1});return}const r=await run(im,p=>postMessage({id,pr:Math.min(1,p)}),o);postMessage({id,pr:1});postMessage({id,r})}catch(x){postMessage({id,err:String(x&&x.message||x)})}})};
+let q=Promise.resolve(),cur=0;
+onmessage=e=>{const {id,im,o,hp}=e.data;
+  if(hp!=null){if(hp===0)initR().catch(()=>{});else if(hp===2)cur=0;else{const {I,ch,X,dl}=e.data;cur=id;(async()=>{try{await initR();for(let i=X.length-1;i>=0&&cur===id;i--){const r=await cell(I,ch,X[i],dl);postMessage({id,i,r});await tick()}}catch(_){}})()}return}
+  q=q.then(async()=>{try{if(!im){helper();await init();postMessage({id,ok:1});return}const r=await run(im,p=>postMessage({id,pr:Math.min(1,p)}),o);postMessage({id,pr:1});postMessage({id,r})}catch(x){postMessage({id,err:String(x&&x.message||x)})}})};
