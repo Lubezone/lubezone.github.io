@@ -124,8 +124,8 @@
     const HB={pm1115:1.9};
     const o={};for(const [id,p] of Object.entries(LZ.products))if(p&&/ühərrik yağ/.test(p.c||''))o[id]=[p.n,HB[id]!=null&&(+p.s||0)<=HB[id]+1e-6?0:+p.s||0,+p.p||0,+p.cost||0,Lc[id]||0];localStorage.setItem('lz_bot',JSON.stringify({t:Date.now(),p:o}))}catch(e){}},1500)}
   setInterval(()=>{if(F&&navigator.onLine)botOut()},6e5);
-  /* hesabsız qonaqlar üçün katalog_aciq/hamisi: yalnız ad, növ, brend, var/yoxdur (qiymət, say, maya, müştəri YOXDUR). Ayrıca yazılır: alınmasa, yalnız jurnala düşür, qalan heç nəyi dayandırmır */
-  let acB=false;function acRun(L){if(acB)return;try{const d={items:L.map(x=>({i:x.i,n:x.n,c:x.c,br:x.br,v:!!x.v}))},h=hsh(d);if(localStorage.getItem('lz_ac')===h)return;acB=true;
+  /* hesabsız qonaqlar üçün katalog_aciq/hamisi: yalnız ad, növ, brend, avtomarka, OEM kodları, var/yoxdur (qiymət, say, maya, müştəri YOXDUR). Ayrıca yazılır: alınmasa, yalnız jurnala düşür, qalan heç nəyi dayandırmır */
+  let acB=false;function acRun(L){if(acB)return;try{const d={items:L.map(x=>({i:x.i,n:x.n,c:x.c,br:x.br,v:!!x.v,...(x.m?{m:x.m}:{}),...(x.o?{o:x.o}:{})}))},h=hsh(d);if(localStorage.getItem('lz_ac')===h)return;acB=true;
     F.Fs.setDoc(F.Fs.doc(F.db,'katalog_aciq','hamisi'),d).then(()=>{try{localStorage.setItem('lz_ac',h)}catch(e){}},e=>console.warn('[fb] açıq kataloq',e&&e.code)).finally(()=>{acB=false})}catch(e){acB=false;console.warn('[fb] açıq kataloq',e)}}
   async function csRun(){if(EH||csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
     try{if(cvB)return;
