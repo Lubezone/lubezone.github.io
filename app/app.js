@@ -176,6 +176,8 @@ const ERR = {
 };
 const errTxt = e => ERR[e && e.code] || ('Xəta baş verdi. İnterneti yoxlayıb yenidən cəhd edin.' + (e && (e.code || e.message) ? ' [' + String(e.code || '') + ' ' + String(e.message || e.errorMessage || '').slice(0, 140) + ']' : ''));
 
+/* uydurma məlumatlı nümunə müştəriyə görünmür; App Store / Google Play yoxlayıcısı üçün loqoya 7 dəfə basanda düyməsi çıxır */
+{ let n = 0; document.querySelector('#vLogin .logo').addEventListener('click', () => { if (++n > 6) $('bDemo').hidden = false; }); }
 $('bDemo').onclick = () => { sessionStorage.setItem('demoMode', '1'); sessionStorage.setItem('demoIn', 1); location.reload(); };
 $('bGoogle').onclick = async () => {
   const b = $('bGoogle'), er = $('eLogin'); er.hidden = true; b.disabled = true;

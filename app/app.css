@@ -169,3 +169,5 @@ details.uy{border:1.5px solid var(--line);border-radius:14px;padding:0 14px;marg
 @supports (-webkit-touch-callout:none){.demo{left:calc(50% + 20px);transform:none;top:calc(24px + env(safe-area-inset-top));z-index:6}.pb{max-height:calc(100dvh - env(safe-area-inset-top) - 10px)}.kd .pb{max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 40px)}#cBody .cg div:last-child b{font-size:15px}#goShop{color:var(--g2)}@media (prefers-color-scheme:dark){.lnk,#goShop,.foot a,#shop a,.uyn a,.kk .kf{color:var(--ok)}.kd4 i{border-color:var(--ok)}.kd4 .on{background:var(--ok)}}}
 /* hesabsız qonaq: qiymət yerinə giriş */
 .gir{min-height:44px;background:var(--y);color:#1d1600;font-weight:700}.qg{color:var(--g2);font-weight:600;font-size:14px;line-height:1.25;max-width:104px;text-align:right;padding:6px 0}.pp .qg{max-width:none;background:none;font-size:17px;padding:0;text-decoration:underline}@media (prefers-color-scheme:dark){.qg{color:var(--ok)}}
+
+#bDemo[hidden]{display:none}
