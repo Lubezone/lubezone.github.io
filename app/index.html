@@ -21,8 +21,9 @@
       <h2>Daxil olun</h2>
       <p class="mut">Google hesabınızla daxil olun. Məhsul qiymətləri dərhal görünür. Telefon nömrənizi və maşın nişanını yazsanız, servis tarixçəniz də açılacaq.</p>
       <button class="pri" id="bGoogle" type="button">Google ilə daxil ol</button>
-      <button class="apl" id="bApple" type="button" hidden><span aria-hidden="true"></span> Apple ilə daxil ol</button>
+      <button class="apl" id="bApple" type="button" hidden><svg viewBox="2 0 20 24" width="17" height="20" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Apple ilə daxil ol</button>
       <p class="err" id="eLogin" hidden></p>
+      <button class="ghost wide" id="bQonaq" type="button">Hesabsız davam et</button>
       <button class="lnk" id="bDemo" type="button">Hesabsız nümunəyə bax</button>
     </div>
     <p class="foot">Daxil olmaqla <a href="privacy.html">məxfilik qaydalarını</a> qəbul edirsiniz.</p>
@@ -42,7 +43,7 @@
   <section id="vMain" class="view" hidden>
     <header class="top">
       <div class="me"><button class="av" id="bAv" type="button" aria-label="Profilim"></button><div><b>Lubezone</b><small id="who"></small></div></div>
-      <div class="acts"><button class="kb" id="bKmp" type="button" aria-label="Kampaniyalar" hidden>🎉</button><div class="mw"><button class="dots" id="bMenu" type="button" aria-label="Menyu" aria-haspopup="menu" aria-expanded="false"><i></i><i></i><i></i></button>
+      <div class="acts"><button class="kb" id="bKmp" type="button" aria-label="Kampaniyalar" hidden>🎉</button><button class="gir" id="bGir" type="button" data-gir hidden>Daxil ol</button><div class="mw"><button class="dots" id="bMenu" type="button" aria-label="Menyu" aria-haspopup="menu" aria-expanded="false"><i></i><i></i><i></i></button>
         <div class="mn" id="menu" role="menu" hidden>
           <button type="button" role="menuitem" data-m="prof">Profilim</button>
           <button type="button" role="menuitem" data-m="cars">Maşın əlavə et</button>
@@ -143,7 +144,8 @@
   <div id="load" class="load"><div class="spin"></div></div>
 </div>
 <script src="uygun.js?v=94"></script>
-<script type="module" src="app.js?v=94"></script>
+<script>function lzTekrar(){var l=document.getElementById('load');l.hidden=false;l.innerHTML='<div class="empty"><p>Tətbiq açılmadı. İnterneti yoxlayın.</p><button type="button" class="pri">Yenidən yoxla</button></div>';l.querySelector('button').onclick=function(){location.reload()}}</script>
+<script type="module" src="app.js?v=94" onerror="if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios')lzTekrar()"></script>
 <script>(function(){var h=document.querySelector('.hero h2');if(!h||!window.ResizeObserver)return;new ResizeObserver(function(){h.style.fontSize='';var w=h.clientWidth,t=h.scrollWidth;if(w&&t>w)h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*w/t*.98)+'px'}).observe(h.parentElement)})()</script>
 </body>
 </html>
