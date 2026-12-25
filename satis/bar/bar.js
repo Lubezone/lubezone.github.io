@@ -1,6 +1,6 @@
 /* Barkod: USB/Bluetooth skaner və kamera. index.html-də BARKOD=false edilsə, hamısı yox olur; p.b (barkod) məlumatı qalır.
    Bir malın bir neçə barkodu ola bilər: "4100420012345, 4100420054321" */
-(()=>{const x$=window.BCX;if(!x$)return;const $=i=>document.getElementById(i),{esc,toast,r2,pn,avail,save,findP,add,grid,rGrid,rPick,rPkAdd,rPkClose,sPick,sPkAdd,pEdOpen,vcSay,vcStop,vcOpen,vwIm}=x$;
+(()=>{const x$=window.BCX;if(!x$||!BARKOD)return;const $=i=>document.getElementById(i),{esc,toast,r2,pn,avail,save,findP,add,grid,rGrid,rPick,rPkAdd,rPkClose,sPick,sPkAdd,pEdOpen,vcSay,vcStop,vcOpen,vwIm}=x$;
 const nm=v=>{v=String(v||'').trim().toUpperCase().replace(/\s+/g,'');return /^\d{8,14}$/.test(v)?v.replace(/^0+/,'')||v:v};
 const codesB=p=>String(p&&p.b||'').split(/[\s,;]+/).filter(Boolean).map(nm);
 /* EAN/UPC yoxlama rəqəmi */
