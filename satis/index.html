@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <script>document.documentElement.className="boot"</script><style>.boot,.boot body{background:#00463c!important}.boot header,.boot main{visibility:hidden}</style>
 <script>/* iki bölmə: 'yd' = Yağ dəyişmə (əsas baza), 'eh' = Ehtiyat hissələri (ayrıca baza: eh_*). BOLME=false edilsə, seçim yox olur, proqram əvvəlki kimi işləyir; eh_* məlumatı bazada qalır */
-const BOLME=true;window.lzBol='';try{window.lzBol=BOLME?sessionStorage.getItem('lzBol')||'':'yd'}catch(e){}if(BOLME&&!window.lzBol&&/^#(yazilma|musteri)$/.test(location.hash))window.lzBol='yd';window.EH=window.lzBol==='eh';if(window.EH)document.documentElement.classList.add('eh');if(!BOLME)document.documentElement.classList.add('nobl')</script><script src="fb.js?v=58"></script>
+const BOLME=true,BARKOD=true;/* BARKOD=false: barkod skaneri (bar/bar.js) söndürülür */window.lzBol='';try{window.lzBol=BOLME?sessionStorage.getItem('lzBol')||'':'yd'}catch(e){}if(BOLME&&!window.lzBol&&/^#(yazilma|musteri)$/.test(location.hash))window.lzBol='yd';window.EH=window.lzBol==='eh';if(window.EH)document.documentElement.classList.add('eh');if(!BOLME)document.documentElement.classList.add('nobl')</script><script src="fb.js?v=58"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lubezone satış proqramı</title>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/inter-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -547,7 +547,7 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 398 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 399 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -720,6 +720,7 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
         <input type="hidden" id="nK">
         <label>OEM kodları<input id="nO"></label>
         <label class="eho">Rəf <small>(məs. 12 və ya 22/1)</small><input id="nRf" autocomplete="off" maxlength="20"></label>
+        <label id="nBL" hidden>Barkod<input id="nB" autocomplete="off" inputmode="numeric"></label>
         <button class="pri" style="align-self:end">Yarat və səbətə at</button>
       </form>
       <div class="rdd" id="rgrid" hidden></div>
@@ -1140,9 +1141,9 @@ const pTxtS=p=>pLo([p.n,p.br,p.c,p.am].filter(Boolean).join(' | '));
 /* bir axtarış qaydası bütün bölmələr üçün (Məhsullar, Satış, Qəbul, Servis, tarixçələr) */
 function pMat(q){const ql=pLo(q).replace(/^\s+/,'');if(!ql.trim())return null;
   const tr=/\s$/.test(ql),qc=tr?'':ql.replace(/[\s\-./]/g,''),e=ql.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),re=tr?new RegExp('(^|[^\\p{L}\\p{N}])'+e,'u'):null;
-  const qn=nc(q),oh=p=>qn.length>=5&&[...codes(p),nc(p.b)].some(c=>c&&c.endsWith(qn));
+  const qn=nc(q),oh=p=>qn.length>=5&&[...codes(p),...String(p.b||'').split(/[\s,;]+/).map(nc)].some(c=>c&&c.endsWith(qn));
   const f=p=>{const t=pTxtS(p)+' ';return (re?re.test(t):t.includes(ql))||(!!qc&&t.replace(/[\s\-./]/g,'').includes(qc))||oh(p)};
-  const fb=qn.length>=4&&/\d/.test(qn)?p=>nc(p.n).includes(qn)||codes(p).some(x=>x===qn)||nc(p.b)===qn:null;f.fb=fb;return f}
+  const fb=qn.length>=4&&/\d/.test(qn)?p=>nc(p.n).includes(qn)||codes(p).some(x=>x===qn)||String(p.b||'').split(/[\s,;]+/).some(x=>nc(x)===qn):null;f.fb=fb;return f}
 /* tarixçədəki sətir (satış/qəbul): məhsul bazada varsa onun məlumatı ilə, yoxsa sətirdəki adla */
 const pMatI=(f,i)=>{if(!f)return false;const p=(i.id&&P[i.id])||{n:i.n};return f(p)||(!!f.fb&&f.fb(p))};
 function pLS(q,all){/* rəf nömrəsi: "rəf 22", "22/1" və ya 1–2 rəqəm */if(EH){const t=String(q).trim(),v=rfN(t).toLowerCase();if(v&&(/r[əe]f/i.test(t)||/^\d{1,3}\/\w+$/.test(v)||/^\d{1,2}$/.test(t))){const R=all.filter(([,p])=>p.rf&&(p.rf.toLowerCase()===v||p.rf.toLowerCase().startsWith(v+'/')));if(R.length||/r[əe]f/i.test(t))return R}}const ql=pLo(q).replace(/^\s+/,'');if(!ql.trim())return all;
@@ -1937,7 +1938,7 @@ const vcTip='Kameranı VIN-ə yaxınlaşdırın və tərpətməyin. Düymə basm
 function vcStop(){vcR++;if(vcS)vcS.getTracks().forEach(t=>t.stop());vcS=null;$('vcV').srcObject=null;$('vcD').classList.remove('on')}
 function vcDone(v){vcStop();try{navigator.vibrate&&navigator.vibrate(80)}catch(_){}vinSet(v)}
 /* canlı oxuma: yoxlama rəqəmi düz gələni dərhal, qalanını iki kadrda eyni çıxanda götürür */
-async function vcLoop(){if(vcTo==='cq')return plLoop();const my=++vcR,v=$('vcV'),bd=vinBD();let er=0,seen={};
+async function vcLoop(){if(vcTo==='bc')return bcLoop();if(vcTo==='cq')return plLoop();const my=++vcR,v=$('vcV'),bd=vinBD();let er=0,seen={};
   if(!vwOk)vcSay('Oxuyan hazırlanır (ilk dəfə bir az çəkir)…');
   const live=()=>my===vcR&&vcS;
   if(bd)(async()=>{while(live()){if(v.readyState>=2)try{for(const x of await bd.detect(v)){const c=await vinPick(x.rawValue);if(c&&live())return vcDone(c)}}catch(_){}await new Promise(r=>setTimeout(r,350))}})();
@@ -1970,7 +1971,7 @@ async function plLoop(){const my=++vcR,v=$('vcV'),live=()=>my===vcR&&vcS;let er=
 const vcGal=()=>{$('vVinG').value='';$('vVinG').click()};
 /* canlı kamera yoxdursa qara pəncərə gizlənir, "Şəkil çək" çıxır */
 const vcNo=x=>{$('vcW').hidden=x;$('vcGo').hidden=!x},vcNoT=()=>window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()?window.Capacitor.getPlatform()==='ios'?'Kameraya icazə verilməyib. iPhone-un ayarlarına girin, Lubezone seçin və kameranı açın. Hələlik şəkil çəkin və ya qaleriyadan seçin.':'Canlı kamera tətbiqin yeni versiyasında açılır: Play Market-də Lubezone tətbiqini yeniləyin. Hələlik şəkil çəkin və ya qaleriyadan seçin.':'Kameraya icazə verilməyib. Brauzerin ünvan sətrində kilid nişanına basıb kameraya icazə verin. Hələlik şəkil çəkin və ya qaleriyadan seçin.';
-const vcOpen=async to=>{vcTo=to;$('vcH').textContent=to==='cq'?'Maşın nömrəsini oxut':'VIN skaneri';
+const vcOpen=async to=>{vcTo=to;$('vcH').textContent=to==='bc'?'Barkod oxuyan':to==='cq'?'Maşın nömrəsini oxut':'VIN skaneri';
   const t0=vcR;$('vcD').classList.add('on');vcNo(false);vcSay('Kamera açılır…');
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){vcNo(true);vcSay(vcNoT());return}
   let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}},audio:false})}
@@ -1986,6 +1987,7 @@ $('vcQy').onclick=()=>vcDone($('vcQ').dataset.v);$('vcX').onclick=vcStop;$('vcD'
 const vcFile=async e=>{const f=e.target.files[0];if(!f)return;vcR++;if(vcS){vcS.getTracks().forEach(t=>t.stop());vcS=null;$('vcV').srcObject=null}
   $('vcD').classList.add('on');const my=vcR,B=[$('vcGo'),$('vcGa')];B.forEach(b=>b.disabled=true);vcSay(vwOk?'Şəkil oxunur…':'Şəkil oxunur… (ilk dəfə bir az çəkir)');
   try{let im;try{im=await createImageBitmap(f)}catch(_){im=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=URL.createObjectURL(f)})}
+    if(vcTo==='bc')return await bcFile(im);
     if(vcTo==='cq'){let f='';for(const o of [{mx:960},{mx:1536},{mx:1280,bx:[.15,.15,.7,.7]},{mx:1280,bx:[.1,.4,.8,.6]}]){const r=await vwGo(vwIm(im,im.width,im.height,2600),{pl:1,...o});if(my!==vcR)return;f=plKn(r)||(r.best?r.best.v:'');if(f)break}if(f)plDone(f);else vcSay('Bu şəkildə maşın nömrəsi tapılmadı.');return}
     const q=await vinImg(im,im.width,im.height);if(my!==vcR)return;if(q&&q.sure&&!q.fx)vcDone(q.v);else if(q)vcAsk(q.v);else vcSay('Bu şəkildə VIN tapılmadı. VIN aydın görünən başqa şəkil seçin və ya yaxından çəkin.')}
   catch(_){if(my===vcR)vcSay('Şəkil oxunmadı. Başqa şəkil seçin və ya VIN-i əllə yazın.')}
@@ -2539,7 +2541,7 @@ $('rq').addEventListener('keydown',e=>{if(e.key==='Escape'){$('rq').value='';cle
 $('rNewB').onclick=()=>{$('rAnB').hidden=true;$('rNewF').hidden=!$('rNewF').hidden;if(!$('rNewF').hidden)$('nN').focus()};
 $('rNewF').addEventListener('submit',async e=>{e.preventDefault();const n=$('nN').value.trim();if(!n)return;
   if(Object.values(P).some(p=>p.n.toLowerCase()===n.toLowerCase()&&(p.br||'').toLowerCase()===$('nBr').value.trim().toLowerCase()))return toast('Bu adda məhsul artıq var');
-  const nc0=$('nCost').value;const id=uid();await save('products',id,{...(nc0!==''?{cost:+nc0}:{}),n,c:$('nC').value.trim(),p:+$('nP').value||0,s:0,b:'',br:$('nBr').value.trim(),am:$('nAm').value.trim(),k:$('nK').value.trim(),oem:$('nO').value.trim(),...(EH?{rf:rfN($('nRf').value)}:{})});$('rNewF').reset();$('rNewF').querySelector('.oxs').textContent='';$('rAnB').hidden=true;$('rNewF').hidden=true;render();rAddP(id);toast('Məhsul yaradıldı')});
+  const nc0=$('nCost').value;const id=uid();await save('products',id,{...(nc0!==''?{cost:+nc0}:{}),n,c:$('nC').value.trim(),p:+$('nP').value||0,s:0,b:BARKOD?$('nB').value.trim():'',br:$('nBr').value.trim(),am:$('nAm').value.trim(),k:$('nK').value.trim(),oem:$('nO').value.trim(),...(EH?{rf:rfN($('nRf').value)}:{})});$('rNewF').reset();$('rNewF').querySelector('.oxs').textContent='';$('rAnB').hidden=true;$('rNewF').hidden=true;render();rAddP(id);toast('Məhsul yaradıldı')});
 $('rRows').addEventListener('input',e=>{const el=e.target.closest('[data-k]'),row=e.target.closest('[data-i]');if(!el||!row)return;rr[+row.dataset.i][el.dataset.k]=el.value;if(el.dataset.k==='cost')el.classList.toggle('need',el.value==='');rTot()});
 $('rRows').addEventListener('click',e=>{const d=e.target.closest('[data-d]'),rm=e.target.closest('[data-rm]');
   if(rm){rr.splice(+rm.dataset.rm,1);rUI()}
@@ -3276,7 +3278,10 @@ render();
     };window.__hStart=hStart;setTimeout(hStart,2500);
   }catch(e){lkReady=true;lockChk()}
 })();
+/* bar/bar.js üçün */
+if(BARKOD)window.BCX={esc,toast,r2,pn,avail,save,findP,add,grid,rGrid,rPick,rPkAdd,rPkClose,sPick,sPkAdd,rUI,cartUI,show,pEdOpen,vcSay,vcStop,vcOpen,vwIm,get P(){return P},get cart(){return cart},get curView(){return curView},get slMode(){return slMode},get swL(){return swL},get editId(){return editId},get rPkId(){return rPkId},get sPkId(){return sPkId},get vcS(){return vcS},get rr(){return rr},get S(){return S},get X(){return X},get vcR(){return vcR},set vcR(v){vcR=v}};
 }
 </script>
+<script>if(BARKOD){document.getElementById('nBL').hidden=false;document.write('<script src="bar/bar.js?v=1"><\/script>')}</script>
 </body>
 </html>
