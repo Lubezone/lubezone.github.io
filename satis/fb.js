@@ -126,7 +126,7 @@
     try{if(cvB)return;
       /* bir dəfəlik düzəliş (sahib istədi, 23.12.2026): həcm "3.78 ML" yox, "3.78 L" */
       for(const [id,p] of Object.entries(LZ.products))if(p&&p.n==='AMSOIL EUROPEAN FS 5W-40 3.78 ML')await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n:'AMSOIL EUROPEAN FS 5W-40 3.78 L'});
-      {const S0='PETRONAS SYNTIUM ',AD={pm1205:['3000 E 5W-40 4L','PRIME 5W-40 E 4L'],pm1206:['3000 E 5W-40 1L','PRIME 5W-40 E 1L'],pm1185:['HYBRID 0W-20 5L','7000 HYBRID 0W-20 5L']};
+      {const S0='PETRONAS SYNTIUM ',AD={pm1205:['3000 E 5W-40 4L','PRIME 5W-40 E 4L'],pm1206:['3000 E 5W-40 1L','PRIME 5W-40 E 1L'],pm1185:['HYBRID 0W-20 5L','7000 HYBRID 0W-20 5L'],pm1207:['800 EU 10W-40 5L','PRIME 10W-40 5L']/* sahib istədi, 25.12.2026 */};
         for(const [id,[o,n]] of Object.entries(AD)){const p=LZ.products[id];if(p&&p.n===S0+o)await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n:S0+n})}
         for(const [uid,m] of Object.entries(LZ.musteri))if(m&&m.st==='tesdiq'&&m.ph==='+994501234567')await F.Fs.updateDoc(F.Fs.doc(F.db,'musteri',uid),{st:'redd',ok:Date.now()});
         /* sahib təsdiqlədi (23.12.2026): HYBRID 0W-20 1L stokdan həmişəlik silinir, yalnız qalıq 0 olanda */
