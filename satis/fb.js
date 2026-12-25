@@ -6,6 +6,8 @@
   const CFG={apiKey:"AIzaSyD_QzAItO-O6zAludXfAsSfINKRwwPXtKM",authDomain:"lubezone-4aeb1.firebaseapp.com",projectId:"lubezone-4aeb1",storageBucket:"lubezone-4aeb1.firebasestorage.app",messagingSenderId:"337262683354",appId:"1:337262683354:web:6dd8f051a5a3b2426d71e3"};
   const V='11.1.0',U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
   let F=null;
+  /* iki bölmə: EH = Ehtiyat hissələri. Oradan yalnız eh_* kolleksiyaları oxunur və yazılır; tək ortaq şey giriş parollarıdır (cfg/pw, rpw, spw) */
+  const EH=!!window.EH,PWI=['pw','rpw','spw'],colN=(c,id)=>!EH?c:c==='cfg'&&PWI.includes(id)?'cfg':'eh_'+c;
   /* Android tətbiqinin içində: fayl yükləmə və "Paylaş" telefonun öz paylaşma pəncərəsi ilə */
   const NAT=window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()&&window.Capacitor.Plugins;
   const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(b)});
@@ -98,7 +100,7 @@
       out['mm/'+uid]={ph,cars:L}}
     out['katalog/hamisi']={items};return {out,cars}}
   const hsh=o=>{const t=JSON.stringify(o);let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h+':'+t.length};
-  function csKick(){clearTimeout(csT);csT=setTimeout(csRun,5000)}
+  function csKick(){if(EH)return;clearTimeout(csT);csT=setTimeout(csRun,5000)}
   const CSV=6; /* müştəri məlumatının forması; dəyişəndə artır: hamısı yenidən yazılır, köhnə versiyalı pəncərə isə yazmır */
   /* bir dəfəlik (sahib istədi, 24.12.2026): litrlə yazılan mallar qaba keçir: ad, maya və qiymət ×k, qalıq ÷k; u0 = köhnə ad və k. Köhnə alış-satışlara dəyilmir */
   const C5=/ 5L \(1L\)$/,CK={pm1084:['RAVENOL OTC 20L (1)','RAVENOL OTC 20L',20],pm1295:['IDEMITSU 0W-20 1L','IDEMITSU 0W-20 4L',4],pm1296:['IDEMITSU 5W-30 1L','IDEMITSU 5W-30 4L',4],pm1297:['IDEMITSU 5W-40 1L','IDEMITSU 5W-40 4L',4],
@@ -110,10 +112,10 @@
         v.u0=v.n===c[0]?{n:'#',k:1}:{n:v.n,k};v.n=c[0];v.p=r2((+v.p||0)*k);if(v.cost!=null)v.cost=Math.round(+v.cost*k*1e4)/1e4;v.s=Math.round((+v.s||0)/k*1e4)/1e4;t.set(s.ref,v)}});return true}
   /* mallar serverdən gələn kimi işləyir (müştəri sinxronunu gözləmir); nəticə ekranda yazılır */
   let cvB=false,cvN=0;const cvMsg=(t,bad)=>{const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:98;max-width:92vw;padding:12px 18px;border-radius:12px;color:#fff;font:600 15px system-ui,sans-serif;box-shadow:0 6px 18px #0006;background:'+(bad?'#b3261e':'#0a7a45');document.body.appendChild(d);setTimeout(()=>d.remove(),bad?15000:7000)};
-  async function cvGo(){if(cvB||!F||cvN>3)return;const n=Object.entries(LZ.products||{}).filter(([id,p])=>cvK(id,p)).length;if(!n)return;cvB=true;cvN++;
+  async function cvGo(){if(EH||cvB||!F||cvN>3)return;const n=Object.entries(LZ.products||{}).filter(([id,p])=>cvK(id,p)).length;if(!n)return;cvB=true;cvN++;
     try{await cv5();cvMsg(n+' yağın adı, mayası, qiyməti və qalığı litrdən qaba keçirildi')}catch(e){console.error('[fb] cv5',e);cvMsg('Yağlar dəyişmədi: '+(e.code||e.message)+'. İnterneti yoxlayın, proqramı yenidən açın.',true)}finally{cvB=false}}
   /* bir dəfəlik (sahib rəfdə saydı, 24.12.2026): G-ENERGY FAR EAST 0W-20 4L 3 → 2 */
-  let fxB=false;async function fxGo(){const p=(LZ.products||{}).pm1310;if(fxB||!F||!p||!p.u0||Math.abs(+p.s-3)>1e-6)return;fxB=true;
+  let fxB=false;async function fxGo(){if(EH)return;const p=(LZ.products||{}).pm1310;if(fxB||!F||!p||!p.u0||Math.abs(+p.s-3)>1e-6)return;fxB=true;
     try{await F.Fs.runTransaction(F.db,async t=>{const a=F.Fs.doc(F.db,'products','pm1310'),b=F.Fs.doc(F.db,'sales','adj_pm1310_2412'),x=await t.get(a),y=await t.get(b);if(!x.exists()||y.exists())return;const v=x.data();if(!v.u0||Math.abs(+v.s-3)>1e-6)return;
       t.set(b,{t:Date.now(),adj:true,why:'Sayım fərqi',note:'Rəfdə 2 qab sayıldı',items:[{id:'pm1310',n:v.n,q:1,p:0,c:v.cost==null?null:+v.cost}],sub:0,d:0,total:0,pay:'—'});t.set(a,{...v,s:2})});cvMsg('G-ENERGY FAR EAST 0W-20 4L: qalıq 2 edildi')}catch(e){console.error('[fb] fx',e)}}
   /* market botu (Chrome əlavəsi) üçün: yağların qalığı və mayası yalnız bu kompüterin yaddaşında saxlanır */
@@ -125,7 +127,7 @@
   /* hesabsız qonaqlar üçün katalog_aciq/hamisi: yalnız ad, növ, brend, var/yoxdur (qiymət, say, maya, müştəri YOXDUR). Ayrıca yazılır: alınmasa, yalnız jurnala düşür, qalan heç nəyi dayandırmır */
   let acB=false;function acRun(L){if(acB)return;try{const d={items:L.map(x=>({i:x.i,n:x.n,c:x.c,br:x.br,v:!!x.v}))},h=hsh(d);if(localStorage.getItem('lz_ac')===h)return;acB=true;
     F.Fs.setDoc(F.Fs.doc(F.db,'katalog_aciq','hamisi'),d).then(()=>{try{localStorage.setItem('lz_ac',h)}catch(e){}},e=>console.warn('[fb] açıq kataloq',e&&e.code)).finally(()=>{acB=false})}catch(e){acB=false;console.warn('[fb] açıq kataloq',e)}}
-  async function csRun(){if(csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
+  async function csRun(){if(EH||csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
     try{if(cvB)return;
       /* bir dəfəlik düzəliş (sahib istədi, 23.12.2026): həcm "3.78 ML" yox, "3.78 L" */
       for(const [id,p] of Object.entries(LZ.products))if(p&&p.n==='AMSOIL EUROPEAN FS 5W-40 3.78 ML')await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n:'AMSOIL EUROPEAN FS 5W-40 3.78 L'});
@@ -141,7 +143,7 @@
       for(let i=0;i<ops.length;i+=300){const b=F.Fs.writeBatch(F.db);ops.slice(i,i+300).forEach(([p,d])=>{const [c,id]=p.split('/');const r=F.Fs.doc(F.db,c,id);d?b.set(r,d):b.delete(r)});await b.commit();
         ops.slice(i,i+300).forEach(([p,,h])=>{if(h)H[p]=h;else delete H[p]});localStorage.setItem('lz_cs',JSON.stringify(H))}
       if(ops.length)console.log('[fb] müştəri məlumatı yeniləndi: '+ops.length);acRun(out['katalog/hamisi'].items)}catch(e){console.error('[fb] müştəri sinxronu',e)}finally{csBusy=false}}
-  authed.then(f=>{f.Fs.onSnapshot(f.Fs.collection(f.db,'musteri'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.musteri=o;csKick();mtBadge();mqRing();const w=document.getElementById('mtW');if(w&&w.style.display!=='none')mtReq()});
+  if(!EH)authed.then(f=>{f.Fs.onSnapshot(f.Fs.collection(f.db,'musteri'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.musteri=o;csKick();mtBadge();mqRing();const w=document.getElementById('mtW');if(w&&w.style.display!=='none')mtReq()});
     f.Fs.onSnapshot(f.Fs.collection(f.db,'masinph'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.masinph=o;csKick()});
     f.Fs.onSnapshot(f.Fs.doc(f.db,'katalog','sekiller'),d=>{LZ.pics=d.exists()?(d.data().ids||{}):{};mtPics()});
     f.Fs.onSnapshot(f.Fs.doc(f.db,'dukan','kampaniya'),d=>{KL=d.exists()?(d.data().L||[]):[];kpUI()});
@@ -215,7 +217,7 @@
     const LP=window.Capacitor.Plugins.LocalNotifications;if(LP){FM.addListener('notificationReceived',e=>{const n=e.notification||{},d=n.data||{};if(!n.title||(d.t!=='sinaq'&&(d.sehife==='yazilma'||d.sehife==='musteri')))return;LP.schedule({notifications:[{id:Date.now()%2e9+1,title:n.title,body:n.body||'',channelId:'yazilma',isExactNotification:false,schedule:{at:new Date(Date.now()+500),allowWhileIdle:true}}]}).catch(()=>{})});
       LP.addListener('localNotificationActionPerformed',e=>{const h=((e.notification||{}).extra||{}).sehife;if(h==='yazilma'&&window.lzYzOpen)window.lzYzOpen();if(h==='musteri')mtOpen()})}}
   if(location.hash==='#yazilma'){const go=()=>{const l=document.getElementById('lk'),g=document.getElementById('fbGate');if(window.lzYzOpen&&(!l||l.offsetParent===null&&getComputedStyle(l).display==='none')&&(!g||g.style.display==='none')){window.lzYzOpen();history.replaceState(null,'',location.pathname+location.search)}else setTimeout(go,700)};setTimeout(go,1500)}
-  if(location.hash==='#musteri'){const go=()=>{const l=document.getElementById('lk'),g=document.getElementById('fbGate');if(LZ.musteri&&(!l||l.offsetParent===null&&getComputedStyle(l).display==='none')&&(!g||g.style.display==='none')){mtOpen();history.replaceState(null,'',location.pathname+location.search)}else setTimeout(go,700)};setTimeout(go,1500)}
+  if(!EH&&location.hash==='#musteri'){const go=()=>{const l=document.getElementById('lk'),g=document.getElementById('fbGate');if(LZ.musteri&&(!l||l.offsetParent===null&&getComputedStyle(l).display==='none')&&(!g||g.style.display==='none')){mtOpen();history.replaceState(null,'',location.pathname+location.search)}else setTimeout(go,700)};setTimeout(go,1500)}
   /* yeni müştəri sorğusu: səs + bildiriş, cavab verilənə qədər hər 20 saniyədən bir səs */
   let mqN=new Set(),mqT=0;
   function mqRing(){const L=Object.entries(LZ.musteri||{}).filter(([,m])=>m&&m.st==='gozleyir');
@@ -299,7 +301,7 @@
     const L=q.length?A.filter(([,p])=>q.every(x=>lw(p.n).includes(x))).slice(0,20):[];
     R.innerHTML=`<p style="color:#5b6b66;margin:0 0 8px">Şəkli olan: ${n} / ${A.length}. Məhsulun adını yazın, sonra şəkil seçin və ya çəkin.</p>`+L.map(([i,p])=>`<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:1px solid #dde5e2;border-radius:10px;padding:8px 10px;margin-bottom:6px"><b style="flex:1 1 200px">${E(p.n)}</b><button data-pf="${E(i)}" style="min-height:38px;background:#00463c;color:#fff;border:0;border-radius:8px;padding:0 12px">${I[i]?'📷 Dəyiş':'📷 Şəkil əlavə et'}</button>${I[i]?`<button data-px="${E(i)}" style="min-height:38px;border-radius:8px;padding:0 12px">Sil</button>`:''}</div>`).join('')}
   /* müştərinin profil şəkli: siyahılarda kiçik yumru, basanda böyük açılır */
-  LZ.mfoto={};authed.then(f=>f.Fs.onSnapshot(f.Fs.collection(f.db,'mfoto'),s=>{const o={};s.docs.forEach(d=>{const k=d.data().k;if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(k||''))o[d.id]=k});LZ.mfoto=o;const w=document.getElementById('mtW');if(w&&w.style.display!=='none')mtReq();document.dispatchEvent(new Event('lzyz'))},()=>{}));
+  LZ.mfoto={};if(!EH)authed.then(f=>f.Fs.onSnapshot(f.Fs.collection(f.db,'mfoto'),s=>{const o={};s.docs.forEach(d=>{const k=d.data().k;if(/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(k||''))o[d.id]=k});LZ.mfoto=o;const w=document.getElementById('mtW');if(w&&w.style.display!=='none')mtReq();document.dispatchEvent(new Event('lzyz'))},()=>{}));
   const mfP=(uid,n)=>LZ.mfoto[uid]?`<button type="button" class="mfP" data-mf="${E(uid)}" data-mfn="${E(n||'')}" aria-label="${E(n||'Müştəri')}: şəkli böyüt"><img src="${LZ.mfoto[uid]}" alt=""></button>`:'';
   function mfOpen(uid,n){let v=document.getElementById('mfV');if(!v){v=document.createElement('div');v.id='mfV';v.setAttribute('role','dialog');v.setAttribute('aria-modal','true');v.setAttribute('aria-label','Müştərinin şəkli');v.innerHTML='<img alt=""><b></b><button type="button" aria-label="Bağla">✕</button>';v.onclick=()=>{v.hidden=true};document.body.appendChild(v);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!v.hidden){v.hidden=true;e.stopImmediatePropagation()}},true)}
     const im=v.querySelector('img');v.dataset.u=uid;im.src=LZ.mfoto[uid]||'';v.querySelector('b').textContent=n||'';v.hidden=false;v.querySelector('button').focus();
@@ -320,7 +322,7 @@
     R.innerHTML=`<h4 style="margin:6px 0">Yeni sorğular ${P.length?`<span style="background:#b3261e;color:#fff;border-radius:99px;padding:0 8px">${P.length}</span>`:''}</h4>`+(P.map(x=>row(x,`<button data-rq="${x[0]}|tesdiq" style="min-height:38px;background:#00463c;color:#fff;border:0;border-radius:8px;padding:0 14px">✓ Təsdiqlə</button><button data-rq="${x[0]}|redd" style="min-height:38px;border-radius:8px;padding:0 14px">Rədd et</button>`,1)).join('')||'<p style="color:#5b6b66">Yeni sorğu yoxdur.</p>')+
       (A.length?`<details style="margin-top:6px"><summary style="cursor:pointer">Təsdiqlənmiş müştərilər (${A.length})</summary>${A.map(x=>row(x,`<button data-rq="${x[0]}|redd" style="min-height:34px;border-radius:8px;padding:0 12px">Girişi ləğv et</button>`)).join('')}</details>`:'')}
   let mtSeen=-1;
-  function mtBadge(){const n=Object.values(LZ.musteri||{}).filter(m=>m.st==='gozleyir').length;const b=document.getElementById('mtB');if(b)b.innerHTML='<span class="mi" aria-hidden="true">📱</span>Müştəri tətbiqi'+(n?` (${n} yeni)`:'');
+  function mtBadge(){if(EH)return;const n=Object.values(LZ.musteri||{}).filter(m=>m.st==='gozleyir').length;const b=document.getElementById('mtB');if(b)b.innerHTML='<span class="mi" aria-hidden="true">📱</span>Müştəri tətbiqi'+(n?` (${n} yeni)`:'');
     let p=document.getElementById('mtPill');if(!p&&document.body){p=document.createElement('button');p.id='mtPill';p.type='button';p.style.cssText='position:fixed;right:16px;bottom:16px;z-index:94;background:#b3261e;color:#fff;border:0;border-radius:999px;padding:12px 18px;font:700 15px system-ui,sans-serif;box-shadow:0 6px 18px #0005;cursor:pointer';p.onclick=()=>mtOpen();document.body.appendChild(p)}
     if(!p)return;p.textContent='📱 '+n+' yeni müştəri sorğusu — bax';p.style.display=n?'block':'none';
     if(mtSeen>=0&&n>mtSeen){try{const a=new AudioContext(),o=a.createOscillator(),g=a.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.25)}catch(e){}}mtSeen=n}
@@ -329,12 +331,22 @@
     const {cars}=csBuild(),OV=LZ.masinph||{},L=Object.entries(cars).filter(([k])=>k.includes(q)).slice(0,15);
     R.innerHTML=L.map(([k,c])=>`<div style="border:1px solid #dde5e2;border-radius:10px;padding:10px;margin-bottom:8px"><b>${E(c.plate)}</b> ${E([c.mk,c.md].filter(Boolean).join(' '))}${c.pkN?` · park: ${E(c.pkN)}`:''}<br><small style="color:#5b6b66">${OV[k]?'Əllə təyin edilib':'Avtomatik (son servis + park)'} — görən nömrələr: ${c.ph.length?E(c.ph.join(', ')):'heç kim'}</small>
       <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><input data-mti="${k}" value="${E(c.ph.join(', '))}" style="flex:1 1 220px;min-height:38px;font-size:16px;padding:0 8px;border:1px solid #ccc;border-radius:8px"><button data-mts="${k}" style="min-height:38px;background:#00463c;color:#fff;border:0;border-radius:8px;padding:0 12px">Saxla</button>${OV[k]?`<button data-mtr="${k}" style="min-height:38px;border-radius:8px;padding:0 12px">Avtomatik</button>`:''}</div></div>`).join('')||'<p style="color:#5b6b66">Bu nömrə ilə maşın tapılmadı.</p>'}
-  const mtBtn=()=>{const m=document.getElementById('moreM');if(!m||document.getElementById('mtB'))return;const b=document.createElement('button');b.id='mtB';b.type='button';b.setAttribute('role','menuitem');b.innerHTML='<span class="mi" aria-hidden="true">📱</span>Müştəri tətbiqi';b.onclick=()=>{m.hidden=true;mtOpen()};const v=m.querySelector('.ver');m.insertBefore(b,v);{const k=document.createElement('button');k.type='button';k.setAttribute('role','menuitem');k.innerHTML='<span class="mi" aria-hidden="true">🎉</span>Kampaniyalar';k.onclick=()=>{m.hidden=true;kpOpen()};m.insertBefore(k,m.firstChild)}if(NAT){const h=document.createElement('button');h.type='button';h.setAttribute('role','menuitem');h.innerHTML='<span class="mi" aria-hidden="true">↩️</span>Tətbiqə qayıt';h.onclick=()=>{location.href='../app/index.html'};m.insertBefore(h,v)}mtBadge()};
+  const mtBtn=()=>{const m=document.getElementById('moreM');if(!m||document.getElementById('mtB'))return;const b=document.createElement('button');b.id='mtB';b.type='button';b.setAttribute('role','menuitem');b.innerHTML='<span class="mi" aria-hidden="true">📱</span>Müştəri tətbiqi';b.onclick=()=>{m.hidden=true;mtOpen()};const v=m.querySelector('.ver');if(!EH)m.insertBefore(b,v);if(!EH){const k=document.createElement('button');k.type='button';k.setAttribute('role','menuitem');k.innerHTML='<span class="mi" aria-hidden="true">🎉</span>Kampaniyalar';k.onclick=()=>{m.hidden=true;kpOpen()};m.insertBefore(k,m.firstChild)}if(NAT){const h=document.createElement('button');h.type='button';h.setAttribute('role','menuitem');h.innerHTML='<span class="mi" aria-hidden="true">↩️</span>Tətbiqə qayıt';h.onclick=()=>{location.href='../app/index.html'};m.insertBefore(h,v)}mtBadge()};
   authed.then(()=>{document.body?mtBtn():document.addEventListener('DOMContentLoaded',mtBtn)});
+  /* market botu bu pəncərəni işlədirsə, yağların qalığı təzə qalsın: yalnız OXUYUR */
+  if(EH&&!NAT)authed.then(f=>{for(const c of ['products','purchases'])f.Fs.onSnapshot(f.Fs.collection(f.db,c),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(x=>{const [id,v]=dec(x.id,x.data());o[id]=v});LZ[c]=o;botOut()},()=>{})});
+  const snapOf=snap=>snap.docs.map(x=>{const [id,v]=dec(x.id,x.data());return {id,data:()=>v}});
   const dbApi=f=>({
-    collection:name=>({onSnapshot:(cb,err)=>f.Fs.onSnapshot(f.Fs.collection(f.db,name),{includeMetadataChanges:true},snap=>{
-      const docs=snap.docs.map(x=>{const [id,v]=dec(x.id,x.data());return {id,data:()=>v}});if(!snap.metadata.fromCache){const o={};docs.forEach(d=>o[d.id]=d.data());LZ[name]=o;csKick();if(name==='products'){setTimeout(cvGo,600);setTimeout(fxGo,4000)}if(name==='products'||name==='purchases')botOut()}cb({metadata:{fromCache:snap.metadata.fromCache},docs})},e=>{console.error('[fb]',name,e);err&&err(e)})}),
-    doc:path=>{const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1),s=sid(id),ref=f.Fs.doc(f.db,c,s);
+    bol:EH?'eh':'yd',
+    collection:name=>({onSnapshot:(cb,err)=>{const er=e=>{console.error('[fb]',name,e);err&&err(e)};
+      if(EH){if(name!=='cfg')return f.Fs.onSnapshot(f.Fs.collection(f.db,colN(name)),{includeMetadataChanges:true},snap=>cb({metadata:{fromCache:snap.metadata.fromCache},docs:snapOf(snap)}),er);
+        /* cfg: öz ayarları + ortaq parollar; hamısı gələndən sonra verilir ki, parolsuz açılmasın */
+        let own=null;const pw={},go=()=>{if(!own||PWI.some(k=>!pw[k]))return;cb({metadata:{fromCache:own.c||PWI.some(k=>pw[k].c)},docs:[...own.d.filter(x=>!PWI.includes(x.id)),...PWI.filter(k=>pw[k].v).map(k=>({id:k,data:()=>pw[k].v}))]})};
+        const u=[f.Fs.onSnapshot(f.Fs.collection(f.db,colN('cfg')),{includeMetadataChanges:true},snap=>{own={c:snap.metadata.fromCache,d:snapOf(snap)};go()},er)];
+        for(const k of PWI)u.push(f.Fs.onSnapshot(f.Fs.doc(f.db,'cfg',k),{includeMetadataChanges:true},d=>{if(d.metadata.fromCache&&!d.exists())return;pw[k]={c:d.metadata.fromCache,v:d.exists()?dec(k,d.data())[1]:null};go()},er));return()=>u.forEach(x=>x())}
+      return f.Fs.onSnapshot(f.Fs.collection(f.db,name),{includeMetadataChanges:true},snap=>{
+      const docs=snapOf(snap);if(!snap.metadata.fromCache){const o={};docs.forEach(d=>o[d.id]=d.data());LZ[name]=o;csKick();if(name==='products'){setTimeout(cvGo,600);setTimeout(fxGo,4000)}if(name==='products'||name==='purchases')botOut()}cb({metadata:{fromCache:snap.metadata.fromCache},docs})},er)}}),
+    doc:path=>{const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1),s=sid(id),ref=f.Fs.doc(f.db,colN(c,id),s);
       return {set:o=>{let d=enc(o);if(s!==id)d={...d,_id:id};return wr(f.Fs.setDoc(ref,d))},delete:()=>wr(f.Fs.deleteDoc(ref))}}
   });
   const dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);if(NAT&&NAT.Share)return natShare([new File([b],filename||'fayl')],filename);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename||'fayl';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}};
