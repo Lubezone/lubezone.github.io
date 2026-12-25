@@ -146,6 +146,7 @@
   if(!EH)authed.then(f=>{f.Fs.onSnapshot(f.Fs.collection(f.db,'musteri'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.musteri=o;csKick();mtBadge();mqRing();const w=document.getElementById('mtW');if(w&&w.style.display!=='none')mtReq()});
     f.Fs.onSnapshot(f.Fs.collection(f.db,'masinph'),{includeMetadataChanges:true},s=>{if(s.metadata.fromCache)return;const o={};s.docs.forEach(d=>o[d.id]=d.data());LZ.masinph=o;csKick()});
     f.Fs.onSnapshot(f.Fs.doc(f.db,'katalog','sekiller'),d=>{LZ.pics=d.exists()?(d.data().ids||{}):{};mtPics()});
+    setTimeout(()=>yeniSekil(f).catch(()=>{}),6000);
     f.Fs.onSnapshot(f.Fs.doc(f.db,'dukan','kampaniya'),d=>{KL=d.exists()?(d.data().L||[]):[];kpUI()});
     f.Fs.onSnapshot(f.Fs.doc(f.db,'dukan','info'),d=>{LZ.dukan=d.exists()?d.data():{}});
     const q=c=>f.Fs.query(f.Fs.collection(f.db,c),f.Fs.where('t','>=',Date.now()-864e5));
@@ -295,7 +296,13 @@
   /* məhsul şəkilləri: katalog/s_{məhsul id} (JPEG, kiçildilmiş), siyahısı katalog/sekiller */
   async function picShrink(file,free){const im=await createImageBitmap(file),k=Math.min(1,900/Math.max(im.width,im.height)),c=document.createElement('canvas');W=Math.max(1,Math.round(im.width*k)),H=Math.max(1,Math.round(im.height*k)),S=Math.max(W,H),CW=free?W:S,CH=free?H:S;c.width=CW;c.height=CH; /* kvadrat: tətbiqdə kəsilməsin */
     const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,CW,CH);g.drawImage(im,(CW-W)/2,(CH-H)/2,W,H);let q=.82,d;do{d=c.toDataURL('image/jpeg',q);q-=.12}while(d.length>400000&&q>.3);return d}
-  async function picSave(id,d){const f=await authed,b=f.Fs.writeBatch(f.db),t=Date.now();b.set(f.Fs.doc(f.db,'katalog','s_'+id),{d,t});b.set(f.Fs.doc(f.db,'katalog','sekiller'),{ids:{[id]:t}},{merge:true});await b.commit()}
+  async function picSave(id,d,v){const f=await authed,b=f.Fs.writeBatch(f.db),t=Math.max(Date.now(),v||0);b.set(f.Fs.doc(f.db,'katalog','s_'+id),{d,t});b.set(f.Fs.doc(f.db,'katalog','sekiller'),{ids:{[id]:t}},{merge:true});await b.commit()}
+  /* saytla gələn hazır şəkillər (img/ys/l.json {v,m:{id:ad}}): bir dəfə bazaya yazılır; v-dən sonra əl ilə qoyulan şəklə dəymir, ad uyğun gəlməsə yazmır */
+  async function yeniSekil(f){const l=await(await fetch('img/ys/l.json',{cache:'no-cache'})).json(),d=await f.Fs.getDocFromServer(f.Fs.doc(f.db,'katalog','sekiller')),x=d.exists()?d.data():{},I=x.ids||{};if((x.y||0)>=l.v)return;
+    for(let i=0;i<20&&!Object.keys(LZ.products||{}).length;i++)await new Promise(r=>setTimeout(r,1500));
+    const nn=s=>String(s||'').toUpperCase().replace(/\(1 ?L\)/,'').replace(/\s+/g,' ').trim();if(!Object.keys(LZ.products||{}).length)return;
+    for(const [id,n] of Object.entries(l.m)){const p=LZ.products[id];if(!p||nn(p.n)!==nn(n)||(I[id]||0)>=l.v)continue;const r=await fetch('img/ys/'+id+'.jpg?v='+l.v);if(!r.ok)throw 0;await picSave(id,await picShrink(await r.blob()),l.v)}
+    await f.Fs.setDoc(f.Fs.doc(f.db,'katalog','sekiller'),{y:l.v},{merge:true})}
   async function picDel(id){const f=await authed,b=f.Fs.writeBatch(f.db);b.delete(f.Fs.doc(f.db,'katalog','s_'+id));b.set(f.Fs.doc(f.db,'katalog','sekiller'),{ids:{[id]:f.Fs.deleteField()}},{merge:true});await b.commit()}
   function mtPics(){const w=document.getElementById('mtW');if(!w)return;const lw=s=>String(s).toLowerCase().replace(/ı|i\u0307/g,'i'),R=w.querySelector('#mtPr'),q=lw(w.querySelector('#mtPq').value).trim().split(/\s+/).filter(Boolean),I=LZ.pics||{},A=Object.entries(LZ.products||{}).filter(([,p])=>p&&p.n&&+p.p>0),n=A.filter(([i])=>I[i]).length;
     const L=q.length?A.filter(([,p])=>q.every(x=>lw(p.n).includes(x))).slice(0,20):[];
