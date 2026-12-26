@@ -555,6 +555,24 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
 #sf .vsv .pri{flex:1 1 60%;width:auto;margin:0}#sf .vsv .clr{flex:0 0 auto;width:auto;margin:0}#sf .vsv .upd{flex:1 0 100%;margin:0}#sf .svt tr.on>td.cbx~td.num:nth-child(3):not(:empty)::before{content:'Qiymət ';font-size:12px;color:var(--mut)}#sf .svt tr.on>td.cbx~td.num:nth-child(3) input{width:78px}
 .catg{grid-template-columns:1fr 1fr}#sf .vsum{gap:4px 14px}#sf .vsum .big{flex:1 0 100%}#sf .vsum #vDisc{width:80px!important}
 }
+
+@media(min-width:641px){#sf .sg>label:has(#vKm),#sf .sg>label:has(#vNx){min-width:0}#sf .kmw:has(#vKm) select,#sf .kmw:has(#vNx) select{width:42px;padding:0 11px 0 4px;font-size:12px;background-position:right 2px center}#sf .kmw:has(#vKm),#sf .kmw:has(#vNx){gap:3px}#sf .kmw #vKm,#sf .kmw #vNx{padding-inline:2px}}
+#v-svc:has(#sp-new:not([hidden])) #tdC{display:none!important}
+.mrb{align-self:end;justify-self:start;min-height:32px}#sf .sg>label[data-mr]{display:none}#sf.mro .sg>label[data-mr]{display:block}
+#sf>h3{margin:8px 0 4px}#sf>h3:first-of-type,#sp-new:not(:has(#vEdB:not([hidden]))) #svFormH{display:none}
+#v-svc #sf .catb{min-height:28px;padding:2px 8px}#sf .svt tr.cath td{padding-top:0;padding-bottom:0}
+@media(max-width:640px){
+#sTabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px}#sTabs>*{flex:0 0 auto}#sTabs [data-st=new]{order:-1;margin:0}#v-svc #sTabs button{padding:0 9px}
+#sf .sg{gap:3px 10px}#sf .sg>label{line-height:1.25}
+#sf .svt tr.on[data-pid],#sf .svt tr.on[data-x]{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:5px 6px}
+#sf .svt tr.on:is([data-pid],[data-x])>td{padding:0!important}#sf .svt tr.on:is([data-pid],[data-x])>td.cbx+td,#sf .svt tr.on:is([data-pid],[data-x]) .pc{display:contents}
+#sf .svt tr.on:is([data-pid],[data-x]) .pnm{order:1;flex:1 1 140px;min-width:0}#sf .svt tr.on:is([data-pid],[data-x])>td.rbt{order:2;margin-left:auto}
+#sf .svt tr.on:is([data-pid],[data-x])::after{content:'';order:3;flex:0 0 100%;height:0}
+#sf .svt tr.on:is([data-pid],[data-x]) .qs{order:4}#sf .svt tr.on:is([data-pid],[data-x]) .lit{order:5}
+#sf .svt tr.on:is([data-pid],[data-x])>td.num:nth-child(3){order:6;padding:0!important;margin-left:auto}#sf .svt tr.on:is([data-pid],[data-x])>td.num:nth-child(3)::before{content:none!important}#sf .svt tr.on:is([data-pid],[data-x])>td.num:nth-child(3) input{width:64px}
+#sf .svt tr.on:is([data-pid],[data-x])>td.num:nth-child(4){order:7;min-width:62px}
+#v-svc #sf .svt tr.on:is([data-pid],[data-x]) .qs button{min-width:32px;width:32px;padding:0}#sf .svt tr.on:is([data-pid],[data-x]) .qs{gap:4px}#sf .svt tr.on:is([data-pid],[data-x]) .qs small{display:none}#sf .svt tr.on:is([data-pid],[data-x]) .lit input[type=number]{width:52px}
+}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header><div class="wrap">
@@ -573,7 +591,7 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 427 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 428 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -697,12 +715,13 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
         <label>Yürüş<span class="kmw"><select id="vKo" onchange="var n=document.getElementById('vNo');if(!n.dataset.ed)n.value=this.value" aria-label="Göstərici: ODO (odometr) və ya HEV (hibrid)"><option value="" selected>—</option><option value="odo">ODO</option><option value="hev">HEV</option></select><input id="vKm" type="number" min="0" inputmode="numeric"><select id="vKu" aria-label="Ölçü vahidi: km və ya mil"><option value="km">km</option><option value="mi">mil</option></select></span></label>
         <label>Növbəti dəyişmə<span class="kmw"><select id="vNo" onchange="this.dataset.ed=1" aria-label="Növbəti dəyişmə göstəricisi: ODO və ya HEV"><option value="" selected>—</option><option value="odo">ODO</option><option value="hev">HEV</option></select><input id="vNx" type="number" min="0" inputmode="numeric"><select id="vNu" aria-label="Növbəti dəyişmənin ölçü vahidi: km və ya mil"><option value="km">km</option><option value="mi">mil</option></select></span></label>
         <label class="cbw">Usta<input id="vUsN" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><select id="vUs" hidden tabindex="-1" aria-hidden="true"></select></label>
-        <label>Ustaya verilən pul (₼)<input id="vUp" type="number" min="0" step="0.01" inputmode="decimal"></label>
-        <label>Müştəri göndərən (kimə)<input id="vRfN" autocomplete="off"></label>
-        <label>Ona verilən pul (₼)<input id="vRf" type="number" min="0" step="0.01" inputmode="decimal"></label>
         <label>Müştərinin adı<input id="vCn" autocomplete="off"></label>
         <label>Müştərinin telefonu<input id="vPh" type="tel" inputmode="tel" autocomplete="off"></label>
-        <label>Park<select id="vPk" aria-label="Maşının aid olduğu park"></select></label>
+        <button type="button" class="mrb" id="vMrB" aria-expanded="false">+ Əlavə xanalar</button>
+        <label data-mr>Ustaya verilən pul (₼)<input id="vUp" type="number" min="0" step="0.01" inputmode="decimal"></label>
+        <label data-mr>Müştəri göndərən (kimə)<input id="vRfN" autocomplete="off"></label>
+        <label data-mr>Ona verilən pul (₼)<input id="vRf" type="number" min="0" step="0.01" inputmode="decimal"></label>
+        <label data-mr>Park<select id="vPk" aria-label="Maşının aid olduğu park"></select></label>
       </div>
       <div class="hist" id="vHist" hidden></div>
       <div class="bonb" id="vBon" hidden></div>
@@ -1540,11 +1559,14 @@ const normPl=v=>v.toUpperCase().replace(/[\s-]/g,'');
 let SL=[];const slInit=()=>[];const svOpen=new Set(),svF={};
 /* servis axtarışında məhsul haqqında məlumat — Məhsullar bölməsindəki kimi: qiymət, qalıq, avtomarka, OEM, kateqoriya */
 const spInf=(p,cat)=>{const s=+p.s||0,o=oemOf(p).slice(0,2).join(', ');return `<small class="sp">satış qiyməti: ${m(p.p)} · <span style="${s<=5?'color:var(--cor);font-weight:600':''}">${s>0?'stokda '+r2(s):'stokda yoxdur'}</span>${p.am?' · '+esc(p.am):''}${o?' · OEM '+esc(o):''}${cat&&p.c?' · '+esc(p.c):''}</small>`};
+const spOn=p=>{const s=+p.s||0;return `<small class="sp"><span style="${s<=5?'color:var(--cor);font-weight:600':''}">${s>0?'stokda '+r2(s):'stokda yoxdur'}</span></small>`};
 const qStep=(i,q,attr)=>`<span class="qs"><button type="button" data-${attr}="${i}" data-dq="-1" aria-label="Azalt">−</button><b>${esc(q)}</b><button type="button" data-${attr}="${i}" data-dq="1" aria-label="Artır">+</button><small>əd</small></span>`;
 function litC(i,l,p){const v=l.vol||volOf(p)||'';
   return `<span class="lit"><label><input type="checkbox" data-lt="${i}" ${l.lit!=null?'checked':''}> litrlə</label>${l.lit!=null?`<input data-sk="lit" type="number" min="0" step="0.1" inputmode="decimal" value="${esc(l.lit)}" aria-label="Neçə litr"><span>L</span>`:''}</span>`}
 /* ✕ — seçilmiş malı servisdən çıxarır */
 const slX=(t,i,p)=>`<button type="button" class="dan slx" data-slx="${t}:${i}" aria-label="${esc(pn(p))}: çıxar" title="Çıxar">✕</button>`;
+/* az istifadə olunan xanalar: boşdursa yığılı, dolu olanda özü açılır */
+let mrO=false;const mrUI=()=>{const f=['vUp','vRfN','vRf','vPk'].some(i=>String($(i).value||'').trim()&&$(i).value!=='0'),o=mrO||f;$('sf').classList.toggle('mro',o);$('vMrB').hidden=f;$('vMrB').textContent=o?'− Yığ':'+ Əlavə xanalar';$('vMrB').setAttribute('aria-expanded',o)};
 function litSync(l){const v=+l.vol||0;l.q=v>0&&l.lit!=null?Math.round((+l.lit||0)/v*1e6)/1e6:(l.lit!=null?0:l.q)}
 function sRowsUI(){
   const all=Object.entries(P).sort((a,b)=>a[1].n.localeCompare(b[1].n,'az'));let any=false;const chips=[];
@@ -1557,7 +1579,7 @@ function sRowsUI(){
     if(op){const hit=anM?[svAn.id,...analogs(svAn.id).map(([id])=>id)].filter(id=>!chId.has(id)):f?pLS(svF[k]||'',mine).map(([id])=>id).filter(id=>!chId.has(id)):[];list=[...ch.map(([l])=>l.pid).filter((x,j,a)=>a.indexOf(x)===j),...hit]}
     else list=ch.map(([l])=>l.pid);
     const rows=list.map(id=>{const p=P[id];if(!p)return'';const e=ch.find(([l])=>l.pid===id),on=!!e,i=on?e[1]:-1,l=on?e[0]:null,dis=false;
-      const sw=on&&SW&&SW.o===l;return `<tr class="spr ${on?'on':''} ${dis?'off':''} ${sw?'swp':''}" data-sl="${i}" data-k="${k}" data-pid="${esc(id)}"><td class="cbx"><input type="checkbox" data-ck="${k}" ${on?'checked':''} ${dis?'disabled':''} aria-label="${esc(pn(p))}"></td><td><div class="pc"><span class="pnm"><span>${esc(pn(p))}</span>${spInf(p)}</span>${on?(l.lit!=null?'':qStep(i,l.q,'sq')):''}${on&&isLiq(k)?litC(i,l,p):''}</div></td><td class="num">${on?`<input data-sk="p" type="number" min="0" step="0.01" value="${+l.p||''}" aria-label="${esc(pn(p))} qiyməti">`:`<span class="pp">${m(p.p)}</span>`}</td><td class="num st">${on?m((+l.q||0)*(+l.p||0)):''}</td><td class="rbt">${anB('svan',k+'|'+id,id)}${on?swB('sl',i)+slX('sl',i,p):''}</td></tr>`}).join('');
+      const sw=on&&SW&&SW.o===l;return `<tr class="spr ${on?'on':''} ${dis?'off':''} ${sw?'swp':''}" data-sl="${i}" data-k="${k}" data-pid="${esc(id)}"><td class="cbx"><input type="checkbox" data-ck="${k}" ${on?'checked':''} ${dis?'disabled':''} aria-label="${esc(pn(p))}"></td><td><div class="pc"><span class="pnm"><span>${esc(pn(p))}</span>${on?spOn(p):spInf(p)}</span>${on?(l.lit!=null?'':qStep(i,l.q,'sq')):''}${on&&isLiq(k)?litC(i,l,p):''}</div></td><td class="num">${on?`<input data-sk="p" type="number" min="0" step="0.01" value="${+l.p||''}" aria-label="${esc(pn(p))} qiyməti">`:`<span class="pp">${m(p.p)}</span>`}</td><td class="num st">${on?m((+l.q||0)*(+l.p||0)):''}</td><td class="rbt">${anB('svan',k+'|'+id,id)}${on?swB('sl',i)+slX('sl',i,p):''}</td></tr>`}).join('');
     const ownR=own.map(([g,j])=>`<tr class="spr on own"><td class="cbx"></td><td><div class="pc"><span class="pnm"><span>${esc(ownN(g))}</span><small class="sp">müştəri özü gətirib — qaimədə "+" kimi görünəcək</small></span></div></td><td class="num"></td><td class="num"><b>+</b></td><td class="rbt"><button type="button" class="dan" data-ownx="${j}" aria-label="Sil">✕</button></td></tr>`).join('');
     const ownA=op&&ft.startsWith('+')?`<tr class="spr"><td></td><td colspan="4"><button type="button" class="swb" data-ownadd="${k}">+ "${esc(ft)}" — müştəri özü gətirib, əlavə et</button> <small class="sp">və ya Enter basın</small></td></tr>`:'';
     const exA=op&&!anM?exAdB(k,ft):'';const srch=ownA+(SW&&SW.k===k?swNote():'')+(anM?anNote('svanx',svAn.id):'')+(op&&mine.length&&!anM?`<tr class="spr"><td></td><td colspan="4"><input type="search" data-cf="${k}" value="${esc(svF[k]||'')}" style="width:100%;text-align:start" autocomplete="off"></td></tr>${!f?`<tr class="spr"><td></td><td colspan="4" class="note" style="margin:0">Məhsulu tapmaq üçün yuxarıda adını yazın (${mine.length} məhsul var). Müştəri özü gətiribsə, + yazıb Enter basın.</td></tr>`:list.length===ch.length&&!ft.startsWith('+')?`<tr class="spr"><td></td><td colspan="4" class="note" style="margin:0">Bu adla məhsul tapılmadı.</td></tr>`:''}`:'')+exA;
@@ -1647,7 +1669,7 @@ function bonUI(){const e=$('vBon'),x=bonInf();e.hidden=!x;if(!x||!x.win||!(x.B.p
 document.addEventListener('click',e=>{if(e.target.id!=='vBonB')return;bonOn=!bonOn;if(!bonOn)$('vDisc').value=0;svcTot()});
 document.addEventListener('input',e=>{if(e.target.id==='vDisc')bonOn=false;if(e.target.id==='vPl'){bonOff();bonUI()}},true);
 document.addEventListener('lzbonus',()=>bonUI());
-function svcTot(){
+function svcTot(){mrUI();
   let t=0;const cs={};SL.forEach(l=>{if(!l.pid)return;const v=(+l.q||0)*(+l.p||0);t+=v;cs[l.k]=(cs[l.k]||0)+v});
   $('sRows').querySelectorAll('tr.spr.on').forEach(tr=>{const l=SL[+tr.dataset.sl];if(l)tr.querySelector('.st').textContent=m((+l.q||0)*(+l.p||0))});
   $('sRows').querySelectorAll('[data-cat]').forEach(b=>{const c=b.closest('tr').querySelector('.ccs');if(c)c.textContent=cs[b.dataset.cat]?m(cs[b.dataset.cat]):''});
@@ -1884,7 +1906,7 @@ function svcHist(){
     if(!$('vYr').value&&yr)$('vYr').value=yr;if(!$('vVin').value&&vin){$('vVin').value=vin;vinChk()}
     if(!$('vCn').value&&cn)$('vCn').value=cn;if(!$('vPh').value&&ph)$('vPh').value=ph}
 }
-function svcReset(){bonOn=false;SW=null;svAn=null;xAn=null;editSvc=null;cpSrc=null;svcMode();$('sf').reset();usNUI();delete $('vPk').dataset.ed;delete $('vNu').dataset.ed;ex=[];xF='';xOpen=false;xUI();GH=[];ghUI();SL=slInit();svOpen.clear();Object.keys(svF).forEach(k=>delete svF[k]);sRowsUI();$('vLab').value=0;delete $('vNx').dataset.ed;$('vHist').hidden=true;svcTot()}
+function svcReset(){bonOn=false;mrO=false;SW=null;svAn=null;xAn=null;editSvc=null;cpSrc=null;svcMode();$('sf').reset();usNUI();delete $('vPk').dataset.ed;delete $('vNu').dataset.ed;ex=[];xF='';xOpen=false;xUI();GH=[];ghUI();SL=slInit();svOpen.clear();Object.keys(svF).forEach(k=>delete svF[k]);sRowsUI();$('vLab').value=0;delete $('vNx').dataset.ed;$('vHist').hidden=true;svcTot()}
 async function svcPay(type){
   const plate=plN($('vPl').value).toUpperCase();if(!plate){$('vPl').focus();return toast('Maşının nömrəsini yazın')}
   /* nömrədən başqa heç bir xana məcburi deyil: boş qalan boş da yadda saxlanır (sahibin istəyi, 26.12) */
@@ -2038,7 +2060,7 @@ $('vClr').onclick=()=>{const b=$('vClr');if(!sureB(b,'Hamısı silinsin? Bir də
 $('vSave').onclick=()=>svcPay((editSvc&&S[editSvc]&&S[editSvc].pay)||(!editSvc&&cpSrc&&S[cpSrc]&&S[cpSrc].pay==='card'?'card':'cash'));
 $('vNew').onclick=()=>{const o=editSvc&&S[editSvc];if(!o)return;const pay=o.pay||'cash';cpSrc=editSvc;editSvc=null;
   svcPay(pay).then(()=>{if(cpSrc){editSvc=cpSrc;cpSrc=null;svcMode();svcTot()}})};
-$('sf').addEventListener('submit',e=>e.preventDefault());
+$('sf').addEventListener('submit',e=>e.preventDefault());$('vMrB').onclick=()=>{mrO=!mrO;mrUI()};['input','change'].forEach(v=>$('sf').addEventListener(v,()=>{if($('vUp').value||$('vRfN').value||$('vRf').value||$('vPk').value)mrO=true;mrUI()}));
 $('seed2').onclick=async()=>{
   const d=[['Castrol 5W-30','Mühərrik yağı',14,60,'Castrol','',''],['Mobil 1 5W-40','Mühərrik yağı',16,40,'Mobil','',''],['Shell Helix 10W-40','Mühərrik yağı',11,50,'Shell','',''],
     ['Yağ filtri','Yağ filtri',8,10,'Bosch','BS-101','NM-1520, NM-1521'],['Yağ filtri','Yağ filtri',9,12,'Mann','MN-201','NM-1520'],['Yağ filtri','Yağ filtri',6,15,'Filtron','FL-301','NM-1520'],['Yağ filtri','Yağ filtri',7,8,'UFI','UF-401','NM-1521'],['Yağ filtri','Yağ filtri',10,0,'Mahle','MH-501','NM-1520'],
