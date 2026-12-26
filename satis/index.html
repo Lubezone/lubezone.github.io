@@ -591,7 +591,7 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 428 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 429 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -741,7 +741,7 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
       <div class="vsv"><button type="button" class="upd" id="vNew" hidden>↻ Yenilə<small>bu günün tarixi ilə yeni qaimə kimi saxla, köhnəsi dəyişməsin</small></button>
       <button type="button" class="pri" id="vSave">Yadda saxla</button>
       <button type="button" id="vClr" class="clr">Təmizlə</button></div>
-      <p class="note" id="vNoStock" hidden>Siyahıda servis məhsulu yoxdur. Məhsula uyğun kateqoriya seçin (məs. "Mühərrik yağı", "Sürət qutusu filtri", "Ön əyləclər", "Şüşə silən şotka"; ⋯ → Kateqoriyalar) və ya <button type="button" id="seed2">Nümunə servis məhsulları əlavə et</button></p>
+      <p class="note" id="vNoStock" hidden>Siyahıda servis məhsulu yoxdur. Məhsula uyğun kateqoriya seçin (məs. "Mühərrik yağı", "Yağ filtri", "Sürət qutusu filtri"; ⋯ → Kateqoriyalar) və ya <button type="button" id="seed2">Nümunə servis məhsulları əlavə et</button></p>
     </form>
     </div>
     <div class="card tdc" id="tdC">
@@ -1530,6 +1530,8 @@ const SV=[['oil','Mühərrik yağı',['mühərrik yağı','motor yağı','yağ']
   ['afr','Antifriz',['antifriz'],1,'Litr'],['gbo','Sürət qutusu yağı',['sürət qutusu yağı','sürətlər qutusu yağı','karobka yağı'],4,'Litr'],['gbf','Sürət qutusu filtri',['sürət qutusu filtri','sürətlər qutusu filtri'],1,'Ədəd'],
   ['bf','Əyləc mayesi',['əyləc mayesi','əyləc mayəsi','tormoz yağı'],1,'Litr'],['fb','Ön əyləclər',['ön əyləclər','ön əyləc','ön əyləc bəndi','əyləc bəndi'],1,'Dəst'],['rb','Arxa əyləclər',['arxa əyləclər','arxa əyləc','arxa əyləc bəndi','əyləc bəndi'],1,'Dəst'],
   ['wb','Şüşə silən şotka',['şüşə silən şotka','şüşə silən','şotka'],1,'Ədəd']];
+/* servis formasından yığışdırılan növlər (sahibin istəyi, 26.12): köhnə servislərdə olanlar yenə görünür, yeniləri Əlavə satışdan */
+const SVG=new Set(['bf','fb','rb','wb']);
 const svIs=(c,cat)=>c.includes(String(cat||'').trim().toLowerCase());
 const isLiq=k=>{const r=SV.find(x=>x[0]===k);return!!r&&r[4]==='Litr'};
 const volOf=p=>{if(!p)return null;if(+p.v>0)return+p.v;const mt=String(p.n||'').match(/(\d+(?:[.,]\d+)?)\s*(?:l|lt|litr|litrlik|л)(?![a-zəöüğışç])/i);return mt?+mt[1].replace(',','.'):null};
@@ -1585,7 +1587,7 @@ function sRowsUI(){
     const exA=op&&!anM?exAdB(k,ft):'';const srch=ownA+(SW&&SW.k===k?swNote():'')+(anM?anNote('svanx',svAn.id):'')+(op&&mine.length&&!anM?`<tr class="spr"><td></td><td colspan="4"><input type="search" data-cf="${k}" value="${esc(svF[k]||'')}" style="width:100%;text-align:start" autocomplete="off"></td></tr>${!f?`<tr class="spr"><td></td><td colspan="4" class="note" style="margin:0">Məhsulu tapmaq üçün yuxarıda adını yazın (${mine.length} məhsul var). Müştəri özü gətiribsə, + yazıb Enter basın.</td></tr>`:list.length===ch.length&&!ft.startsWith('+')?`<tr class="spr"><td></td><td colspan="4" class="note" style="margin:0">Bu adla məhsul tapılmadı.</td></tr>`:''}`:'')+exA;
     const emp=op&&!mine.length?`<tr class="spr"><td></td><td colspan="4" class="note">Bu növdə məhsul yoxdur. Məhsullar bölməsində kateqoriyası "${esc(t)}" olan məhsul əlavə edin.</td></tr>`:'';
     const ghR=gh.map(([g,j])=>ghRow(g,j,true)).join('');
-    if(!op&&!ch.length&&!own.length&&!gh.length){chips.push(`<button type="button" class="catb catc" data-cat="${k}" aria-expanded="false"><b>${esc(t)}</b><i>▾</i></button>`);return''}
+    if(!op&&!ch.length&&!own.length&&!gh.length){if(SVG.has(k))return'';chips.push(`<button type="button" class="catb catc" data-cat="${k}" aria-expanded="false"><b>${esc(t)}</b><i>▾</i></button>`);return''}
     return `<tr class="cath ${op?'op':''} ${ch.length||own.length||gh.length?'has':''}"><td colspan="3"><button type="button" class="catb" data-cat="${k}" aria-expanded="${op}"><b>${esc(t)}</b><span>${ch.length+own.length+gh.length?(ch.length+own.length+gh.length)+' məhsul seçilib':(op?'':'seçmək üçün basın')}</span><i>${op?'▴':'▾'}</i></button></td><td class="num ccs">${ch.length||gh.length?m(sum):''}</td><td></td></tr>${srch}${ownR}${rows}${ghR}${emp}`}).join('')+(chips.length?`<tr class="catrw"><td colspan="5"><div class="catg">${chips.join('')}</div></td></tr>`:'');
   $('vNoStock').hidden=any;
 }
@@ -2734,13 +2736,15 @@ $('sTabs').addEventListener('click',e=>{const b=e.target.closest('[data-st]');if
 $('tdL').addEventListener('click',e=>{const r=e.target.closest('.tcb [data-r]');if(r)return showRc(S[r.dataset.r]);if(e.target.closest('.tcb'))return;const c=e.target.closest('[data-td]');tdOpen=c&&tdOpen!==c.dataset.td?c.dataset.td:null;todayUI();dimUpd()});
 
 /* --- kateqoriyalar --- */
-const CT_STD=['Mühərrik yağı','Sürət qutusu yağı','Sürət qutusu filtri','Yağ filtri','Hava filtri','Salon filtri','Yanacaq filtri','Antifriz','Əyləc mayesi','Akkumulyator'];
-const CT_NEW=[['ct-suret-qutusu-filtri','Sürət qutusu filtri'],['ct-eylec-mayesi','Əyləc mayesi']];
+const CT_STD=['Mühərrik yağı','Sürət qutusu yağı','Sürət qutusu filtri','Yağ filtri','Hava filtri','Salon filtri','Yanacaq filtri','Antifriz','Akkumulyator'];
+const CT_NEW=[['ct-suret-qutusu-filtri','Sürət qutusu filtri']];
+/* yağ bölməsində yığışdırılan kateqoriyalar: içində mal yoxdursa, seçim siyahılarında görünmür */
+const CT_OFF=n=>!EH&&SV.some(([k,,c])=>SVG.has(k)&&svIs(c,n))&&!Object.values(P).some(p=>(p.c||'').toLowerCase()===String(n||'').toLowerCase());
 async function numberSales(){const L=Object.entries(S).filter(([,s])=>isSale(s)&&!s.no).sort((a,b)=>a[1].t-b[1].t);if(!L.length)return;
   let mx=0;Object.values(S).forEach(s=>{if(isSale(s))mx=Math.max(mx,+s.no||0)});
   for(let i=0;i<L.length;i++){const [id,sl]=L[i];await save('sales',id,{...sl,no:mx+i+1})}render()}
 async function ensureCats(){numberSales();if(EH)return;let ch=false;for(const [id,n] of CT_NEW){if(X.cats[id]||Object.values(X.cats).some(c=>(c.n||'').toLowerCase()===n.toLowerCase()))continue;await save('cats',id,{n});ch=true}if(ch)render()}
-const catNames=()=>{const a=Object.values(X.cats).map(c=>c.n);Object.values(P).forEach(p=>{if(p.c&&!a.some(x=>x.toLowerCase()===p.c.toLowerCase()))a.push(p.c)});return a.sort((x,y)=>x.localeCompare(y,'az'))};
+const catNames=()=>{const a=Object.values(X.cats).map(c=>c.n).filter(n=>!CT_OFF(n));Object.values(P).forEach(p=>{if(p.c&&!a.some(x=>x.toLowerCase()===p.c.toLowerCase()))a.push(p.c)});return a.sort((x,y)=>x.localeCompare(y,'az'))};
 function catOpts(){
   const L=catNames();
   if($('eCL'))$('eCL').innerHTML=L.map(c=>`<option value="${esc(c)}">`).join('');
@@ -2808,7 +2812,7 @@ $('umL').addEventListener('click',async e=>{const b=e.target.closest('[data-umg]
   if(!sureB(b))return;umBusy=true;try{await del('cfg',k);for(const i of u.items){const p=P[i.id];if(p)await save('products',i.id,{...p,s:Math.round(((+p.s||0)+iq(i))*1000)/1000})}}finally{umBusy=false}render();umUI();toast('Mal stoka qaytarıldı')});
 let ctEd=null;
 function ctUI(){
-  const ci=$('ctb').querySelector('[data-cten]'),cv=ci&&ci.dataset.cten===ctEd?ci.value:null,rows=Object.entries(X.cats).sort((a,b)=>a[1].n.localeCompare(b[1].n,'az'));
+  const ci=$('ctb').querySelector('[data-cten]'),cv=ci&&ci.dataset.cten===ctEd?ci.value:null,rows=Object.entries(X.cats).filter(([,c])=>!CT_OFF(c.n)).sort((a,b)=>a[1].n.localeCompare(b[1].n,'az'));
   $('ctb').innerHTML=rows.map(([id,c])=>id===ctEd
     ?`<tr><td><input data-cten="${esc(id)}" value="${esc(cv!=null?cv:c.n)}" style="width:100%"></td><td class="num ctbt"><button type="button" class="pri" data-ctok="${esc(id)}">Yadda saxla</button> <button type="button" data-ctcn>Ləğv et</button></td></tr>`
     :`<tr><td><b>${esc(c.n)}</b></td><td class="num ctbt"><button type="button" data-cte="${esc(id)}">Düzəlt</button> <button type="button" class="dan" data-ctx="${esc(id)}">Sil</button></td></tr>`).join('')||'<tr><td colspan="2" class="empty">Hələ kateqoriya yoxdur. Adını yazıb əlavə edin və ya "Hazır siyahını əlavə et" düyməsini basın.</td></tr>';
