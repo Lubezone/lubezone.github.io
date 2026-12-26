@@ -547,7 +547,7 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 421 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 422 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -1254,8 +1254,10 @@ async function pay(type,nis){
   for(const [pid,dd] of Object.entries(dq)){const p=P[pid];if(p&&dd)await save('products',pid,{...p,s:Math.round(((+p.s||0)+dd)*1000)/1000})}
   if(!old)showRc(sale);saleReset();render();if(old)toast('Satış dəyişdirildi və yadda saxlandı');
 }
+/* çekdə: bütöv qab satılıbsa adi mal kimi (1 × 140.00), açılıb litrlə satılıbsa "4 L (5 L-likdən) × 28.00 ₼/L" */
+const rcOp=i=>i.lit&&+i.vol>0&&Math.abs(i.lit/i.vol-Math.round(i.lit/i.vol))>1e-6;
 function rcHtml(s){const e=esc,row=(a,b)=>b?`<span>${a}</span><b>${e(b)}</b>`:'',v=s.svc||{};
-  const it=i=>isOwn(i)?`<tr><td>${e(ownN(i))}${ownN(i)!=='Müştəri özü gətirib'?'<br><small>müştəri özü gətirib</small>':''}</td><td class="num"><b>+</b></td></tr>`:`<tr><td>${e(i.n)}<br><small>${i.lit?fq(i.lit)+' L':i.q+' × '+m(i.p)}</small></td><td class="num">${m(i.q*i.p)}</td></tr>`;
+  const it=i=>isOwn(i)?`<tr><td>${e(ownN(i))}${ownN(i)!=='Müştəri özü gətirib'?'<br><small>müştəri özü gətirib</small>':''}</td><td class="num"><b>+</b></td></tr>`:`<tr><td>${e(i.n)}<br><small>${rcOp(i)?fq(i.lit)+' L ('+fq(i.vol)+' L-likdən) × '+m(i.p/i.vol)+'/L':r2(i.q)+' × '+m(i.p)}</small></td><td class="num">${m(i.q*i.p)}</td></tr>`;
   let body='';if(s.svc){svGroups(s).forEach(([lb,G])=>{body+=`<tr class="g"><td colspan="2">${e(lb.toUpperCase())}</td></tr>`+G.map(it).join('')});const lb=s.items.filter(isLab).reduce((a,i)=>a+i.p*i.q,0);if(lb>0)body+=`<tr class="g"><td>İŞÇİLİK</td><td class="num">${m(lb)}</td></tr>`}
   else body=s.items.map(it).join('');
   return `<div class="rch"><div class="lg"><span>LUBE</span>ZONE</div><small>Yağ və ehtiyat hissələri</small><div class="ty">${s.svc?'SERVİS ÇEKİ':'SATIŞ QAİMƏSİ'+(s.no?' № '+e(s.no):'')}</div><div style="font-size:13px;color:var(--mut)">${new Date(s.t).toLocaleString('az-AZ')}</div></div>
@@ -1266,8 +1268,8 @@ function rcHtml(s){const e=esc,row=(a,b)=>b?`<span>${a}</span><b>${e(b)}</b>`:''
 function rcText(s){
   const L=[s.svc?'SERVİS ÇEKİ':'SATIŞ QAİMƏSİ'+(s.no?' № '+s.no:''),'Tarix: '+new Date(s.t).toLocaleString('az-AZ'),'-'.repeat(30)];
   if(s.svc){if(s.svc.cn)L.push('Müştəri: '+s.svc.cn);if(s.svc.ph)L.push('Telefon: '+s.svc.ph);L.push('Nömrə: '+s.svc.plate);if(s.svc.car)L.push('Maşın: '+s.svc.car+(s.svc.yr?' ('+s.svc.yr+')':''));if(s.svc.vin)L.push('VIN: '+s.svc.vin);if(s.svc.km)L.push('Yürüş: '+s.svc.km+' '+kuL(s.svc.ku));if(s.svc.next)L.push('Növbəti dəyişmə: '+s.svc.next+' '+kuL(nuOf(s.svc)));if(s.svc.ustaN)L.push('Usta: '+s.svc.ustaN);L.push('-'.repeat(30))}
-  if(s.svc){svGroups(s).forEach(([lb,G])=>{L.push(lb.toUpperCase()+':');G.forEach(i=>isOwn(i)?L.push('  '+ownN(i)+(ownN(i)!=='Müştəri özü gətirib'?' (müştəri özü gətirib)':'')+'  +'):L.push('  '+i.n,i.lit?'    '+fq(i.lit)+' L = '+m(i.q*i.p):'    '+i.q+' x '+m(i.p)+' = '+m(i.q*i.p)))});const lb=s.items.filter(isLab).reduce((a,i)=>a+i.p*i.q,0);if(lb>0)L.push('İŞÇİLİK: '+m(lb))}
-  else{if(qName(s)){L.push('Qaimə adı: '+qName(s));L.push('-'.repeat(30))}s.items.forEach(i=>L.push(i.n,i.lit?'  '+fq(i.lit)+' L = '+m(i.q*i.p):'  '+i.q+' x '+m(i.p)+' = '+m(i.q*i.p)))}
+  if(s.svc){svGroups(s).forEach(([lb,G])=>{L.push(lb.toUpperCase()+':');G.forEach(i=>isOwn(i)?L.push('  '+ownN(i)+(ownN(i)!=='Müştəri özü gətirib'?' (müştəri özü gətirib)':'')+'  +'):L.push('  '+i.n,rcOp(i)?'    '+fq(i.lit)+' L ('+fq(i.vol)+' L-likdən) x '+m(i.p/i.vol)+'/L = '+m(i.q*i.p):'    '+r2(i.q)+' x '+m(i.p)+' = '+m(i.q*i.p)))});const lb=s.items.filter(isLab).reduce((a,i)=>a+i.p*i.q,0);if(lb>0)L.push('İŞÇİLİK: '+m(lb))}
+  else{if(qName(s)){L.push('Qaimə adı: '+qName(s));L.push('-'.repeat(30))}s.items.forEach(i=>L.push(i.n,rcOp(i)?'  '+fq(i.lit)+' L ('+fq(i.vol)+' L-likdən) x '+m(i.p/i.vol)+'/L = '+m(i.q*i.p):'  '+r2(i.q)+' x '+m(i.p)+' = '+m(i.q*i.p)))}
   L.push('-'.repeat(30),'Cəm: '+m(s.sub));if(s.dm)L.push('Endirim: '+m(s.dm));else if(s.d)L.push('Endirim: '+s.d+'%');
   L.push('CƏMİ: '+m(s.total),'Ödəniş: '+payL(s));if(s.pay==='nisye'&&s.nis)L.push('Nisyə: '+s.nis.n+(s.nis.ph?' · '+s.nis.ph:''));L.push('','Təşəkkür edirik!');return L.join('\n');
 }
@@ -3281,6 +3283,6 @@ render();
 if(BARKOD||QAIME||CAP)window.BCX={m,uid,esc,toast,r2,pn,avail,save,findP,add,grid,rGrid,rPick,rPkAdd,rPkClose,sPick,sPkAdd,rUI,cartUI,show,pEdOpen,vcSay,vcStop,vcOpen,vwIm,get P(){return P},get cart(){return cart},get curView(){return curView},get slMode(){return slMode},get swL(){return swL},get editId(){return editId},get rPkId(){return rPkId},get sPkId(){return sPkId},get vcS(){return vcS},get rr(){return rr},showRc,get S(){return S},get X(){return X},get vcR(){return vcR},set vcR(v){vcR=v}};
 }
 </script>
-<script>if(CAP)document.write('<script src="cap/cap.js?v=6"><\/script>');if(QAIME)document.write('<script src="qaime/p.js?v=1"><\/script><script src="qaime/ui.js?v=2"><\/script>');if(BARKOD){document.getElementById('nBL').hidden=false;document.write('<script src="bar/bar.js?v=3"><\/script>')}</script>
+<script>if(CAP)document.write('<script src="cap/cap.js?v=7"><\/script>');if(QAIME)document.write('<script src="qaime/p.js?v=1"><\/script><script src="qaime/ui.js?v=2"><\/script>');if(BARKOD){document.getElementById('nBL').hidden=false;document.write('<script src="bar/bar.js?v=3"><\/script>')}</script>
 </body>
 </html>
