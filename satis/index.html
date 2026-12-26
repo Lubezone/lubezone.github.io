@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <script>document.documentElement.className="boot"</script><style>.boot,.boot body{background:#00463c!important}.boot header,.boot main{visibility:hidden}</style>
 <script>/* iki bölmə: 'yd' = Yağ dəyişmə (əsas baza), 'eh' = Ehtiyat hissələri (ayrıca baza: eh_*). BOLME=false edilsə, seçim yox olur, proqram əvvəlki kimi işləyir; eh_* məlumatı bazada qalır */
-const BOLME=true,BARKOD=true,QAIME=true;/* QAIME=false: qaimə oxuma (qaime/) söndürülür; BARKOD=false: barkod skaneri (bar/bar.js) söndürülür */window.lzBol='';try{window.lzBol=BOLME?sessionStorage.getItem('lzBol')||'':'yd'}catch(e){}if(BOLME&&!window.lzBol&&/^#(yazilma|musteri)$/.test(location.hash))window.lzBol='yd';window.EH=window.lzBol==='eh';if(window.EH)document.documentElement.classList.add('eh');if(!BOLME)document.documentElement.classList.add('nobl')</script><script src="fb.js?v=58"></script>
+const BOLME=true,BARKOD=true,QAIME=true,CAP=false;/* CAP=false: printer (cap/cap.js) söndürülür; QAIME=false: qaimə oxuma (qaime/) söndürülür; BARKOD=false: barkod skaneri (bar/bar.js) söndürülür */window.lzBol='';try{window.lzBol=BOLME?sessionStorage.getItem('lzBol')||'':'yd'}catch(e){}if(BOLME&&!window.lzBol&&/^#(yazilma|musteri)$/.test(location.hash))window.lzBol='yd';window.EH=window.lzBol==='eh';if(window.EH)document.documentElement.classList.add('eh');if(!BOLME)document.documentElement.classList.add('nobl')</script><script src="fb.js?v=58"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lubezone satış proqramı</title>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/inter-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -108,7 +108,7 @@ td.num,th.num{text-align:end}
 :root[data-theme=dark] .hb i{background:var(--lime)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) .hb i{background:var(--lime)}}
 .dlg{position:fixed;inset:0;background:#0008;display:none;place-items:center;padding:16px;z-index:55}
-.dlg.on{display:grid}
+.dlg.on{display:grid}html:not(.capok) #ptb .capb{display:none}
 .pkplus{flex:none!important;width:var(--pkh,32px)!important;height:var(--pkh,32px)!important;min-height:0!important;padding:0!important;border-radius:50%!important;background:light-dark(#f3f5f4,#2a2f2d)!important;color:light-dark(#3c4a45,#dfe6e3)!important;border:1.5px solid var(--line)!important;box-shadow:none!important;font-size:20px!important;font-weight:400!important;line-height:1!important;display:grid!important;place-items:center}.pkplus.on{background:light-dark(#fbeceb,#3a2523)!important;color:light-dark(#b3261e,#f2b8b5)!important}
 .pkn{display:grid;gap:8px;margin-top:10px}.pkn button{display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:start;min-height:48px;padding:0 16px;font-size:17px;font-weight:700;border-radius:12px}.pkn button small{font-size:13px;font-weight:600;color:var(--mut)}.pkn button:hover{border-color:var(--g)}
 .box{background:var(--bg);border-radius:16px;padding:20px;width:min(420px,100%);max-height:90vh;overflow:auto}
@@ -469,17 +469,17 @@ input[type=number][step="0.01"]{appearance:textfield;-moz-appearance:textfield}i
 #v-rec #rf input{min-height:36px;height:36px;font-size:15px;padding:0 10px}#v-rec #rRows .rl input{min-height:30px;height:30px;padding:0 3px;font-size:14px}
 #v-rec #rf .tot{display:contents}#v-rec #rf .tot>.row{margin:0;gap:10px}#v-rec #rf .tot>.row:nth-of-type(1){grid-area:tt;font-size:21px}#v-rec #rf .tot>.row:nth-of-type(2){grid-area:pd}#v-rec #rf .tot>.row:nth-of-type(3){grid-area:db;justify-content:flex-start;font-size:14px;line-height:1.2}#v-rec #rf #rDebt{white-space:nowrap;font-size:16px}#v-rec #rf #rDebtL{white-space:normal!important;min-width:0;flex:0 1 auto;font-size:13px}#v-rec #rf .tot>.row{min-width:0;flex-wrap:nowrap}#v-rec #rf .tot>label{grid-area:nt;margin:0;display:flex;align-items:center;gap:8px}#v-rec #rf #rPaid{width:92px!important}#v-rec #rf #rAll{min-height:36px!important;height:36px;font-size:14px;padding:0 10px}
 #v-rec #rf #rGo{grid-area:go;min-height:44px!important;font-size:17px!important}
-#v-sale.m-new{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#v-sale:is(.m-new,.m-ext){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 #v-sale .sltabs button{min-height:38px;font-size:15px;padding:0 14px}
-#v-sale.m-new .slnew>.bar{margin-top:0!important}
-#v-sale.m-new aside.cart{margin-top:0;display:grid;grid-template-columns:auto minmax(120px,1fr) minmax(200px,38%);grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto;grid-template-areas:"eb eb eb" "hd hd hd" "ln ln ln" "cu cu s1" "ua us s2" "un un s3" "py py py";column-gap:12px;row-gap:6px;align-items:center;max-height:var(--slh,none);padding:10px 14px}
-#v-sale.m-new .cart>.edb{grid-area:eb}#v-sale.m-new .cart>.row{grid-area:hd}#v-sale.m-new .cart h2{margin:0}#v-sale.m-new .cart #clr{min-height:28px}#v-sale.m-new #lines>.empty{padding:16px 0}
-#v-sale.m-new #lines{grid-area:ln;overflow-y:auto;overscroll-behavior:contain;align-self:stretch;min-height:0;padding-right:6px;border-bottom:1px solid var(--line)}
-#v-sale.m-new .cust{grid-area:cu;display:flex;align-items:center;gap:10px;margin:0;border:0;padding:0}#v-sale.m-new .cust>label{margin:0;white-space:nowrap}#v-sale.m-new .cust>div{flex:1}#v-sale.m-new .cust>small,#v-sale.m-new .upw>small{display:none!important}
-#v-sale.m-new .tot,#v-sale.m-new .upw{display:contents}
-#v-sale.m-new .tot>.row:nth-of-type(1){grid-area:s1}#v-sale.m-new .tot>.row:nth-of-type(2){grid-area:s2}#v-sale.m-new .tot>.row.big{grid-area:s3}
-#v-sale.m-new .upw>.row:first-child{grid-area:ua;gap:8px}#v-sale.m-new .upw>.row:first-child .disc input{width:84px!important}#v-sale.m-new .upw>select{grid-area:us}#v-sale.m-new .upw>#uNetR{grid-area:un;justify-content:flex-start;gap:10px}
-#v-sale.m-new .pay{grid-area:py;grid-template-columns:repeat(4,1fr);margin:2px 0 0}#v-sale.m-new .pay #umk{grid-column:auto}#v-sale.m-new .pay button{min-height:44px}
+#v-sale:is(.m-new,.m-ext) .slnew>.bar{margin-top:0!important}#v-sale.m-ext #extD{margin-top:0}
+#v-sale:is(.m-new,.m-ext) aside.cart{margin-top:0;display:grid;grid-template-columns:auto minmax(120px,1fr) minmax(200px,38%);grid-template-rows:auto auto minmax(0,1fr) auto auto auto auto;grid-template-areas:"eb eb eb" "hd hd hd" "ln ln ln" "cu cu s1" "ua us s2" "un un s3" "py py py";column-gap:12px;row-gap:6px;align-items:center;max-height:var(--slh,none);padding:10px 14px}
+#v-sale:is(.m-new,.m-ext) .cart>.edb{grid-area:eb}#v-sale:is(.m-new,.m-ext) .cart>.row{grid-area:hd}#v-sale:is(.m-new,.m-ext) .cart h2{margin:0}#v-sale:is(.m-new,.m-ext) .cart #clr{min-height:28px}#v-sale:is(.m-new,.m-ext) #lines>.empty{padding:16px 0}
+#v-sale:is(.m-new,.m-ext) #lines{grid-area:ln;overflow-y:auto;overscroll-behavior:contain;align-self:stretch;min-height:0;padding-right:6px;border-bottom:1px solid var(--line)}
+#v-sale:is(.m-new,.m-ext) .cust{grid-area:cu;display:flex;align-items:center;gap:10px;margin:0;border:0;padding:0}#v-sale:is(.m-new,.m-ext) .cust>label{margin:0;white-space:nowrap}#v-sale:is(.m-new,.m-ext) .cust>div{flex:1}#v-sale:is(.m-new,.m-ext) .cust>small,#v-sale:is(.m-new,.m-ext) .upw>small{display:none!important}
+#v-sale:is(.m-new,.m-ext) .tot,#v-sale:is(.m-new,.m-ext) .upw{display:contents}
+#v-sale:is(.m-new,.m-ext) .tot>.row:nth-of-type(1){grid-area:s1}#v-sale:is(.m-new,.m-ext) .tot>.row:nth-of-type(2){grid-area:s2}#v-sale:is(.m-new,.m-ext) .tot>.row.big{grid-area:s3}
+#v-sale:is(.m-new,.m-ext) .upw>.row:first-child{grid-area:ua;gap:8px}#v-sale:is(.m-new,.m-ext) .upw>.row:first-child .disc input{width:84px!important}#v-sale:is(.m-new,.m-ext) .upw>select{grid-area:us}#v-sale:is(.m-new,.m-ext) .upw>#uNetR{grid-area:un;justify-content:flex-start;gap:10px}
+#v-sale:is(.m-new,.m-ext) .pay{grid-area:py;grid-template-columns:repeat(4,1fr);margin:2px 0 0}#v-sale:is(.m-new,.m-ext) .pay #umk{grid-column:auto}#v-sale:is(.m-new,.m-ext) .pay button{min-height:44px}
 #v-sale .pll{display:none}#v-sale .pls{display:inline}
 #v-sale #grid>*{flex-wrap:wrap;white-space:normal}#v-sale #grid>*>*{min-width:0;white-space:normal}
 #v-sale .li{padding:5px 0}#v-sale .li label.pl{margin:2px 8px 0 0;white-space:nowrap}#v-sale .li label.pl input{width:76px;min-height:32px;height:32px}
@@ -547,7 +547,7 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 403 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 404 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -1310,7 +1310,7 @@ function prodUI(){
     if(!sel)return row;
     const pr=p.cost!=null?r2(p.p-p.cost):null;
     return row+`<tr class="det"><td colspan="10" data-l=""><div class="pdet">
-      <div class="pdh"><h3>${esc(p.n)}</h3><span class="pdb"><button type="button" class="an" data-an="${esc(id)}" style="display:inline-flex">Oxşar mal${an?' ('+an+')':''}</button><button type="button" class="an pdx" data-pdx aria-label="Bağla" title="Bağla">✕</button></span></div>
+      <div class="pdh"><h3>${esc(p.n)}</h3><span class="pdb">${CAP?`<button type="button" class="an capb" data-cap="${esc(id)}">Etiket</button>`:''}<button type="button" class="an" data-an="${esc(id)}" style="display:inline-flex">Oxşar mal${an?' ('+an+')':''}</button><button type="button" class="an pdx" data-pdx aria-label="Bağla" title="Bağla">✕</button></span></div>
       <div class="pdg">
         <div><span>Brend</span><b>${esc(p.br||'—')}</b></div>
         <div><span>Kateqoriya</span><b>${esc(p.c||'—')}</b></div>
@@ -3278,9 +3278,9 @@ render();
   }catch(e){lkReady=true;lockChk()}
 })();
 /* bar/bar.js və qaime/ui.js üçün */
-if(BARKOD||QAIME)window.BCX={m,uid,esc,toast,r2,pn,avail,save,findP,add,grid,rGrid,rPick,rPkAdd,rPkClose,sPick,sPkAdd,rUI,cartUI,show,pEdOpen,vcSay,vcStop,vcOpen,vwIm,get P(){return P},get cart(){return cart},get curView(){return curView},get slMode(){return slMode},get swL(){return swL},get editId(){return editId},get rPkId(){return rPkId},get sPkId(){return sPkId},get vcS(){return vcS},get rr(){return rr},get S(){return S},get X(){return X},get vcR(){return vcR},set vcR(v){vcR=v}};
+if(BARKOD||QAIME||CAP)window.BCX={m,uid,esc,toast,r2,pn,avail,save,findP,add,grid,rGrid,rPick,rPkAdd,rPkClose,sPick,sPkAdd,rUI,cartUI,show,pEdOpen,vcSay,vcStop,vcOpen,vwIm,get P(){return P},get cart(){return cart},get curView(){return curView},get slMode(){return slMode},get swL(){return swL},get editId(){return editId},get rPkId(){return rPkId},get sPkId(){return sPkId},get vcS(){return vcS},get rr(){return rr},get S(){return S},get X(){return X},get vcR(){return vcR},set vcR(v){vcR=v}};
 }
 </script>
-<script>if(QAIME)document.write('<script src="qaime/p.js?v=1"><\/script><script src="qaime/ui.js?v=2"><\/script>');if(BARKOD){document.getElementById('nBL').hidden=false;document.write('<script src="bar/bar.js?v=3"><\/script>')}</script>
+<script>if(CAP)document.write('<script src="cap/cap.js?v=1"><\/script>');if(QAIME)document.write('<script src="qaime/p.js?v=1"><\/script><script src="qaime/ui.js?v=2"><\/script>');if(BARKOD){document.getElementById('nBL').hidden=false;document.write('<script src="bar/bar.js?v=3"><\/script>')}</script>
 </body>
 </html>
