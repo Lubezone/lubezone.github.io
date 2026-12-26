@@ -547,7 +547,7 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 417 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 418 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -1856,22 +1856,16 @@ function svcHist(){
 function svcReset(){bonOn=false;SW=null;svAn=null;xAn=null;editSvc=null;cpSrc=null;svcMode();$('sf').reset();usNUI();delete $('vPk').dataset.ed;delete $('vNu').dataset.ed;ex=[];xF='';xOpen=false;xUI();GH=[];ghUI();SL=slInit();svOpen.clear();Object.keys(svF).forEach(k=>delete svF[k]);sRowsUI();$('vLab').value=0;delete $('vNx').dataset.ed;$('vHist').hidden=true;svcTot()}
 async function svcPay(type){
   const plate=plN($('vPl').value).toUpperCase();if(!plate){$('vPl').focus();return toast('Maşının nömrəsini yazın')}
-  if(!(editSvc&&S[editSvc])){const ms=[['vKm','yürüş',$('vKm').value],['vPh','müştərinin telefonu',duePh($('vPh').value)]].filter(x=>!x[2]),w=plate+ms.map(x=>x[0]);
-    ['vKm','vPh'].forEach(i=>$(i).classList.toggle('need',ms.some(x=>x[0]===i)));
-    if(ms.length&&svcPay.w!==w){svcPay.w=w;$(ms[0][0]).focus();toast('Yazılmayıb: '+ms.map(x=>x[1]).join(', ')+'. Yazın. Yoxdursa, bir də "Yadda saxla" basın.');clearTimeout(toast.h);toast.h=setTimeout(()=>$('toast').classList.remove('on'),5000);return}
-    svcPay.w='';['vKm','vPh'].forEach(i=>$(i).classList.remove('need'))}
+  /* nömrədən başqa heç bir xana məcburi deyil: boş qalan boş da yadda saxlanır (sahibin istəyi, 26.12) */
   const old=editSvc&&S[editSvc],oq={};if(old)old.items.forEach(i=>{if(i.id)oq[i.id]=(oq[i.id]||0)+iq(i)});
   const items=[],fc=id=>{const p=P[id];return p&&p.cost!=null?+p.cost:null};
   for(const l of SL){const id=l.pid;if(!id)continue;const p=P[id];if(!p)continue;
-    if(l.lit!=null&&!(+l.vol>0)){l.vol=volOf(p)||1;litSync(l)}const q=+l.q||0;
-    if(q<=0)return toast(p.n+(l.lit!=null?': neçə litr töküldüyünü yazın':': sayını seçin'));
+    if(l.lit!=null&&!(+l.vol>0)){l.vol=volOf(p)||1;litSync(l)}const q=Math.max(0,+l.q||0);
     const it={id,k:l.k,n:p.n,p:+l.p||0,q,c:editCost(id,q,old&&old.items,()=>fc(id))};if(l.lit!=null){it.lit=+l.lit;it.vol=+l.vol}items.push(it)}
-  for(const x of ex){if(!x.pid)continue;const p=P[x.pid];if(!p)continue;if(x.lit!=null&&!(+x.vol>0))x.vol=volOf(p)||1;if(x.lit!=null)litSync(x);const q=+x.q||0;
-    if(q<=0)return toast(p.n+(x.lit!=null?': neçə litr satıldığını yazın':': miqdarı yazın'));
+  for(const x of ex){if(!x.pid)continue;const p=P[x.pid];if(!p)continue;if(x.lit!=null&&!(+x.vol>0))x.vol=volOf(p)||1;if(x.lit!=null)litSync(x);const q=Math.max(0,+x.q||0);
     const it={id:x.pid,k:'x',n:p.n,p:+x.p||0,q,c:editCost(x.pid,q,old&&old.items,()=>fc(x.pid))};if(x.lit!=null){it.lit=+x.lit;it.vol=+x.vol}items.push(it)}
   for(const g of GH){if(!(+g.q>0))continue;const it={...g,p:+g.p||0,q:+g.q};items.push(it)}
   const lab=+$('vLab').value||0;if(lab>0)items.push({id:null,n:'İşçilik',p:lab,q:1});
-  if(!items.length)return toast('Heç bir məhsul seçilməyib');
   {const o=svOrd(items);items.length=0;items.push(...o)}
   const sub=Math.round(items.reduce((a,i)=>a+i.p*i.q,0)*100)/100,dm=r2(Math.min(Math.max(0,+$('vDisc').value||0),sub)),total=r2(sub-dm);
   const sale={t:old?old.t:Date.now(),items,sub,d:0,dm,total,pay:type,ns:true,svc:{plate,car:getCar(),mk:$('vMk').value.trim(),md:$('vMd').value.trim(),yr:$('vYr').value?+$('vYr').value:null,vin:vinN($('vVin').value),km:$('vKm').value?+$('vKm').value:null,next:$('vNx').value?+$('vNx').value:null,ku:$('vKu').value==='mi'?'mi':null,ko:$('vKo').value||null,nko:$('vNo').value||null,nu:$('vNu').value==='mi'?'mi':'km',cn:$('vCn').value.trim(),ph:$('vPh').value.trim(),usta:X.masters[$('vUs').value]?$('vUs').value:null,ustaN:X.masters[$('vUs').value]?X.masters[$('vUs').value].n:$('vUs').value==='_'?$('vUsN').value.trim():'',park:X.parks[$('vPk').value]?$('vPk').value:'',note:$('vNote').value.trim()}};
@@ -1886,7 +1880,7 @@ async function svcPay(type){
   await save('sales',sid,sale);if(old&&old.imp){const ids=[...hDel(),editSvc];delete S[editSvc];await save('cfg','hdel',{ids})}
   for(const [id,d] of Object.entries(dq)){const p=P[id];if(p&&d)await save('products',id,{...p,s:Math.max(0,r3(p.s+d))})}
   if(old&&svSold(S[sid]))await svSell(sid,true);
-  svcReset();svTab=old?svBack:'';svBack='';if(old){cvOpen=sid;tcOpen=sid}render();if(old)toast('Dəyişiklik yadda saxlandı');else showRc(sale);
+  svcReset();svTab=old?svBack:'';svBack='';if(old){cvOpen=sid;tcOpen=sid}render();if(old)toast('Dəyişiklik yadda saxlandı');else if(items.length)showRc(sale);else toast(plate+' yadda saxlandı');
 }
 function ghIn(e){const a=e.target;let i;
   if((i=a.dataset.ghq)!=null)GH[+i].q=Math.max(0,+a.value||0);else if((i=a.dataset.ghp)!=null)GH[+i].p=Math.max(0,+a.value||0);
@@ -2166,7 +2160,7 @@ function svcEdit(id){
   const rest=[];let lab=0;
   s.items.forEach(i=>{if(!i.id){if(i.n==='İşçilik')lab+=i.p*i.q;else if(i.n)ghTake(i);return}
     const p=P[i.id],ik=itK(i),slot=SV.find(([k])=>k===ik);
-    if(slot&&p){const k=slot[0],e=SL.find(l=>l.k===k&&l.pid===i.id);if(e){e.q=r2((+e.q||0)+(+i.q||0));e.lit=null}else SL.push(i.lit?{k,pid:i.id,q:i.q,p:i.p,lit:i.lit,vol:i.vol}:{k,pid:i.id,q:i.q,p:i.p})}
+    if(slot&&p){const k=slot[0],e=SL.find(l=>l.k===k&&l.pid===i.id);if(e){e.q=r2((+e.q||0)+(+i.q||0));e.lit=null}else SL.push(i.lit!=null?{k,pid:i.id,q:i.q,p:i.p,lit:i.lit||'',vol:i.vol}:{k,pid:i.id,q:i.q,p:i.p})}
     else if(p)rest.push(exOf(i)||{pid:i.id,q:i.q,p:i.p});else ghTake(i)});
   ex=rest;xUI();ghUI();sRowsUI();$('vLab').value=r2(lab);$('vDisc').value=+s.dm||0;svcMode();svcTot();
   show('svc');svBack=(svTab==='car'||svTab==='date')?svTab:svBack;svTab='new';todayUI();$('sp-new').scrollIntoView({behavior:'smooth'});
@@ -2188,7 +2182,7 @@ async function svSell(sid,quiet){const s=n5s(S[sid]);if(!s||!s.svc)return;
   await save('sales',id,sale);
   for(const [pid,dd] of Object.entries(dq)){const p=P[pid];if(p&&dd)await save('products',pid,{...p,s:Math.round(((+p.s||0)+dd)*1000)/1000})}
   if(s.sold!==id)await save('sales',sid,{...S[sid],sold:id});
-  if(!quiet){if([cvOpen,tcOpen,tdOpen].includes(sid))closeCards();render();toast('Satışa vuruldu: № '+sale.no+' · '+m(total))}
+  if(!quiet){if([cvOpen,tcOpen,tdOpen].includes(sid))closeCards();render();{const z=s.items.filter(i=>i.id&&!(+i.q>0)).map(i=>i.n);toast('Satışa vuruldu: № '+sale.no+' · '+m(total)+(z.length?' · sayı yazılmayan mal düşmədi: '+z.join(', '):''))}}
 }
 async function svUnsell(sid,quiet){const s=S[sid],ls=svSold(s);
   if(ls){for(const i of ls.items){const p=i.id&&P[i.id];if(p)await save('products',i.id,{...p,s:Math.round(((+p.s||0)+iq(i))*1000)/1000})}await del('sales',s.sold)}
