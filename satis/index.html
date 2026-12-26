@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <script>document.documentElement.className="boot"</script><style>.boot,.boot body{background:#00463c!important}.boot header,.boot main{visibility:hidden}</style>
 <script>/* iki bölmə: 'yd' = Yağ dəyişmə (əsas baza), 'eh' = Ehtiyat hissələri (ayrıca baza: eh_*). BOLME=false edilsə, seçim yox olur, proqram əvvəlki kimi işləyir; eh_* məlumatı bazada qalır */
-const BOLME=true,BARKOD=true,QAIME=true,CAP=true,ETIKET=false;/* ETIKET=true: məhsul kartında mal etiketi düyməsi; CAP=false: printer (cap/cap.js) söndürülür; QAIME=false: qaimə oxuma (qaime/) söndürülür; BARKOD=false: barkod skaneri (bar/bar.js) söndürülür */window.lzBol='';try{window.lzBol=BOLME?sessionStorage.getItem('lzBol')||'':'yd'}catch(e){}if(BOLME&&!window.lzBol&&/^#(yazilma|musteri)$/.test(location.hash))window.lzBol='yd';window.EH=window.lzBol==='eh';if(window.EH)document.documentElement.classList.add('eh');if(!BOLME)document.documentElement.classList.add('nobl')</script><script src="fb.js?v=58"></script>
+const BOLME=true,BARKOD=true,QAIME=true,CAP=true,ETIKET=false;/* ETIKET=true: məhsul kartında mal etiketi düyməsi; CAP=false: printer (cap/cap.js) söndürülür; QAIME=false: qaimə oxuma (qaime/) söndürülür; BARKOD=false: barkod skaneri (bar/bar.js) söndürülür */window.lzBol='';try{window.lzBol=BOLME?sessionStorage.getItem('lzBol')||'':'yd'}catch(e){}if(BOLME&&!window.lzBol&&/^#(yazilma|musteri)$/.test(location.hash))window.lzBol='yd';window.EH=window.lzBol==='eh';if(window.EH)document.documentElement.classList.add('eh');if(!BOLME)document.documentElement.classList.add('nobl')</script><script src="fb.js?v=59"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lubezone satış proqramı</title>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/inter-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -682,7 +682,7 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 434 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 435 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -1138,10 +1138,10 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
   <div class="scroll"><table><thead><tr><th>Brend</th><th>Məhsul</th><th>Ortaq OEM</th><th class="num">Qalıq</th><th class="num">Qiymət</th><th></th></tr></thead><tbody id="anB"></tbody></table></div>
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button class="pri" id="anOk">Bağla</button></div>
 </div></div>
-<input type="file" id="bkFile" accept=".xlsx" hidden>
+<input type="file" id="bkFile" accept=".xlsx,.zip" hidden>
 <div class="dlg" id="secD" role="dialog" aria-modal="true" aria-labelledby="secH"><div class="box" style="width:min(400px,100%)">
   <h3 id="secH" style="margin-top:0">🛡️ Təhlükəsizlik</h3><p class="note" id="secT"></p>
-  <div style="display:grid;gap:8px;margin-top:8px"><button type="button" class="pri" id="bkB">💾 Ehtiyat nüsxə yüklə</button><button type="button" id="bkR">♻️ Nüsxədən bərpa et</button><button type="button" id="spwB">🔒 Təhlükəsizlik parolu</button><button type="button" id="pwB">🔒 Giriş parolu</button><button type="button" id="rpwB">🔒 Hesabat parolu</button></div>
+  <div style="display:grid;gap:8px;margin-top:8px"><button type="button" class="pri" id="bkB">💾 Ehtiyat nüsxə yüklə</button><button type="button" id="bkPB">🖼️ Şəkillərin nüsxəsini yüklə</button><button type="button" id="bkR">♻️ Nüsxədən bərpa et</button><button type="button" id="spwB">🔒 Təhlükəsizlik parolu</button><button type="button" id="pwB">🔒 Giriş parolu</button><button type="button" id="rpwB">🔒 Hesabat parolu</button></div>
   <div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" id="secX">Bağla</button></div>
 </div></div>
 <div class="dlg" id="ciD" role="dialog" aria-modal="true" aria-labelledby="ciH"><div class="box" style="width:min(520px,100%)">
@@ -3306,7 +3306,7 @@ function bkSheet(rows,wd){let x='<?xml version="1.0" encoding="UTF-8" standalone
   return x+'</sheetData></worksheet>'}
 const bkCRC=(()=>{const T=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;T[n]=c>>>0}return b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=T[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}})();
 function bkZip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
-  files.forEach(([name,txt])=>{const nb=enc.encode(name),db=enc.encode(txt),crc=bkCRC(db),h=new DataView(new ArrayBuffer(30));
+  files.forEach(([name,txt])=>{const nb=enc.encode(name),db=typeof txt==='string'?enc.encode(txt):txt,crc=bkCRC(db),h=new DataView(new ArrayBuffer(30));
     h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint32(14,crc,true);h.setUint32(18,db.length,true);h.setUint32(22,db.length,true);h.setUint16(26,nb.length,true);
     parts.push(new Uint8Array(h.buffer),nb,db);const c=new DataView(new ArrayBuffer(46));
     c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,db.length,true);c.setUint32(24,db.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
@@ -3323,7 +3323,14 @@ function bkXlsx(sheets){/* sheets: [{n,rows,wd,hid}] */
   sheets.forEach((s,i)=>files.push([`xl/worksheets/sheet${i+1}.xml`,bkSheet(s.rows,s.wd)]));return bkZip(files)}
 const bkD=t=>{if(!t)return'';const d=new Date(t),p=n=>String(n).padStart(2,'0');return`${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()} ${p(d.getHours())}:${p(d.getMinutes())}`};
 const bkN=v=>v==null||v===''||isNaN(+v)?'':r2(+v);
-function bkBuild(){const R=bkRaw(),now=Date.now(),SUN=id=>(X.suppliers[id]||{}).n||'',sh=[];
+/* proqramın öz kodu (dizayn) nüsxənin içində: gzip + base64, gizli _proqram vərəqi */
+const BKF=['index.html','fb.js','js/h2i.js','cap/cap.js','bar/bar.js','bar/zx.js','qaime/ui.js','qaime/p.js','qaime/q.js','qaime/xl.js','vin/w.js','bot.json','../app/index.html','../app/app.js','../app/app.css','../app/config.js','../app/uygun.js','../app/spec.json','../app/privacy.html','../app/hesabi-sil.html','../app/logo.svg'];
+const u8b=u=>{let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode(...u.subarray(i,i+8192));return btoa(s)};
+const b8u=b=>Uint8Array.from(atob(b),c=>c.charCodeAt(0));
+async function bkCode(){const o={};await Promise.all(BKF.map(async p=>{const r=await fetch(p);if(!r.ok)throw 0;o[p.startsWith('../')?p.slice(3):'satis/'+p]=await r.text()}));
+  return u8b(new Uint8Array(await new Response(new Blob([JSON.stringify(o)]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer()))}
+const bkChunk=js=>{const ch=[];for(let i=0;i<js.length;){let e=Math.min(i+30000,js.length);const c=js.charCodeAt(e-1);if(e<js.length&&c>=0xD800&&c<=0xDBFF)e--;ch.push(js.slice(i,e));i=e}return ch};
+function bkBuild(XT,CODE){const R=bkRaw(),now=Date.now(),SUN=id=>(X.suppliers[id]||{}).n||'',sh=[];
   const PR=Object.entries(P).sort((a,b)=>String(a[1].n).localeCompare(String(b[1].n)));let stC=0,stP=0;
   sh.push({n:'Məhsullar',wd:[10,44,18,14,14,16,12,30,10,10,12,14],rows:[['Kod','Məhsul','Kateqoriya','Brend','Avto marka','Barkod',EH?'Rəf':'Daxili kod','OEM','Qalıq','Maya','Satış qiyməti','Qalıq (maya ilə)'],
     ...PR.map(([id,p])=>{const s=+p.s||0,c=+p.cost||0;stC+=s*c;stP+=s*(+p.p||0);return[id,p.n||'',p.c||'',p.br||'',p.am||'',p.b||'',EH?p.rf||'':p.k||'',p.oem||'',r2(s),bkN(p.cost),bkN(p.p),r2(s*c)]})]});
@@ -3357,10 +3364,14 @@ function bkBuild(){const R=bkRaw(),now=Date.now(),SUN=id=>(X.suppliers[id]||{}).
   sh.unshift({n:'Xülasə',wd:[34,22],rows:[['Lubezone ehtiyat nüsxəsi',EH?'Ehtiyat hissələri':'Yağ dəyişmə'],['Yaradılıb',bkD(now)],['Proqram',ver],['',''],
     ['Məhsul sayı',PR.length],['Mal qalığı (maya ilə), ₼',r2(stC)],['Mal qalığı (satış qiyməti ilə), ₼',r2(stP)],['Satış sayı',sales.length],['Servis sayı',svcs.length],['Məhsul qəbulu qaiməsi',PU.length],
     ['Təchizatçı sayı',SU.length],['Təchizatçılara borc, ₼',r2(sd)],['Nisyə borcu (müştərilər), ₼',r2(nd)],['',''],
-    ['Bərpa üçün: ⋯ menyusu → ♻️ Ehtiyat nüsxədən bərpa et',''],['Gizli "_berpa" vərəqini dəyişməyin və silməyin.','']]});
+    ['Bərpa üçün: ⋯ menyusu → ♻️ Ehtiyat nüsxədən bərpa et',''],['Gizli "_berpa" və "_proqram" vərəqlərini dəyişməyin və silməyin.',''],['',''],['Müştəri tətbiqi (müştərilər, yazılmalar)',XT?'var':EH?'yağ bölməsinin nüsxəsindədir':'YOXDUR'],['Ehtiyat hissələri bölməsi',EH?'bu fayldır':XT?'var':'YOXDUR'],['Proqramın kodu (görünüşü)',CODE?'var':'YOXDUR'],['Şəkillər','ayrıca fayldadır: Lubezone-sekiller-….zip']]});
+  if(XT){const MU=XT.c.musteri||{},st={tesdiq:'Təsdiqlənib',gozleyir:'Gözləyir',redd:'Bağlanıb'};
+    sh.push({n:'Tətbiq müştəriləri',wd:[26,18,34,14,17],rows:[['Ad','Telefon','E-poçt','Vəziyyət','Tarix'],...Object.values(MU).map(m=>[m.ad||'',m.ph||'',m.email||'',st[m.st]||m.st||'',bkD(+m.t||0)])]});
+    sh.push({n:'Yazılmalar',wd:[17,26,18,14,40],rows:[['Vaxt','Ad','Telefon','Nömrə','İş'],...Object.values(XT.c.yazilma||{}).sort((a,b)=>a.t-b.t).map(y=>[bkD(+y.t||0),y.ad||'',y.ph||'',y.pl||'',y.is||''])]})}
   /* gizli bərpa vərəqi */
-  const js=JSON.stringify({v:BKV,t:now,ver,b:EH?'eh':'yd',data:R}),ch=[];for(let i=0;i<js.length;){let e=Math.min(i+30000,js.length);const c=js.charCodeAt(e-1);if(e<js.length&&c>=0xD800&&c<=0xDBFF)e--;ch.push(js.slice(i,e));i=e}
+  const ch=bkChunk(JSON.stringify({v:BKV,t:now,ver,b:EH?'eh':'yd',data:R,...(XT?{ex:XT}:{})}));
   sh.push({n:'_berpa',hid:true,rows:[[BKV],[String(ch.length)],...ch.map(c=>[c])]});
+  if(CODE){const cc=bkChunk(CODE);sh.push({n:'_proqram',hid:true,rows:[['gzip+base64: {fayl: mətn}'],[String(cc.length)],...cc.map(c=>[c])]})}
   return bkXlsx(sh)}
 const bkName=x=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return`Lubezone-${EH?'EHTIYAT-HISSELERI-nusxe':'ehtiyat'}-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}_${p(d.getHours())}-${p(d.getMinutes())}${x||''}.xlsx`};
 let bkDL=null;
@@ -3369,8 +3380,31 @@ async function bkSave(x){
   if(!bkReady()){toast('Məlumat hələ yüklənir, bir az sonra yenidən yoxlayın');return false}
   if(!bkDL&&window.claude&&claude.use)bkDL=await claude.use('downloads');
   if(!bkDL){toast('Bu cihazda fayl yükləmək mümkün deyil');return false}
-  try{await bkDL.save({filename:bkName(x),data:bkBuild()});try{localStorage.setItem(BKL,String(Date.now()))}catch(e){}bkPrUI();toast('Ehtiyat nüsxə yükləndi');return true}
+  toast('Ehtiyat nüsxə hazırlanır…');let XT=null,CODE=null;
+  if(window.lzBk&&!EH)try{XT=await lzBk.extra()}catch(e){console.error('[nusxe]',e)}
+  try{CODE=await bkCode()}catch(e){console.error('[nusxe kod]',e)}
+  try{await bkDL.save({filename:bkName(x),data:bkBuild(XT,CODE)});try{localStorage.setItem(BKL,String(Date.now()))}catch(e){}bkPrUI();toast(XT||EH||!window.lzBk?'Ehtiyat nüsxə yükləndi':'Nüsxə yükləndi, amma tətbiq müştəriləri alınmadı. İnterneti yoxlayıb yenidən yükləyin');
+    if(!x&&window.lzBk&&!EH&&!lzBk.nat)bkPics(false);return true}
   catch(e){const c=e&&e.code;toast(c==='declined'?'Yükləmə ləğv edildi':c==='host_unavailable'?'Bu tətbiqdə fayl yüklənmir — brauzerdə və ya kompüterdə açın':c==='rate_limited'?'Bir az gözləyib yenidən basın':'Yükləmə alınmadı');return false}}
+/* şəkillər ayrıca zip-də: gündəlik nüsxədən sonra yalnız dəyişiklik olanda özü yüklənir */
+const BKP='lz_bk_pics',BKPV='LUBEZONE-SEKIL-1';let bkPb=false;
+async function bkPics(man){if(bkPb||!window.lzBk)return false;bkPb=true;
+  try{const g=await lzBk.picSig();let old='';try{old=localStorage.getItem(BKP)||''}catch(e){}
+    if(!man&&old===g.h)return true;
+    if(!bkDL&&window.claude&&claude.use)bkDL=await claude.use('downloads');
+    const o=await lzBk.pics(g.ids,(a,b)=>man&&toast('Şəkillər hazırlanır… '+a+' / '+b)),F=[],ix={v:BKPV,t:Date.now(),pid:o.pid,mehsul:{},musteri:{}};
+    const nm=s=>String(s||'').replace(/[^\p{L}\p{N}._ -]+/gu,'-').slice(0,60).trim();
+    for(const k of ['mehsul','musteri'])for(const [id,d] of Object.entries(o[k])){const m=/^data:image\/jpeg;base64,(.+)$/.exec(d);if(!m)continue;const n=k+'/'+(k==='mehsul'?nm(P[id]&&P[id].n)+'__':'')+encodeURIComponent(id)+'.jpg';ix[k][id]=n;F.push([n,b8u(m[1])])}
+    if(!F.length){if(man)toast('Şəkil yoxdur');return true}
+    F.unshift(['index.json',JSON.stringify(ix)]);const d=new Date(),p=n=>String(n).padStart(2,'0');
+    await bkDL.save({filename:`Lubezone-sekiller-${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())}.zip`,data:bkZip(F)});
+    try{localStorage.setItem(BKP,g.h)}catch(e){}if(man)toast('Şəkillər yükləndi: '+(F.length-1));return true}
+  catch(e){console.error('[nusxe sekil]',e);if(man)toast('Şəkillər alınmadı. İnterneti yoxlayıb yenidən cəhd edin');return false}finally{bkPb=false}}
+async function bkPicsPut(f){const get=await bkUnzip(await f.arrayBuffer(),true),t=await get('index.json');if(!t)throw 0;const ix=JSON.parse(new TextDecoder().decode(t));if(ix.v!==BKPV)throw 0;
+  const n=Object.keys(ix.mehsul).length;if(EH)return toast('Şəkillər yağ bölməsinindir. Əvvəl o bölməyə keçin.');
+  if(!confirm('Şəkillərin nüsxəsi: '+bkD(ix.t)+', '+n+' məhsul şəkli. Bu şəkillər indikilərin yerinə yazılacaq. Davam edilsin?'))return;
+  const o={pid:ix.pid,mehsul:{},musteri:{}};for(const k of ['mehsul','musteri'])for(const [id,p] of Object.entries(ix[k])){const u=await get(p);if(u)o[k][id]='data:image/jpeg;base64,'+u8b(u)}
+  const c=await lzBk.putPics(o,(a,b)=>toast('Şəkillər bərpa edilir… '+a+' / '+b));toast('Bərpa edildi: '+c+' şəkil')}
 /* 20:00 xatırlatması */
 const bkDue=()=>{const d=new Date();d.setHours(20,0,0,0);if(Date.now()<+d)d.setDate(d.getDate()-1);return+d};
 const bkLast=()=>{try{return+localStorage.getItem(BKL)||0}catch(e){return 0}};
@@ -3391,13 +3425,14 @@ $('secX').onclick=()=>$('secD').classList.remove('on');
 $('secD').addEventListener('keydown',e=>{if(e.key==='Escape')$('secD').classList.remove('on')});
 $('spwB').onclick=()=>{$('secD').classList.remove('on');pwOpen('sec')};
 $('bkB').addEventListener('click',e=>{e.stopPropagation();$('secD').classList.remove('on');bkSave()});
+$('bkPB').hidden=EH||!window.lzBk;$('bkPB').addEventListener('click',e=>{e.stopPropagation();$('secD').classList.remove('on');toast('Şəkillər hazırlanır…');bkPics(true)});
 /* bərpa: xlsx oxu */
-async function bkUnzip(buf){const u=new Uint8Array(buf),dv=new DataView(buf),dec=new TextDecoder();let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
+async function bkUnzip(buf,bin){const u=new Uint8Array(buf),dv=new DataView(buf),dec=new TextDecoder();let e=u.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw 0;
   const n=dv.getUint16(e+10,true);let o=dv.getUint32(e+16,true);const F={};
   for(let k=0;k<n;k++){const m=dv.getUint16(o+10,true),cs=dv.getUint32(o+20,true),nl=dv.getUint16(o+28,true),xl=dv.getUint16(o+30,true),cl=dv.getUint16(o+32,true),lo=dv.getUint32(o+42,true),name=dec.decode(u.subarray(o+46,o+46+nl));
     F[name]={m,cs,lo};o+=46+nl+xl+cl}
   return async name=>{const f=F[name];if(!f)return null;const ln=dv.getUint16(f.lo+26,true),lx=dv.getUint16(f.lo+28,true),st=f.lo+30+ln+lx,raw=u.slice(st,st+f.cs);
-    if(f.m===0)return dec.decode(raw);if(f.m!==8)throw 0;const s=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return dec.decode(await new Response(s).arrayBuffer())}}
+    if(f.m===0)return bin?raw:dec.decode(raw);if(f.m!==8)throw 0;const s=new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'));const a=new Uint8Array(await new Response(s).arrayBuffer());return bin?a:dec.decode(a)}}
 async function bkRead(file){const get=await bkUnzip(await file.arrayBuffer()),P_=s=>new DOMParser().parseFromString(s,'application/xml');
   const wb=P_(await get('xl/workbook.xml')),sh=[...wb.getElementsByTagName('sheet')].find(s=>s.getAttribute('name')==='_berpa');if(!sh)throw 0;
   const rid=sh.getAttribute('r:id')||sh.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id'),rl=P_(await get('xl/_rels/workbook.xml.rels'));
@@ -3409,7 +3444,9 @@ async function bkRead(file){const get=await bkUnzip(await file.arrayBuffer()),P_
 let bkObj=null;
 $('bkR').addEventListener('click',e=>{e.stopPropagation();$('secD').classList.remove('on');$('bkFile').value='';$('bkFile').click()});
 $('bkFile').addEventListener('change',async()=>{const f=$('bkFile').files[0];if(!f)return;
+  if(/\.zip$/i.test(f.name)){try{await bkPicsPut(f)}catch(e){console.error(e);toast('Bu fayl Lubezone şəkil nüsxəsi deyil və ya bərpa alınmadı')}return}
   try{bkObj=await bkRead(f)}catch(e){bkObj=null;return toast('Bu fayl Lubezone ehtiyat nüsxəsi deyil və ya zədələnib')}
+  if(EH&&bkObj.b!=='eh'&&bkObj.ex&&bkObj.ex.eh)bkObj={v:bkObj.v,t:bkObj.t,b:'eh',data:bkObj.ex.eh}; /* yağ bölməsinin tam nüsxəsindən ehtiyat hissələrini götürür */
   if((bkObj.b||'yd')!==(EH?'eh':'yd')){const o=(bkObj.b||'yd')==='eh'?'Ehtiyat hissələri':'Yağ dəyişmə';bkObj=null;return toast('Bu nüsxə "'+o+'" bölməsinindir. Əvvəl o bölməyə keçin.')}
   const d=bkObj.data,c=k=>Object.keys(d[k]||{}).length,hn=Object.values(d.hist||{}).reduce((a,h)=>{try{return a+JSON.parse(h.d||'[]').length}catch(e){return a}},0);
   $('bkRT').textContent=`Nüsxənin tarixi: ${bkD(bkObj.t)}. İçində: ${c('products')} məhsul, ${Object.values(d.sales||{}).filter(s=>!s.svc).length} satış, ${Object.values(d.sales||{}).filter(s=>s.svc).length+hn} servis, ${c('purchases')} qəbul qaiməsi, ${c('suppliers')} təchizatçı, ${c('payments')} ödəniş.`;
@@ -3421,7 +3458,7 @@ $('bkRF').addEventListener('submit',async e=>{e.preventDefault();if(!bkObj)retur
   if(!bkReady()){$('bkRE').textContent='Məlumat hələ yüklənir, bir az sonra yenidən yoxlayın';return}
   $('bkRE').textContent='Bərpadan əvvəl hazırkı vəziyyətin nüsxəsi yüklənir…';
   if(!await bkSave('_berpadan-evvel')&&!confirm('Hazırkı vəziyyətin nüsxəsi yüklənmədi. Yenə də bərpa edilsin?')){$('bkRE').textContent='';return}
-  $('bkRGo').disabled=true;try{await bkApply(bkObj.data)}catch(er){$('bkRGo').disabled=false;$('bkRE').textContent='Bərpa yarımçıq qaldı — internet bağlantısını yoxlayıb yenidən cəhd edin';return}
+  $('bkRGo').disabled=true;try{await bkApply(bkObj.data);if(!EH&&bkObj.ex&&window.lzBk){$('bkRE').textContent='Müştəri tətbiqi bərpa edilir…';await lzBk.put(bkObj.ex)}}catch(er){$('bkRGo').disabled=false;$('bkRE').textContent='Bərpa yarımçıq qaldı — internet bağlantısını yoxlayıb yenidən cəhd edin';return}
   $('bkRGo').disabled=false;bkObj=null;$('bkRD').classList.remove('on');toast('Məlumatlar ehtiyat nüsxədən bərpa edildi');render()});
 async function bkApply(D){if(EH&&D.cfg)for(const k of Object.values(PWK))delete D.cfg[k];const cur=bkRaw(),ops=[];
   [...bkCols(),'hist'].forEach(c=>{const nw=D[c]||{},od=cur[c]||{};for(const id in od)if(!(id in nw))ops.push([c,id,null]);for(const id in nw)if(JSON.stringify(nw[id])!==JSON.stringify(od[id]))ops.push([c,id,nw[id]])});

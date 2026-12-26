@@ -359,6 +359,27 @@
       return {set:o=>{let d=enc(o);if(s!==id)d={...d,_id:id};return wr(f.Fs.setDoc(ref,d))},delete:()=>wr(f.Fs.deleteDoc(ref))}}
   });
   const dl={save:async({filename,data})=>{const b=data instanceof Blob?data:new Blob([data]);if(NAT&&NAT.Share)return natShare([new File([b],filename||'fayl')],filename);const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=filename||'fayl';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}};
+  /* ---- tam ehtiyat nüsxə: müştəri tətbiqi, o biri bölmə, şəkillər (index.html bkSave/bkApply istifadə edir) ----
+     cihaz (bildiriş açarları), mm, masinlar, katalog/hamisi yazılmır: birincisi başqa telefonda işləmir, qalanları proqram özü qurur */
+  const BX=['musteri','masinph','mfoto','yazilma','yz_dolu','yz_me','dukan'],BUID=['musteri','mfoto','yazilma','yz_dolu','yz_me'];
+  const EHC=['products','sales','suppliers','purchases','payments','masters','cats','expenses','cfg','nispay','parks','parkcar','hist'];
+  const lim=(p,ms)=>Promise.race([p,new Promise((_,n)=>setTimeout(()=>n(new Error('vaxt')),ms))]);
+  const all=(f,c)=>f.Fs.getDocsFromServer(f.Fs.collection(f.db,c));
+  window.lzBk={nat:!!NAT,
+    extra:()=>lim((async()=>{const f=await authed,o={pid:CFG.projectId,c:{},eh:{}};
+      await Promise.all([...BX.map(async c=>{const r={};(await all(f,c)).docs.forEach(d=>r[d.id]=d.data());o.c[c]=r}),
+        ...EHC.map(async c=>{const r={};(await all(f,'eh_'+c)).docs.forEach(d=>{const [id,v]=dec(d.id,d.data());r[id]=v});o.eh[c]=r})]);return o})(),30000),
+    /* başqa layihəyə bərpada hesablar (uid) uyğun gəlmir: müştəri yenidən qeydiyyatdan keçir, yalnız maşın telefonları və dükan məlumatı yazılır */
+    put:async o=>{const f=await authed,same=o.pid===CFG.projectId,L=[];for(const c of BX)if(same||!BUID.includes(c))for(const [id,v] of Object.entries(o.c[c]||{}))L.push([c,id,v]);
+      for(let i=0;i<L.length;i+=25)await Promise.all(L.slice(i,i+25).map(([c,id,v])=>f.Fs.setDoc(f.Fs.doc(f.db,c,id),v)));return {n:L.length,same}},
+    picSig:async()=>{const f=await authed,d=await lim(f.Fs.getDocFromServer(f.Fs.doc(f.db,'katalog','sekiller')),15000),I=(d.exists()&&d.data().ids)||{},m=Object.entries(LZ.mfoto||{}).map(([k,v])=>k+v.length);
+      let h=0;for(const ch of JSON.stringify([Object.entries(I).sort(),m.sort()]))h=(h*31+ch.charCodeAt(0))|0;return {h:Object.keys(I).length+'_'+h,ids:I}},
+    pics:async(ids,on)=>{const f=await authed,K=Object.keys(ids),o={mehsul:{},musteri:{}};
+      for(let i=0;i<K.length;i+=15){await Promise.all(K.slice(i,i+15).map(async id=>{const d=await lim(f.Fs.getDocFromServer(f.Fs.doc(f.db,'katalog','s_'+id)),40000);if(d.exists()&&d.data().d)o.mehsul[id]=d.data().d}));on&&on(Math.min(K.length,i+15),K.length)}
+      (await lim(all(f,'mfotob'),60000)).docs.forEach(d=>{if(d.data().d)o.musteri[d.id]=d.data().d});return {pid:CFG.projectId,...o}},
+    putPics:async(o,on)=>{const f=await authed,K=Object.entries(o.mehsul||{}),same=o.pid===CFG.projectId;let n=0;
+      for(const [id,d] of K){if((LZ.products||{})[id]){await picSave(id,d);n++}on&&on(n,K.length)}
+      if(same)for(const [u,d] of Object.entries(o.musteri||{}))if((LZ.musteri||{})[u])await f.Fs.setDoc(f.Fs.doc(f.db,'mfotob',u),{d,t:Date.now()});return n}};
   window.claude={use:async k=>{
     if(k==='db')return dbApi(await authed);
     if(k==='downloads')return dl;
