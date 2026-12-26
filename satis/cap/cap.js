@@ -26,28 +26,24 @@ function frame(html,css,host){const f=document.createElement('iframe');f.setAttr
 function go(f){if(fr&&fr!==f)fr.remove();fr=f;const w=f.contentWindow,a=document.activeElement;setTimeout(()=>{try{w.focus();w.print()}catch(e){toast('Çap pəncərəsi açılmadı')}window.focus();try{a&&a.focus&&a.focus()}catch(e){}},60)}
 
 /* ---- satış / servis kağızı ---- */
-const KZ={'80x40':[80,40],'80':[80,0],'58':[58,0]},RK=()=>KZ[g('capK','80x40')]||KZ['80x40'];
-const rcss=w=>`body{width:${w}mm;padding:2mm ${w===58?5:4}mm 6mm;font-size:${w===58?11:12.5}px;line-height:1.35}
-.rch{text-align:center;border-bottom:1px dashed #000;padding-bottom:2mm;margin-bottom:2mm}.lg{font-weight:900;font-size:${w===58?20:26}px;letter-spacing:.04em}.lg span{font-weight:900}.ty{font-weight:700;font-size:1.15em;margin-top:1mm}.rch div{color:#000!important}
-.rci{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.5mm 2mm;margin-bottom:2mm}.rci:empty{display:none}.rci b{text-align:right;overflow-wrap:anywhere}
-table{width:100%;border-collapse:collapse;font-size:inherit}td{padding:1mm 0;vertical-align:top;overflow-wrap:anywhere}td.num{text-align:right;white-space:nowrap;padding-left:2mm;font-weight:700}tr{break-inside:avoid}.g td{font-weight:700;border-top:1px solid #000}
-.rcs{border-top:1px dashed #000;margin-top:2mm;padding-top:1.5mm}.rcs div{display:flex;justify-content:space-between;gap:2mm}.rcs .tt{font-weight:900;font-size:1.5em}
-.rcn{border:1.5px solid #000;text-align:center;padding:1.5mm;margin-top:2mm}.rcn b{display:block;font-size:1.4em}.rcf{text-align:center;margin-top:3mm}`;
-/* Sürücüdə kağız 80 × 40 qurulub. Uzun səhifə göndəriləndə Chrome onu yan çevirib kiçildir, ona görə çek 80 × 40 mm-lik hissələrə bölünür: lent kəsilmədiyi üçün hissələr ardıcıl bir çek kimi çıxır. Sətir ortadan bölünmür. */
-function pack(d,w,h){const R=[...d.body.childNodes].filter(n=>n.nodeType===1),B=[];
-  for(const n of R){if(n.matches('.rci')){const k=[...n.children];for(let i=0;i<k.length;i+=2){const o=d.createElement('div');o.className='rci';o.append(k[i],k[i+1]);B.push(o)}}
-    else if(n.matches('table'))for(const t of [...n.querySelectorAll('tr')]){const o=d.createElement('table');o.className='rct';o.append(t);B.push(o)}
-    else if(n.matches('.rcs'))[...n.children].forEach((k,i)=>{const o=d.createElement('div');o.className='rcs'+(i?' nx':'');o.append(k);B.push(o)});
-    else B.push(n)}
-  d.body.innerHTML='';let s;const nw=()=>{s=d.createElement('section');d.body.append(s)};nw();
-  for(const b of B){s.append(b);if(s.scrollHeight>s.clientHeight+1&&s.children.length>1){nw();s.append(b)}}}
-const pcss=(w,h)=>`body{padding:0;width:${w}mm}section{width:${w}mm;height:${h}mm;padding:1mm 4mm;overflow:hidden;break-after:page;break-inside:avoid}section:last-child{break-after:auto}.rch{padding-bottom:1.2mm;margin-bottom:1.2mm}.ty{margin-top:.5mm}.rci{margin-bottom:.4mm}td{padding:.7mm 0}.rcs{margin-top:1mm;padding-top:1mm}.rcs.nx{border:0;margin:0;padding:0}.rcf{margin-top:1.5mm}.rcn{margin-top:1.2mm;padding:1mm}`;
-function rcPrint(){const h=$('rc').innerHTML;if(!h)return;const [w,ph]=RK(),f=frame(h,rcss(w)+(ph?pcss(w,ph):'')),d=f.contentDocument;let mm=ph;
-  if(ph)pack(d,w,ph);else mm=Math.max(Math.ceil(d.body.getBoundingClientRect().height*25.4/96)+3,w+1);
-  const st=d.createElement('style');st.textContent=`@page{size:${w}mm ${mm}mm;margin:0}`;d.head.append(st);go(f)}
-{const r=document.createElement('div');r.className='row noshot';r.id='capRw';r.style.cssText='gap:8px;align-items:center;justify-content:flex-start;margin-bottom:8px;flex-wrap:wrap';
-r.innerHTML='<button type="button" class="pri" id="capRc">Çap et</button><label style="margin:0;display:flex;align-items:center;gap:6px;font-size:14px">Kağız<select id="capRW" style="width:auto"><option value="80x40">80 × 40 mm</option><option value="80">80 mm, uzun</option><option value="58">58 mm, uzun</option></select></label>';
-$('waR').before(r);$('capRW').value=KZ[g('capK','')]?g('capK',''):'80x40';$('capRW').onchange=e=>s('capK',e.target.value);$('capRc').onclick=rcPrint}
+/* Sürücüdə kağız 80 × 40-dır (uzun səhifəni Chrome yan çevirib kiçildir). Bütün çek yığcam formada BİR kağıza yazılır: yazı 13-dən 9,5 px-ə qədər kiçilir.
+   Yenə sığmasa, bir neçə kağıza bölünür; kağız aşağıdan çıxdığı üçün sondan çap olunur ki, başlıq yuxarıda qalsın. */
+const PW=80,PH=40,CSS=`@page{size:${PW}mm ${PH}mm;margin:0}body{width:${PW}mm;line-height:1.22}section{width:${PW}mm;height:${PH}mm;padding:1.2mm 3.5mm 1mm;overflow:hidden;break-after:page;break-inside:avoid}section:last-child{break-after:auto}
+section>*{overflow-wrap:anywhere}.h{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #000;padding-bottom:.4mm;margin-bottom:.5mm}.h b{font-size:1.65em;font-weight:900;letter-spacing:.03em;line-height:1}.h span{text-align:right;font-weight:700;line-height:1.1}.h small{display:block;font-weight:400;font-size:.92em}
+.i span{white-space:nowrap;margin-right:2.2mm;display:inline-block}.r{display:flex;justify-content:space-between;gap:2mm}.r span{min-width:0}.r small{font-size:.92em;white-space:nowrap;margin-left:1.5mm}.r>b{white-space:nowrap}.f{border-top:1px solid #000;margin-top:.5mm;padding-top:.3mm;align-items:baseline}.f big{font-size:1.5em;font-weight:900;white-space:nowrap;line-height:1.1}.f i{font-style:normal;white-space:nowrap;display:inline-block;margin-right:2mm}.n,.t{text-align:center}.n b{font-size:1.15em}`;
+function parts(){const R=$('rc'),q=(e,s)=>{const x=e.querySelector(s);return x?x.textContent.trim():''},E=[],ad=(k,h)=>E.push(`<div class="${k}">${h}</div>`),H=R.querySelector('.rch');if(!H)return null;
+  const dt=H.lastElementChild.textContent.trim().replace(/^(\d{4})-(\d\d)-(\d\d) (\d\d:\d\d).*$/,'$3.$2.$1 $4');ad('h',`<b>LUBEZONE</b><span>${esc(q(H,'.ty'))}<small>${esc(dt)}</small></span>`);
+  const I=[...R.querySelectorAll('.rci>*')];let t='';for(let i=0;i+1<I.length;i+=2){const l=I[i].textContent.trim(),v=I[i+1].textContent.trim();t+=`<span>${/^(Nömrə|Maşın|Qaimə adı|Müştəri|Telefon)$/.test(l)?'':esc(l)+': '}<b>${esc(v)}</b></span> `}if(t)ad('i',t);
+  R.querySelectorAll('.rct tr').forEach(r=>{const c=r.cells;if(c.length<2)return;const s=[...c[0].querySelectorAll('small')].map(x=>x.textContent.trim()).join(' '),n=[...c[0].childNodes].filter(x=>x.nodeType===3).map(x=>x.textContent).join(' ').trim();ad('r',`<span>${esc(n)}${s?`<small>${esc(s)}</small>`:''}</span><b>${esc(c[1].textContent.trim())}</b>`)});
+  let f='',tt='';const D=[...R.querySelectorAll('.rcs>div')],V=D.map(d=>[...d.children].map(x=>x.textContent.trim())),dm=V.some(v=>v[0]!=='Cəm'&&v[0]!=='Ödəniş'&&v[0]!=='CƏMİ');
+  V.forEach(v=>{if(v[0]==='CƏMİ')tt=v[1];else if(v[0]!=='Cəm'||dm)f+=v[0]==='Ödəniş'?`<i><b>${esc(v[1])}</b></i> `:`<i>${esc(v[0])} ${esc(v[1])}</i> `});ad('r f',`<span>${f}</span><big>CƏMİ ${esc(tt)}</big>`);
+  const N=R.querySelector('.rcn');if(N)ad('n',`Növbəti yağ dəyişmə: <b>${esc(q(N,'b'))}</b>`);ad('t','Təşəkkür edirik! Yenə gözləyirik.');return E}
+function rcPrint(){const E=parts();if(!E)return;const f=frame('<section>'+E.join('')+'</section>',CSS),d=f.contentDocument,B=d.body,s0=B.firstChild,ok=s=>s.scrollHeight<=s.clientHeight;
+  let z=13;const fit=()=>{for(z=13;z>=9.5;z-=.25){B.style.fontSize=z+'px';if(ok(s0))return true}return false};
+  if(!fit()){const t=s0.querySelector('.t');t.remove();if(!fit()){s0.append(t);B.style.fontSize='11px';const L=[...s0.children];B.innerHTML='';let s;const nw=()=>{s=d.createElement('section');B.append(s)};nw();
+    for(const b of L.reverse()){s.prepend(b);if(!ok(s)&&s.children.length>1){nw();s.prepend(b)}}s.style.cssText='display:flex;flex-direction:column;justify-content:flex-end'}}
+  go(f)}
+{const b=document.createElement('button');b.type='button';b.className='pri';b.id='capRc';b.textContent='Çap et';$('dlgB').prepend(b);b.onclick=rcPrint}
 
 /* ---- mal etiketi ---- */
 const SZ=['80x40','80x50','75x50','75x40','70x50','70x40','60x40','58x40','58x30','50x30','40x30'];
