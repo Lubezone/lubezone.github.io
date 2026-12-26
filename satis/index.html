@@ -551,15 +551,16 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
 #sf .svt tr.on>td.rbt,#sf .svt tr[data-gh]>td:nth-child(5){grid-column:4}
 #sf .svt tr.on:has(.anb)>td.rbt{grid-column:1/-1;justify-self:end}
 #sf .svt tr.spr:not(.on)>td.rbt{grid-column:2/-1;justify-self:start}
-#sf .svt tr.lab{grid-template-columns:minmax(0,1fr) auto auto;background:#f1f6f4;border-top:2px solid #5f9f89}#sf .svt tr.lab td{grid-column:auto}
+#sf .svt tr.lab{display:flex;flex-wrap:wrap;gap:6px;background:#f1f6f4;border-top:2px solid #5f9f89;padding:5px 6px}#sf .svt tr.lab td{padding:0!important}#sf .svt tr.lab td.num:nth-child(3){margin-left:auto}#sf .svt tr.lab #vLab{width:62px}#v-svc .usb button{padding:0 9px}
 #sf .vsv .pri{flex:1 1 60%;width:auto;margin:0}#sf .vsv .clr{flex:0 0 auto;width:auto;margin:0}#sf .vsv .upd{flex:1 0 100%;margin:0}#sf .svt tr.on>td.cbx~td.num:nth-child(3):not(:empty)::before{content:'Qiymət ';font-size:12px;color:var(--mut)}#sf .svt tr.on>td.cbx~td.num:nth-child(3) input{width:78px}
 .catg{grid-template-columns:1fr 1fr}#sf .vsum{gap:4px 14px}#sf .vsum .big{flex:1 0 100%}#sf .vsum #vDisc{width:80px!important}
 }
 
 @media(min-width:641px){#sf .sg>label:has(#vKm),#sf .sg>label:has(#vNx){min-width:0}#sf .kmw:has(#vKm) select,#sf .kmw:has(#vNx) select{width:42px;padding:0 11px 0 4px;font-size:12px;background-position:right 2px center}#sf .kmw:has(#vKm),#sf .kmw:has(#vNx){gap:3px}#sf .kmw #vKm,#sf .kmw #vNx{padding-inline:2px}}
 #v-svc:has(#sp-new:not([hidden])) #tdC{display:none!important}
-.mrb{align-self:end;justify-self:start;min-height:32px}#sf .sg>label[data-mr]{display:none}#sf.mro .sg>label[data-mr]{display:block}
-#sf>h3{margin:8px 0 4px}#sf>h3:first-of-type,#sp-new:not(:has(#vEdB:not([hidden]))) #svFormH{display:none}
+.mrb{align-self:end;justify-self:start;min-height:32px;border:1.5px solid #a5cbbd}#sf.mro .mrb{grid-column:1/-1;border-color:#d9a9a4}
+.usb{display:inline-flex;gap:6px;flex-wrap:wrap}#v-svc .usb button{min-height:32px;border:1.5px solid #a5cbbd;background:var(--card);padding:0 12px}#v-svc .usb button.on{background:#00463c;color:#fff;border-color:#00463c}#sf .sg>label[data-mr]{display:none}#sf.mro .sg>label[data-mr]{display:block}
+#sf>h3{margin:8px 0 4px}#sf>h3:first-of-type{display:none}.svhx{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 6px}#v-svc .svhx .svh{margin:0}#v-svc #svX{min-width:40px;min-height:34px;padding:0;font-size:18px;font-weight:700;border:1.5px solid #d9a9a4;color:#b3261e;background:var(--card)}
 #v-svc #sf .catb{min-height:28px;padding:2px 8px}#sf .svt tr.cath td{padding-top:0;padding-bottom:0}
 @media(max-width:640px){
 #sTabs{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;gap:6px}#sTabs>*{flex:0 0 auto}#sTabs [data-st=new]{order:-1;margin:0}#v-svc #sTabs button{padding:0 9px}
@@ -591,7 +592,7 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 429 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 430 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -702,7 +703,7 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
       </div>
     </div>
     <div id="sp-new" hidden>
-    <h2 class="svh" id="svFormH">Yeni qəbul</h2>
+    <div class="svhx"><h2 class="svh" id="svFormH">Yeni qəbul</h2><button type="button" id="svX" aria-label="Bağla" title="Bağla">✕</button></div>
     <form class="card" id="sf">
       <div class="edb" id="vEdB" hidden><span id="vEdT"></span><button type="button" id="vEdX">Düzəlişi ləğv et</button></div>
       <h3 style="margin-top:0">Maşın</h3>
@@ -714,12 +715,12 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
         <label class="vinw">VIN nömrəsi<span class="kmw"><input id="vVin" maxlength="17" autocomplete="off" spellcheck="false" style="text-transform:uppercase"><button type="button" id="vVinCam" class="vcam" aria-label="VIN kodunu kamera ilə skan et" title="Kamera ilə skan et"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></span><small class="vinh" id="vVinH"></small></label><input type="file" id="vVinF" accept="image/*" capture="environment" hidden><input type="file" id="vVinG" accept="image/*" hidden>
         <label>Yürüş<span class="kmw"><select id="vKo" onchange="var n=document.getElementById('vNo');if(!n.dataset.ed)n.value=this.value" aria-label="Göstərici: ODO (odometr) və ya HEV (hibrid)"><option value="" selected>—</option><option value="odo">ODO</option><option value="hev">HEV</option></select><input id="vKm" type="number" min="0" inputmode="numeric"><select id="vKu" aria-label="Ölçü vahidi: km və ya mil"><option value="km">km</option><option value="mi">mil</option></select></span></label>
         <label>Növbəti dəyişmə<span class="kmw"><select id="vNo" onchange="this.dataset.ed=1" aria-label="Növbəti dəyişmə göstəricisi: ODO və ya HEV"><option value="" selected>—</option><option value="odo">ODO</option><option value="hev">HEV</option></select><input id="vNx" type="number" min="0" inputmode="numeric"><select id="vNu" aria-label="Növbəti dəyişmənin ölçü vahidi: km və ya mil"><option value="km">km</option><option value="mi">mil</option></select></span></label>
-        <label class="cbw">Usta<input id="vUsN" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><select id="vUs" hidden tabindex="-1" aria-hidden="true"></select></label>
+        <label class="cbw" style="display:none">Usta<input id="vUsN" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"><select id="vUs" hidden tabindex="-1" aria-hidden="true"></select></label>
         <label>Müştərinin adı<input id="vCn" autocomplete="off"></label>
         <label>Müştərinin telefonu<input id="vPh" type="tel" inputmode="tel" autocomplete="off"></label>
         <button type="button" class="mrb" id="vMrB" aria-expanded="false">+ Əlavə xanalar</button>
-        <label data-mr>Ustaya verilən pul (₼)<input id="vUp" type="number" min="0" step="0.01" inputmode="decimal"></label>
-        <label data-mr>Müştəri göndərən (kimə)<input id="vRfN" autocomplete="off"></label>
+        <span hidden><input id="vUp" type="number" min="0" step="0.01" inputmode="decimal"></span>
+        <label data-mr class="cbw">Müştəri göndərən (kimə)<input id="vRfN" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false"></label>
         <label data-mr>Ona verilən pul (₼)<input id="vRf" type="number" min="0" step="0.01" inputmode="decimal"></label>
         <label data-mr>Park<select id="vPk" aria-label="Maşının aid olduğu park"></select></label>
       </div>
@@ -732,7 +733,7 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
         <tbody id="ghRows"></tbody>
         <tbody id="xRows"></tbody>
         <tbody>
-        <tr class="lab"><td><b>İşçilik</b></td><td></td><td class="num"><input id="vLab" type="number" min="0" step="0.01" aria-label="İşçilik qiyməti"></td><td class="num" id="vLabS">0,00 ₼</td><td></td></tr></tbody>
+        <tr class="lab"><td><b>İşçilik</b></td><td><span class="usb" id="vUsB" role="group" aria-label="Usta"></span></td><td class="num"><input id="vLab" type="number" min="0" step="0.01" aria-label="İşçilik qiyməti"></td><td class="num" id="vLabS">0,00 ₼</td><td></td></tr></tbody>
       </table></div>
       <label style="margin-top:14px">Qeyd<textarea id="vNote" rows="1"></textarea></label>
       <div class="vsum"><div class="row"><span>Cəm</span><span id="vSub">0,00 ₼</span></div>
@@ -1568,7 +1569,7 @@ function litC(i,l,p){const v=l.vol||volOf(p)||'';
 /* ✕ — seçilmiş malı servisdən çıxarır */
 const slX=(t,i,p)=>`<button type="button" class="dan slx" data-slx="${t}:${i}" aria-label="${esc(pn(p))}: çıxar" title="Çıxar">✕</button>`;
 /* az istifadə olunan xanalar: boşdursa yığılı, dolu olanda özü açılır */
-let mrO=false;const mrUI=()=>{const f=['vUp','vRfN','vRf','vPk'].some(i=>String($(i).value||'').trim()&&$(i).value!=='0'),o=mrO||f;$('sf').classList.toggle('mro',o);$('vMrB').hidden=f;$('vMrB').textContent=o?'− Yığ':'+ Əlavə xanalar';$('vMrB').setAttribute('aria-expanded',o)};
+let mrO=null;const mrUI=()=>{const n=['vRfN','vRf','vPk'].filter(i=>String($(i).value||'').trim()&&$(i).value!=='0').length,o=mrO==null?n>0:mrO,b=$('vMrB');$('sf').classList.toggle('mro',o);b.textContent=o?'✕ Əlavə xanaları bağla':'+ Əlavə xanalar'+(n?' ('+n+' dolu)':'');b.setAttribute('aria-expanded',o)};
 function litSync(l){const v=+l.vol||0;l.q=v>0&&l.lit!=null?Math.round((+l.lit||0)/v*1e6)/1e6:(l.lit!=null?0:l.q)}
 function sRowsUI(){
   const all=Object.entries(P).sort((a,b)=>a[1].n.localeCompare(b[1].n,'az'));let any=false;const chips=[];
@@ -1635,9 +1636,15 @@ function usOpts(keep){
   $('vUs').innerHTML='<option value="">— usta seçin —</option>'+E.filter(([id,u])=>!anySv||u.sv||id===v).sort((a,b)=>a[1].n.localeCompare(b[1].n,'az')).map(([id,u])=>`<option value="${esc(id)}">${esc(u.n)}</option>`).join('')+'<option value="_"></option>';
   $('vUs').value=X.masters[v]||v==='_'?v:'';usNUI();
 }
-function usNUI(){const v=$('vUs').value;if(X.masters[v]){if(document.activeElement!==$('vUsN'))$('vUsN').value=X.masters[v].n}else if(v!=='_')$('vUsN').value=''}
-function usSync(){const t=$('vUsN').value.trim(),k=azL(t),E=Object.entries(X.masters),hit=t&&(E.find(([,u])=>u.sv&&azL(u.n)===k)||E.find(([,u])=>azL(u.n)===k));const v=hit?hit[0]:t?'_':'';usOpts(v)}
-const usLoad=s=>{const u=s.svc.usta,man=!X.masters[u]&&s.svc.ustaN;usOpts(X.masters[u]?u:man?'_':'');if(man)$('vUsN').value=s.svc.ustaN};
+/* işçiliyin qabağında usta seçimi: yalnız Rövşən və Tural; köhnə servisdə başqa usta varsa, o da görünür */
+const US2=['Rövşən','Tural'];const us2=n=>{const k=azL(n),E=Object.entries(X.masters).filter(([,u])=>{const a=azL(u.n||'').trim();return a===k||a.startsWith(k+' ')});return(E.find(([,u])=>azL(u.n).trim()===k)||E.find(([,u])=>u.sv)||E[0]||[])[0]||null};
+function usBUI(){const v=$('vUs').value,t=$('vUsN').value.trim(),L=US2.map(n=>{const id=us2(n);return[n,id?v===id:v==='_'&&azL(t)===azL(n)]});if(v&&!L.some(x=>x[1]))L.push([X.masters[v]?X.masters[v].n:t,true]);
+  $('vUsB').innerHTML=L.filter(x=>x[0]).map(([n,o])=>`<button type="button" class="${o?'on':''}" data-usb="${esc(n)}" aria-pressed="${!!o}">${esc(n)}</button>`).join('')}
+function usPick(n,on){if(on){$('vUs').value='';$('vUsN').value=''}else{const id=US2.includes(n)?us2(n):null;usOpts(id||'_');if(!id)$('vUsN').value=n}usBUI()}
+function usNUI(){usNUI0();usBUI()}
+function usNUI0(){const v=$('vUs').value;if(X.masters[v]){if(document.activeElement!==$('vUsN'))$('vUsN').value=X.masters[v].n}else if(v!=='_')$('vUsN').value=''}
+function usSync(){const t=$('vUsN').value.trim(),k=azL(t),E=Object.entries(X.masters),hit=t&&(E.find(([,u])=>u.sv&&azL(u.n)===k)||E.find(([,u])=>azL(u.n)===k));const v=hit?hit[0]:t?'_':'';usOpts(v);usBUI()}
+const usLoad=s=>{const u=s.svc.usta,man=!X.masters[u]&&s.svc.ustaN;usOpts(X.masters[u]?u:man?'_':'');if(man)$('vUsN').value=s.svc.ustaN;usBUI()};
 function msRng(){let f=$('msF').value,t=$('msTo').value;const n=new Date();if(!f){f=isoD(new Date(n.getFullYear(),n.getMonth(),1).getTime());$('msF').value=f}if(!t){t=isoD(Date.now());$('msTo').value=t}if(t<f){const x=f;f=t;t=x}return[dIn(f),dIn(t)+86400000,f,t]}
 function msUI(){
   const [a,b,f,t]=msRng(),inR=x=>x>=a&&x<b,T={n:0,lab:0,tot:0,wg:0,ua:0};
@@ -1908,7 +1915,7 @@ function svcHist(){
     if(!$('vYr').value&&yr)$('vYr').value=yr;if(!$('vVin').value&&vin){$('vVin').value=vin;vinChk()}
     if(!$('vCn').value&&cn)$('vCn').value=cn;if(!$('vPh').value&&ph)$('vPh').value=ph}
 }
-function svcReset(){bonOn=false;mrO=false;SW=null;svAn=null;xAn=null;editSvc=null;cpSrc=null;svcMode();$('sf').reset();usNUI();delete $('vPk').dataset.ed;delete $('vNu').dataset.ed;ex=[];xF='';xOpen=false;xUI();GH=[];ghUI();SL=slInit();svOpen.clear();Object.keys(svF).forEach(k=>delete svF[k]);sRowsUI();$('vLab').value=0;delete $('vNx').dataset.ed;$('vHist').hidden=true;svcTot()}
+function svcReset(){bonOn=false;mrO=null;SW=null;svAn=null;xAn=null;editSvc=null;cpSrc=null;svcMode();$('sf').reset();usNUI();delete $('vPk').dataset.ed;delete $('vNu').dataset.ed;ex=[];xF='';xOpen=false;xUI();GH=[];ghUI();SL=slInit();svOpen.clear();Object.keys(svF).forEach(k=>delete svF[k]);sRowsUI();$('vLab').value=0;delete $('vNx').dataset.ed;$('vHist').hidden=true;svcTot()}
 async function svcPay(type){
   const plate=plN($('vPl').value).toUpperCase();if(!plate){$('vPl').focus();return toast('Maşının nömrəsini yazın')}
   /* nömrədən başqa heç bir xana məcburi deyil: boş qalan boş da yadda saxlanır (sahibin istəyi, 26.12) */
@@ -1962,6 +1969,8 @@ $('xRows').addEventListener('click',e=>{if(swClick(e))return;{const a=e.target.c
   const r=e.target.closest('[data-xrm]');if(r){ex.splice(+r.dataset.xrm,1);xUI();svcTot();return}
   const nm=e.target.closest('tr[data-x] .pnm');if(nm){ex.splice(+nm.closest('tr').dataset.x,1);xUI();svcTot()}});
 $('vUsN').addEventListener('input',usSync);$('vUsN').addEventListener('change',usSync);
+$('vUsB').addEventListener('click',e=>{const b=e.target.closest('[data-usb]');if(b)usPick(b.dataset.usb,b.classList.contains('on'))});
+combo($('vRfN'),()=>US2,()=>{mrO=true;mrUI()},'Siyahıda yoxdur — yazdığınız ad saxlanacaq');
 combo($('vUsN'),()=>{const E=Object.values(X.masters),anySv=E.some(u=>u.sv);return E.filter(u=>!anySv||u.sv).map(u=>u.n).sort((a,b)=>a.localeCompare(b,'az'))},()=>usSync(),'Siyahıda yoxdur — yazdığınız ad saxlanacaq');
 $('msf').addEventListener('submit',async e=>{e.preventDefault();const n=$('msN').value.trim();if(!n)return;
   if(Object.values(X.masters).some(u=>u.n.toLowerCase()===n.toLowerCase()))return toast('Bu adda usta artıq var');
@@ -2057,12 +2066,12 @@ $('vKu').addEventListener('change',()=>{kuSync();nxAuto()});
 $('vNu').addEventListener('change',()=>{$('vNu').dataset.ed=1;nxAuto()});
 $('vNx').addEventListener('input',()=>$('vNx').dataset.ed=1);
 $('vClr').onclick=()=>{const b=$('vClr');if(!sureB(b,'Hamısı silinsin? Bir də basın'))return;delete b.dataset.sure;b.textContent='Təmizlə';
-  ['vPl','vMk','vMd','vYr','vVin','vKm','vNx','vNote','vCn','vPh'].forEach(id=>$(id).value='');$('vKu').value='km';$('vKo').value='';$('vNo').value='';delete $('vNo').dataset.ed;delete $('vNu').dataset.ed;kuSync();vinChk();$('vUs').value='';usNUI();$('vUp').value='';$('vRf').value='';$('vRfN').value='';$('vLab').value=0;$('vDisc').value=0;bonOn=false;delete $('vNx').dataset.ed;$('vHist').hidden=true;
+  ['vPl','vMk','vMd','vYr','vVin','vKm','vNx','vNote','vCn','vPh'].forEach(id=>$(id).value='');$('vKu').value='km';$('vKo').value='';$('vNo').value='';delete $('vNo').dataset.ed;delete $('vNu').dataset.ed;kuSync();vinChk();$('vUs').value='';$('vUsN').value='';usNUI();$('vUp').value='';$('vRf').value='';$('vRfN').value='';$('vLab').value=0;$('vDisc').value=0;bonOn=false;delete $('vNx').dataset.ed;$('vHist').hidden=true;
   SW=null;SL=slInit();ex=[];xF='';xOpen=false;svOpen.clear();Object.keys(svF).forEach(k=>delete svF[k]);xUI();sRowsUI();svcTot();$('vPl').focus();toast('Forma təmizləndi')};
 $('vSave').onclick=()=>svcPay((editSvc&&S[editSvc]&&S[editSvc].pay)||(!editSvc&&cpSrc&&S[cpSrc]&&S[cpSrc].pay==='card'?'card':'cash'));
 $('vNew').onclick=()=>{const o=editSvc&&S[editSvc];if(!o)return;const pay=o.pay||'cash';cpSrc=editSvc;editSvc=null;
   svcPay(pay).then(()=>{if(cpSrc){editSvc=cpSrc;cpSrc=null;svcMode();svcTot()}})};
-$('sf').addEventListener('submit',e=>e.preventDefault());$('vMrB').onclick=()=>{mrO=!mrO;mrUI()};['input','change'].forEach(v=>$('sf').addEventListener(v,()=>{if($('vUp').value||$('vRfN').value||$('vRf').value||$('vPk').value)mrO=true;mrUI()}));
+$('sf').addEventListener('submit',e=>e.preventDefault());$('vMrB').onclick=()=>{mrO=!$('sf').classList.contains('mro');mrUI()};['input','change'].forEach(v=>$('sf').addEventListener(v,e=>{if(e.target.closest('[data-mr]'))mrO=true;mrUI()}));
 $('seed2').onclick=async()=>{
   const d=[['Castrol 5W-30','Mühərrik yağı',14,60,'Castrol','',''],['Mobil 1 5W-40','Mühərrik yağı',16,40,'Mobil','',''],['Shell Helix 10W-40','Mühərrik yağı',11,50,'Shell','',''],
     ['Yağ filtri','Yağ filtri',8,10,'Bosch','BS-101','NM-1520, NM-1521'],['Yağ filtri','Yağ filtri',9,12,'Mann','MN-201','NM-1520'],['Yağ filtri','Yağ filtri',6,15,'Filtron','FL-301','NM-1520'],['Yağ filtri','Yağ filtri',7,8,'UFI','UF-401','NM-1521'],['Yağ filtri','Yağ filtri',10,0,'Mahle','MH-501','NM-1520'],
@@ -2257,6 +2266,7 @@ async function svcDel(id){const s=S[id];if(!s)return;
   if(svSold(s))await svUnsell(id,true);
   if(!s.ns)for(const i of s.items){const p=i.id&&P[i.id];if(p)await save('products',i.id,{...p,s:r3(p.s+iq(i))})}
   await del('sales',id);if(editSvc===id)svcReset();render();toast('Servis qeydi silindi');}
+$('svX').onclick=()=>{if(editSvc||cpSrc){svcReset();svBack='';svGo('');toast('Düzəliş ləğv olundu')}else{const d=$('vPl').value.trim()||SL.length||GH.length||ex.length;svGo('');if(d)toast('Yazdıqlarınız qalır: "+ Yeni qəbul" basanda davam edəcəksiniz')}scrollTo({top:0})};
 $('vEdX').onclick=()=>{svcReset();const b=svBack;svBack='';svGo(b);toast('Düzəliş ləğv olundu')};
 ['tdL','cres','tcL'].forEach(w=>$(w).addEventListener('click',e=>{
   const ed=e.target.closest('[data-sved]'),dl=e.target.closest('[data-svdel]'),ad=e.target.closest('[data-svadd]'),cp=e.target.closest('[data-svcp]');
