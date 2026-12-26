@@ -547,7 +547,7 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 423 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 424 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -1529,7 +1529,7 @@ function sRowsUI(){
     if(op){const hit=anM?[svAn.id,...analogs(svAn.id).map(([id])=>id)].filter(id=>!chId.has(id)):f?pLS(svF[k]||'',mine).map(([id])=>id).filter(id=>!chId.has(id)):[];list=[...ch.map(([l])=>l.pid).filter((x,j,a)=>a.indexOf(x)===j),...hit]}
     else list=ch.map(([l])=>l.pid);
     const rows=list.map(id=>{const p=P[id];if(!p)return'';const e=ch.find(([l])=>l.pid===id),on=!!e,i=on?e[1]:-1,l=on?e[0]:null,dis=false;
-      const sw=on&&SW&&SW.t==='sl'&&SW.i===i;return `<tr class="spr ${on?'on':''} ${dis?'off':''} ${sw?'swp':''}" data-sl="${i}" data-k="${k}" data-pid="${esc(id)}"><td class="cbx"><input type="checkbox" data-ck="${k}" ${on?'checked':''} ${dis?'disabled':''} aria-label="${esc(pn(p))}"></td><td><div class="pc"><span class="pnm"><span>${esc(pn(p))}</span>${spInf(p)}</span>${on?(l.lit!=null?'':qStep(i,l.q,'sq')):''}${on&&isLiq(k)?litC(i,l,p):''}</div></td><td class="num">${on?`<input data-sk="p" type="number" min="0" step="0.01" value="${+l.p||''}" aria-label="${esc(pn(p))} qiyməti">`:`<span class="pp">${m(p.p)}</span>`}</td><td class="num st">${on?m((+l.q||0)*(+l.p||0)):''}</td><td class="rbt">${anB('svan',k+'|'+id,id)}${on?swB('sl',i):''}</td></tr>`}).join('');
+      const sw=on&&SW&&SW.o===l;return `<tr class="spr ${on?'on':''} ${dis?'off':''} ${sw?'swp':''}" data-sl="${i}" data-k="${k}" data-pid="${esc(id)}"><td class="cbx"><input type="checkbox" data-ck="${k}" ${on?'checked':''} ${dis?'disabled':''} aria-label="${esc(pn(p))}"></td><td><div class="pc"><span class="pnm"><span>${esc(pn(p))}</span>${spInf(p)}</span>${on?(l.lit!=null?'':qStep(i,l.q,'sq')):''}${on&&isLiq(k)?litC(i,l,p):''}</div></td><td class="num">${on?`<input data-sk="p" type="number" min="0" step="0.01" value="${+l.p||''}" aria-label="${esc(pn(p))} qiyməti">`:`<span class="pp">${m(p.p)}</span>`}</td><td class="num st">${on?m((+l.q||0)*(+l.p||0)):''}</td><td class="rbt">${anB('svan',k+'|'+id,id)}${on?swB('sl',i):''}</td></tr>`}).join('');
     const ownR=own.map(([g,j])=>`<tr class="spr on own"><td class="cbx"></td><td><div class="pc"><span class="pnm"><span>${esc(ownN(g))}</span><small class="sp">müştəri özü gətirib — qaimədə "+" kimi görünəcək</small></span></div></td><td class="num"></td><td class="num"><b>+</b></td><td class="rbt"><button type="button" class="dan" data-ownx="${j}" aria-label="Sil">✕</button></td></tr>`).join('');
     const ownA=op&&ft.startsWith('+')?`<tr class="spr"><td></td><td colspan="4"><button type="button" class="swb" data-ownadd="${k}">+ "${esc(ft)}" — müştəri özü gətirib, əlavə et</button> <small class="sp">və ya Enter basın</small></td></tr>`:'';
     const srch=ownA+(SW&&SW.k===k?swNote():'')+(anM?anNote('svanx',svAn.id):'')+(op&&mine.length&&!anM?`<tr class="spr"><td></td><td colspan="4"><input type="search" data-cf="${k}" value="${esc(svF[k]||'')}" style="width:100%;text-align:start" autocomplete="off"></td></tr>${!f?`<tr class="spr"><td></td><td colspan="4" class="note" style="margin:0">Məhsulu tapmaq üçün yuxarıda adını yazın (${mine.length} məhsul var). Müştəri özü gətiribsə, + yazıb Enter basın.</td></tr>`:list.length===ch.length&&!ft.startsWith('+')?`<tr class="spr"><td></td><td colspan="4" class="note" style="margin:0">Bu adla məhsul tapılmadı.</td></tr>`:''}`:'');
@@ -1544,14 +1544,14 @@ $('sRows').addEventListener('change',e=>{const lt=e.target.closest('[data-lt]');
     sRowsUI();svcTot();const n=$('sRows').querySelector(`tr[data-sl="${i}"] [data-sk=lit]`);if(n){n.focus();n.select()}return}
   const cb=e.target.closest('[data-ck]');if(!cb)return;const tr=cb.closest('tr'),k=tr.dataset.k,pid=tr.dataset.pid,p=P[pid];
   if(cb.checked)svAn=null;
-  if(cb.checked&&SW&&SW.k===k){swTo(pid);delete svF[k];sRowsUI();svcTot();return}
+  if(cb.checked&&SW){swTo(pid,k);delete svF[k];sRowsUI();svcTot();return}
   if(cb.checked){SL.push({k,pid,q:1,p:p?p.p:0});delete svF[k]}
   else{const i=SL.findIndex(l=>l.k===k&&l.pid===pid);if(i>=0)SL.splice(i,1)}
   sRowsUI();svcTot();const n=$('sRows').querySelector(`tr[data-k="${k}"][data-pid="${CSS.escape(pid)}"] [data-ck]`);if(n)n.focus({preventScroll:true})});
 $('sRows').addEventListener('input',e=>{if(ghIn(e))return;const el=e.target.closest('[data-sk=p]');if(el){const l=SL[+el.closest('tr').dataset.sl];if(l)l.p=el.value;svcTot();return}
   const lv=e.target.closest('[data-sk=lit],[data-sk=vol]');if(lv){const l=SL[+lv.closest('tr').dataset.sl];if(l){l[lv.dataset.sk]=lv.value;litSync(l)}svcTot();return}
   const f=e.target.closest('[data-cf]');if(f){svAn=null;svF[f.dataset.cf]=f.value;const pos=f.selectionStart;sRowsUI();const g=$('sRows').querySelector(`[data-cf="${f.dataset.cf}"]`);if(g){g.focus();try{g.setSelectionRange(pos,pos)}catch(_){}}}});
-$('sRows').addEventListener('click',e=>{if(swClick(e))return;{const gx=e.target.closest('[data-ghx]');if(gx){GH.splice(+gx.dataset.ghx,1);ghUI();sRowsUI();svcTot();return}}{const a=e.target.closest('[data-ownadd]');if(a){ownAdd(a.dataset.ownadd);return}const x=e.target.closest('[data-ownx]');if(x){GH.splice(+x.dataset.ownx,1);sRowsUI();ghUI();svcTot();return}}{const a=e.target.closest('[data-svan]');if(a){const [k,id]=a.dataset.svan.split('|');svAn={k,id};svOpen.add(k);sRowsUI();const h=$('sRows').querySelector('.ann');if(h)h.scrollIntoView({block:'center',behavior:'smooth'});return}if(e.target.closest('[data-svanx]')){svAn=null;sRowsUI();return}}const q=e.target.closest('[data-sq]'),cat=e.target.closest('[data-cat]'),nm=e.target.closest('.pnm');
+$('sRows').addEventListener('click',e=>{if(swClick(e))return;{const gx=e.target.closest('[data-ghx]');if(gx){GH.splice(+gx.dataset.ghx,1);ghUI();sRowsUI();svcTot();return}}{const a=e.target.closest('[data-ownadd]');if(a){ownAdd(a.dataset.ownadd);return}const x=e.target.closest('[data-ownx]');if(x){GH.splice(+x.dataset.ownx,1);sRowsUI();ghUI();svcTot();return}}{const a=e.target.closest('[data-svan]');if(a){const [k,id]=a.dataset.svan.split('|');svAn={k,id};{const o=SL.find(l=>l.k===k&&l.pid===id);if(o)SW={t:'sl',k,o}}svOpen.add(k);sRowsUI();const h=$('sRows').querySelector('.ann');if(h)h.scrollIntoView({block:'center',behavior:'smooth'});return}if(e.target.closest('[data-svanx]')){svAn=null;sRowsUI();return}}const q=e.target.closest('[data-sq]'),cat=e.target.closest('[data-cat]'),nm=e.target.closest('.pnm');
   if(nm){const cb=nm.closest('tr').querySelector('[data-ck]');if(cb&&!cb.disabled)cb.click();return}
   if(q){const l=SL[+q.dataset.sq];if(!l)return;const d=+q.dataset.dq,c=+l.q||1;l.q=Math.max(1,c%1?(d>0?Math.ceil(c):Math.floor(c)):c+d);sRowsUI();svcTot()}
   if(cat){const k=cat.dataset.cat;svOpen.has(k)?svOpen.delete(k):svOpen.add(k);sRowsUI();const b=svOpen.has(k)&&$('sRows').querySelector(`[data-cf="${k}"]`)||$('sRows').querySelector(`[data-cat="${k}"]`);if(b)b.focus({preventScroll:true})}});
@@ -1567,7 +1567,7 @@ function xUI(){
   ex=ex.filter(x=>x.pid&&P[x.pid]);const f=xF.trim(),chId=new Set(ex.map(x=>x.pid));
   const xa=xOpen&&xAn&&P[xAn];const hit=xa?[[xAn,P[xAn]],...analogs(xAn)].filter(([id])=>!chId.has(id)):f&&xOpen?pLS(xF,Object.entries(P)).filter(([id])=>!chId.has(id)):[],H=hit.slice(0,60);
   const xs=ex.reduce((a,x)=>a+(+x.q||0)*(+x.p||0),0);
-  $('xRows').innerHTML=`<tr class="cath ${xOpen?'op':''} ${ex.length?'has':''}"><td colspan="3"><button type="button" class="catb" id="xCat" aria-expanded="${xOpen}"><b>Əlavə satış</b><span>${ex.length?ex.length+' məhsul seçilib':(xOpen?'stokdakı bütün məhsullar':'seçmək üçün basın')}</span><i>${xOpen?'▴':'▾'}</i></button></td><td class="num ccs" id="xSum">${ex.length?m(xs):''}</td><td></td></tr>`+ex.map((x,i)=>{const p=P[x.pid];return `<tr class="spr on ${SW&&SW.t==='x'&&SW.i===i?'swp':''}" data-x="${i}"><td class="cbx"><input type="checkbox" checked data-xrm="${i}" aria-label="${esc(pn(p))}"></td><td><div class="pc"><span class="pnm"><span>${esc(pn(p))}</span>${spInf(p)}</span>${x.lit!=null?'':qStep(i,x.q,'xq')}${xLitC(i,x,p)}</div></td><td class="num"><input data-k="p" type="number" min="0" step="0.01" value="${+x.p||''}" aria-label="Qiymət"></td><td class="num xs">${m((+x.q||0)*(+x.p||0))}</td><td class="rbt">${anB('xan',x.pid,x.pid)}${swB('x',i)}</td></tr>`}).join('')
+  $('xRows').innerHTML=`<tr class="cath ${xOpen?'op':''} ${ex.length?'has':''}"><td colspan="3"><button type="button" class="catb" id="xCat" aria-expanded="${xOpen}"><b>Əlavə satış</b><span>${ex.length?ex.length+' məhsul seçilib':(xOpen?'stokdakı bütün məhsullar':'seçmək üçün basın')}</span><i>${xOpen?'▴':'▾'}</i></button></td><td class="num ccs" id="xSum">${ex.length?m(xs):''}</td><td></td></tr>`+ex.map((x,i)=>{const p=P[x.pid];return `<tr class="spr on ${SW&&SW.o===x?'swp':''}" data-x="${i}"><td class="cbx"><input type="checkbox" checked data-xrm="${i}" aria-label="${esc(pn(p))}"></td><td><div class="pc"><span class="pnm"><span>${esc(pn(p))}</span>${spInf(p)}</span>${x.lit!=null?'':qStep(i,x.q,'xq')}${xLitC(i,x,p)}</div></td><td class="num"><input data-k="p" type="number" min="0" step="0.01" value="${+x.p||''}" aria-label="Qiymət"></td><td class="num xs">${m((+x.q||0)*(+x.p||0))}</td><td class="rbt">${anB('xan',x.pid,x.pid)}${swB('x',i)}</td></tr>`}).join('')
   +(SW&&SW.k==='x'?swNote():'')
   +(!xOpen?'':`<tr class="spr"><td></td><td colspan="4"><input type="search" id="xF" value="${esc(xF)}" style="width:100%;text-align:start" autocomplete="off" aria-label="Əlavə məhsul axtar"></td></tr>`
   +(xa?anNote('xanx',xAn):!f?`<tr class="spr"><td></td><td colspan="4" class="note" style="margin:0">Məhsulu tapmaq üçün yuxarıda adını yazın (${Object.keys(P).length} məhsul var).</td></tr>`:!hit.length?`<tr class="spr"><td></td><td colspan="4" class="note" style="margin:0">Bu adla məhsul tapılmadı.</td></tr>`:'')
@@ -1882,7 +1882,8 @@ async function svcPay(type){
   await save('sales',sid,sale);if(old&&old.imp){const ids=[...hDel(),editSvc];delete S[editSvc];await save('cfg','hdel',{ids})}
   for(const [id,d] of Object.entries(dq)){const p=P[id];if(p&&d)await save('products',id,{...p,s:Math.max(0,r3(p.s+d))})}
   if(old&&svSold(S[sid]))await svSell(sid,true);
-  svcReset();svTab=old?svBack:'';svBack='';if(old){cvOpen=sid;tcOpen=sid}render();if(old)toast('Dəyişiklik yadda saxlandı');else if(items.length)showRc(sale);else toast(plate+' yadda saxlandı');
+  svcReset();svTab=old?svBack:'';svBack='';cvOpen=tcOpen=tdOpen=null; /* saxlayandan sonra kart açılmır: qaralmış fon qalmasın (sahibin istəyi, 26.12) */
+  render();dimUpd();if(old)toast('Dəyişiklik yadda saxlandı');else if(items.length)showRc(sale);else toast(plate+' yadda saxlandı');
 }
 function ghIn(e){const a=e.target;let i;
   if((i=a.dataset.ghq)!=null)GH[+i].q=Math.max(0,+a.value||0);else if((i=a.dataset.ghp)!=null)GH[+i].p=Math.max(0,+a.value||0);
@@ -1902,8 +1903,8 @@ $('xRows').addEventListener('change',e=>{const c=e.target.closest('[data-xlt]');
   xUI();svcTot();const n=$('xRows').querySelector(`[data-xll="${i}"]`);if(n){n.focus();n.select()}});
 $('xRows').addEventListener('input',e=>{if(e.target.id!=='xF')return;xAn=null;xF=e.target.value;const pos=e.target.selectionStart;xUI();const g=$('xF');g.focus();try{g.setSelectionRange(pos,pos)}catch(_){}});
 $('xRows').addEventListener('keydown',e=>{if(e.target.id!=='xF'||e.key!=='Enter')return;e.preventDefault();const r=$('xRows').querySelector('[data-xadd]');if(r)xTake(r.dataset.xadd)});
-function xTake(id){const p=P[id];if(!p)return;xAn=null;if(SW&&SW.k==='x'){swTo(id);xF='';xUI();svcTot();if($('xF'))$('xF').focus({preventScroll:true});return}const x=ex.find(x=>x.pid===id);if(x&&x.lit!=null){x.lit=r2((+x.lit||0)+(+x.vol||1));litSync(x)}else if(x)x.q=(+x.q||0)+1;else ex.push({pid:id,q:1,p:p.p});xF='';xUI();svcTot();if($('xF'))$('xF').focus({preventScroll:true})}
-$('xRows').addEventListener('click',e=>{if(swClick(e))return;{const a=e.target.closest('[data-xan]');if(a){xAn=a.dataset.xan;xOpen=true;xUI();const h=$('xRows').querySelector('.ann');if(h)h.scrollIntoView({block:'center',behavior:'smooth'});return}if(e.target.closest('[data-xanx]')){xAn=null;xUI();return}}if(e.target.closest('#xCat')){xOpen=!xOpen;xUI();const g=xOpen&&$('xF')||$('xCat');g.focus({preventScroll:true});return}
+function xTake(id){const p=P[id];if(!p)return;xAn=null;if(SW){swTo(id,'x');xF='';xUI();svcTot();if($('xF'))$('xF').focus({preventScroll:true});return}const x=ex.find(x=>x.pid===id);if(x&&x.lit!=null){x.lit=r2((+x.lit||0)+(+x.vol||1));litSync(x)}else if(x)x.q=(+x.q||0)+1;else ex.push({pid:id,q:1,p:p.p});xF='';xUI();svcTot();if($('xF'))$('xF').focus({preventScroll:true})}
+$('xRows').addEventListener('click',e=>{if(swClick(e))return;{const a=e.target.closest('[data-xan]');if(a){xAn=a.dataset.xan;{const o=ex.find(x=>x.pid===xAn);if(o)SW={t:'x',k:'x',o}}xOpen=true;xUI();const h=$('xRows').querySelector('.ann');if(h)h.scrollIntoView({block:'center',behavior:'smooth'});return}if(e.target.closest('[data-xanx]')){xAn=null;xUI();return}}if(e.target.closest('#xCat')){xOpen=!xOpen;xUI();const g=xOpen&&$('xF')||$('xCat');g.focus({preventScroll:true});return}
   const a=e.target.closest('[data-xadd]');if(a){e.preventDefault();xTake(a.dataset.xadd);return}
   const r=e.target.closest('[data-xrm]');if(r){ex.splice(+r.dataset.xrm,1);xUI();svcTot();return}
   const nm=e.target.closest('tr[data-x] .pnm');if(nm){ex.splice(+nm.closest('tr').dataset.x,1);xUI();svcTot()}});
@@ -2100,28 +2101,28 @@ function ghUI(){const lb=k=>(SV.find(x=>x[0]===k)||[,'Əlavə satış'])[1],inSV
   if(GH.some(g=>!g.own&&inSV(g))||document.querySelector('#sRows tr[data-gh]'))sRowsUI()}
 /* məhsulu dəyişmək (köhnə qaimədən gələn məhsulun yerinə başqasını seçmək) */
 let SW=null;
-const swSrc=()=>!SW?null:SW.t==='sl'?SL[SW.i]:SW.t==='x'?ex[SW.i]:GH[SW.i];
-const swB=(t,i)=>{const on=SW&&SW.t===t&&SW.i===i;return `<button type="button" class="swb${on?' on':''}" data-sw="${t}:${i}" aria-pressed="${!!on}">${on?'Ləğv et':'Dəyiş'}</button>`};
+/* SW.o — köhnə sətrin özü (sıra nömrəsi yox): siyahı dəyişsə də düz sətir əvəz olunur, köhnə heç vaxt qalmır */
+const swSrc=()=>SW?SW.o:null,swL_=t=>t==='sl'?SL:t==='x'?ex:GH;
+const swDrop=o=>[SL,ex,GH].forEach(L=>{const i=L.indexOf(o);if(i>=0)L.splice(i,1)});
+const swKof=(t,o)=>t==='sl'?o.k:t==='x'?'x':(SV.some(([q])=>q===o.k)?o.k:'x');
+const swB=(t,i)=>{const on=SW&&SW.o===swL_(t)[i];return `<button type="button" class="swb${on?' on':''}" data-sw="${t}:${i}" aria-pressed="${!!on}">${on?'Ləğv et':'Dəyiş'}</button>`};
 const swNote=()=>{const o=swSrc();if(!o)return'';const nm=o.pid&&P[o.pid]?pn(P[o.pid]):(o.n||'');return `<tr class="spr"><td></td><td colspan="4" class="note swn" style="margin:0">"${esc(nm)}" əvəzinə yeni məhsulun adını yazıb seçin. Say və litr eyni qalacaq.</td></tr>`};
 function swUI(){sRowsUI();xUI();ghUI()}
 function swClick(e){const b=e.target.closest('[data-sw]');if(!b)return false;const [t,ii]=b.dataset.sw.split(':'),i=+ii;
-  if(SW&&SW.t===t&&SW.i===i){SW=null;swUI();return true}
-  const o=t==='sl'?SL[i]:t==='x'?ex[i]:GH[i];if(!o)return true;
-  const k=t==='sl'?o.k:t==='x'?'x':(SV.some(([q])=>q===o.k)?o.k:'x');SW={t,i,k};
+  const o=swL_(t)[i];if(!o)return true;if(SW&&SW.o===o){SW=null;swUI();return true}
+  const k=swKof(t,o);SW={t,k,o};svAn=null;xAn=null;
   if(k==='x'){xOpen=true;xF=''}else{svOpen.add(k);svF[k]=''}
   swUI();const f=k==='x'?$('xF'):$('sRows').querySelector(`[data-cf="${k}"]`);if(f){f.scrollIntoView({block:'center',behavior:'smooth'});f.focus({preventScroll:true})}
   return true}
-function swTo(pid){const p=P[pid],o=swSrc();if(!p||!o){SW=null;return}const np=+p.p||0;
-  if(SW.t==='sl'||SW.t==='x'){o.pid=pid;o.p=np;if(o.lit!=null){o.vol=volOf(p)||o.vol||1;litSync(o)}}
-  else{GH.splice(SW.i,1);const q=+o.q||1;
-    if(SW.k==='x'){const l={pid,q,p:np};if(o.lit!=null){l.lit=o.lit;l.vol=volOf(p)||o.vol||1;litSync(l)}ex.push(l)}
-    else{const l=o.lit!=null?{k:SW.k,pid,q,p:np,lit:o.lit,vol:volOf(p)||o.vol||1}:{k:SW.k,pid,q,p:np};if(l.lit!=null)litSync(l);SL.push(l)}}
+function swTo(pid,k){const p=P[pid],o=swSrc();if(!p||!o){SW=null;return}const L=k==='x'?ex:SL,at=L.indexOf(o),l={pid,q:+o.q||1,p:+p.p||0};if(k!=='x')l.k=k;
+  if(o.lit!=null){l.lit=o.lit;l.vol=volOf(p)||o.vol||1;litSync(l)}
+  if(at>=0)L.splice(at,1,l);swDrop(o);if(at<0)L.push(l);
   SW=null;swUI();toast('Məhsul dəyişdirildi: '+pn(p))}
 /* oxşar mallar servis axtarışında */
 let svAn=null,xAn=null;
 const anB=(a,v,id)=>{const n=analogs(id).length;return n?`<button type="button" class="swb anb" data-${a}="${esc(v)}" title="Bu məhsulun oxşar mallarını göstər">Oxşar mal (${n})</button>`:''};
 const anNote=(x,id)=>`<tr class="spr ann"><td></td><td colspan="4" class="note swn" style="margin:0">Oxşar mallar: <b>${esc(pn(P[id]))}</b> — stokda olanı seçin <button type="button" class="swb" data-${x}="1">✕ Axtarışa qayıt</button></td></tr>`;
-function ownAdd(k){const n=(svF[k]||'').trim();if(!n.startsWith('+'))return;GH.push({id:null,k,n,p:0,q:1,own:true});svF[k]='';sRowsUI();ghUI();svcTot();const f=$('sRows').querySelector(`[data-cf="${k}"]`);if(f)f.focus({preventScroll:true});toast('Qeyd olundu: müştəri özü gətirib (+)')}
+function ownAdd(k){const n=(svF[k]||'').trim();if(!n.startsWith('+'))return;if(SW){swDrop(SW.o);SW=null;xUI()}GH.push({id:null,k,n,p:0,q:1,own:true});svF[k]='';sRowsUI();ghUI();svcTot();const f=$('sRows').querySelector(`[data-cf="${k}"]`);if(f)f.focus({preventScroll:true});toast('Qeyd olundu: müştəri özü gətirib (+)')}
 $('sRows').addEventListener('keydown',e=>{const f=e.target.closest('[data-cf]');if(!f||e.key!=='Enter')return;if((svF[f.dataset.cf]||'').trim().startsWith('+')){e.preventDefault();ownAdd(f.dataset.cf)}});
 function ghTake(i){const g={...i};if(g.q==null)g.q=1;if(isOwn(g)&&SV.some(([k])=>k===g.k))g.own=true;GH.push(g)}
 /* redaktə/kopya açılanda açıq kartları bağla — arxa fondakı kölgə formanın üstündə qalmasın */
