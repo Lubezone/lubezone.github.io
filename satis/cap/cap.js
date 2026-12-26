@@ -46,7 +46,7 @@ function rcPrint(){const h=$('rc').innerHTML;if(!h)return;const [w,ph]=RK(),f=fr
   if(ph)pack(d,w,ph);else mm=Math.max(Math.ceil(d.body.getBoundingClientRect().height*25.4/96)+3,w+1);
   const st=d.createElement('style');st.textContent=`@page{size:${w}mm ${mm}mm;margin:0}`;d.head.append(st);go(f)}
 {const r=document.createElement('div');r.className='row noshot';r.id='capRw';r.style.cssText='gap:8px;align-items:center;justify-content:flex-start;margin-bottom:8px;flex-wrap:wrap';
-r.innerHTML='<button type="button" class="pri" id="capRc">Çeki çıxar</button><label style="margin:0;display:flex;align-items:center;gap:6px;font-size:14px">Kağız<select id="capRW" style="width:auto"><option value="80x40">80 × 40 mm</option><option value="80">80 mm, uzun</option><option value="58">58 mm, uzun</option></select></label>';
+r.innerHTML='<button type="button" class="pri" id="capRc">Çap et</button><label style="margin:0;display:flex;align-items:center;gap:6px;font-size:14px">Kağız<select id="capRW" style="width:auto"><option value="80x40">80 × 40 mm</option><option value="80">80 mm, uzun</option><option value="58">58 mm, uzun</option></select></label>';
 $('waR').before(r);$('capRW').value=KZ[g('capK','')]?g('capK',''):'80x40';$('capRW').onchange=e=>s('capK',e.target.value);$('capRc').onclick=rcPrint}
 
 /* ---- mal etiketi ---- */
