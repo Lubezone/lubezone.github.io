@@ -1,6 +1,8 @@
 /* Barkod: USB/Bluetooth skaner və kamera. index.html-də BARKOD=false edilsə, hamısı yox olur; p.b (barkod) məlumatı qalır.
    Bir malın bir neçə barkodu ola bilər: "4100420012345, 4100420054321" */
 (()=>{const x$=window.BCX;if(!x$||!BARKOD)return;const $=i=>document.getElementById(i),{esc,toast,r2,pn,avail,save,findP,add,grid,rGrid,rPick,rPkAdd,rPkClose,sPick,sPkAdd,pEdOpen,vcSay,vcStop,vcOpen,vwIm}=x$;
+/* zavod etiketləri: "90915YZZE2  5" (kod, boşluq, partiya rəqəmi) → 90915YZZE2; "17220 RNA A00" → 17220RNAA00 */
+const cln=v=>{v=String(v==null?'':v).replace(/[\u0000-\u001f\u00a0]/g,' ').replace(/^[\s*]+|[\s*]+$/g,'');const a=v.split(/\s{2,}/);if(a.length>1&&a[0].replace(/\s/g,'').length>=6)v=a[0];return v.replace(/\s+/g,'')};
 const nm=v=>{v=String(v||'').trim().toUpperCase().replace(/\s+/g,'');return /^\d{8,14}$/.test(v)?v.replace(/^0+/,'')||v:v};
 const codesB=p=>String(p&&p.b||'').split(/[\s,;]+/).filter(Boolean).map(nm);
 /* EAN/UPC yoxlama rəqəmi */
@@ -18,7 +20,7 @@ function pick(id){const w=at();beep(true);
   if(w==='sale'){if(x$.swL){sPick(id);return}
     if(x$.sPkId){sPkAdd();if(x$.sPkId)return}
     $('q').value='';grid();add(id);const l=x$.cart.find(x=>x.id===id&&x.lit==null&&!x.um);if(l&&!(avail(id)-l.q<0))toast(l.n+' · '+l.q+' ədəd');$('q').focus()}}
-function go(code){code=String(code||'').trim();const w=at();if(!w)return;
+function go(code){code=cln(code);const w=at();if(!w)return;
   if(!good(code)){beep(false);return toast('Bu, malın barkodu deyil')}
   const H=hits(code);
   if(w==='rec'&&!$('rNewF').hidden){if(H.length)return toast('Bu barkod artıq var: '+pn(x$.P[H[0]]));$('nB').value=code;beep(true);return}
@@ -35,7 +37,9 @@ document.body.append(D);
 const st=document.createElement('style');st.textContent='.bcl{max-height:min(46vh,360px);overflow:auto;margin-top:8px;display:grid;gap:4px}.bcl button{text-align:left;min-height:44px;white-space:normal;padding:8px 12px}.bcl small{display:block;opacity:.75}#v-rec>div>.bar .vcam,#v-sale .slnew>.bar .vcam{min-height:40px!important;height:auto}';document.head.append(st);
 let cod='',sel=null,many=false;
 const row=([i,p])=>`<button type="button" data-bci="${esc(i)}">${esc(pn(p))}<small>${esc([p.br,p.c].filter(Boolean).join(' · '))}${p.b?' · barkodu var':''}</small></button>`;
-function list(){const q=$('bcQ').value.trim();$('bcL').innerHTML=many&&!q?hits(cod).map(i=>row([i,x$.P[i]])).join(''):q?findP(q).slice(0,30).map(row).join('')||'<div class="empty">Tapılmadı</div>':''}
+function list(){const q=$('bcQ').value.trim(),o=!q&&!many?own(cod):[];$('bcL').innerHTML=o.length?'<small style="display:block;margin:2px 0">Bu kodla tapılanlar:</small>'+o.map(row).join(''):many&&!q?hits(cod).map(i=>row([i,x$.P[i]])).join(''):q?findP(q).slice(0,30).map(row).join('')||'<div class="empty">Tapılmadı</div>':''}
+/* barkodda malın öz kodu yazılıbsa, həmin mallar dərhal göstərilir (seçimi yenə sahib edir) */
+const own=c=>/[A-Z]/i.test(c)||c.length<12&&!gt(c)?findP(c).sort((x,y)=>(nm(pn(y[1]).replace(/[^A-Z0-9]/gi,'')).includes(nm(c.replace(/[^A-Z0-9]/gi,''))))-(nm(pn(x[1]).replace(/[^A-Z0-9]/gi,'')).includes(nm(c.replace(/[^A-Z0-9]/gi,''))))).slice(0,8):[];
 function ask(c,H){cod=c;sel=null;many=H.length>1;beep(false);$('bcH').textContent=many?'Bu barkod bir neçə maldadır':'Yeni barkod';
   $('bcT').innerHTML=many?`<b>${esc(c)}</b> — hansını istəyirsiniz?`:`<b>${esc(c)}</b> hələ tanış deyil. Hansı maldır? Bir dəfə seçin, sonra proqram özü tanıyacaq.`;
   $('bcA').hidden=false;$('bcY').hidden=true;$('bcQ').value='';$('bcNew').hidden=at()!=='rec'||many;list();D.classList.add('on');$('bcQ').focus()}
@@ -60,9 +64,9 @@ document.addEventListener('keydown',e=>{
   if(!$('lk').hidden||(a&&a.type==='password'))return;
   const back=v=>{if(bx&&'value' in bx&&bx.tagName!=='BUTTON'){bx.value=v;bx.dispatchEvent(new Event('input',{bubbles:true}))}};
   if(fast){
-    if(a&&(a.id==='sPkU'||a.id==='nB'||a.id==='bcQ'&&!good(c)))return;
-    if(a&&a.id==='fb'){e.preventDefault();e.stopImmediatePropagation();const o=ov.trim();back(o&&!codesB({b:o}).includes(nm(c))?o+', '+c:o||c);return}
-    if(D.classList.contains('on')){e.preventDefault();e.stopImmediatePropagation();back(ov);if(nm(c)!==nm(cod))toast('Əvvəl bu barkodu bitirin');return}
+    if(a&&(a.id==='sPkU'||a.id==='nB'||a.id==='bcQ'&&!good(cln(c))))return;
+    if(a&&a.id==='fb'){e.preventDefault();e.stopImmediatePropagation();const o=ov.trim();{const k=cln(c);back(o&&!codesB({b:o}).includes(nm(k))?o+', '+k:o||k)};return}
+    if(D.classList.contains('on')){e.preventDefault();e.stopImmediatePropagation();back(ov);if(nm(cln(c))!==nm(cod))toast('Əvvəl bu barkodu bitirin');return}
     if(document.querySelector('.dlg.on'))return;
     if(at()){e.preventDefault();e.stopImmediatePropagation();back(a&&(a.id==='q'||a.id==='rq')?'':ov);go(c);return}
     return}
@@ -83,13 +87,19 @@ for(const q of ['rq','q']){const b=document.createElement('button');b.type='butt
 let zx=null;const zxL=()=>zx||(zx=new Promise((ok,no)=>{const s=document.createElement('script');s.src='bar/zx.js?v=1';s.onload=()=>window.barRead?ok():no(Error('zx'));s.onerror=()=>{zx=null;no(Error('zx'))};document.head.append(s)}));
 /* kadrın ortası tam keyfiyyətlə: kiçik barkodlar üçün */
 const mc=document.createElement('canvas'),mid=v=>{const w=v.videoWidth,h=v.videoHeight,a=Math.round(w*.6),b=Math.round(h*.6);mc.width=a;mc.height=b;const x=mc.getContext('2d',{willReadFrequently:true});x.drawImage(v,(w-a)/2,(h-b)/2,a,b,0,0,a,b);return x.getImageData(0,0,a,b)};
-const best=L=>L.find(gt)||L.find(good)||'';
+/* telefonun öz oxuyucusu (Android Chrome): bulanıq kadrda daha güclüdür; yoxdursa, zx.js */
+let bd=null,bdT=0;const nat=async src=>{if(!bdT){bdT=1;try{if('BarcodeDetector' in window){const f=await BarcodeDetector.getSupportedFormats(),w=['ean_13','ean_8','upc_a','upc_e','code_128','code_39','itf','data_matrix'].filter(x=>f.includes(x));if(w.length)bd=new BarcodeDetector({formats:w})}}catch(_){bd=null}}if(!bd)return[];try{return(await bd.detect(src)).map(x=>x.rawValue)}catch(_){return[]}};
+const cv=im=>{const c=document.createElement('canvas');c.width=im.width;c.height=im.height;c.getContext('2d').putImageData(im,0,0);return c};
+/* zəif şəkil üçün: kontrastı artırır */
+const cst=im=>{const d=im.data,h=new Uint32Array(256);for(let i=0;i<d.length;i+=16)h[d[i+1]]++;let n=d.length/16,a=0,b=255,c=0;for(;a<255;a++){c+=h[a];if(c>n*.03)break}c=0;for(;b>0;b--){c+=h[b];if(c>n*.03)break}const k=255/Math.max(20,b-a),o=new ImageData(im.width,im.height);for(let i=0;i<d.length;i+=4){const v=((d[i]+2*d[i+1]+d[i+2])/4-a)*k;o.data[i]=o.data[i+1]=o.data[i+2]=v;o.data[i+3]=255}return o};
+const best=L=>{L=L.map(cln);return L.find(gt)||L.find(good)||''};
 const done=c=>{vcStop();go(c)};
 const tip='Kameranı malın barkoduna tutun. Düymə basmaq lazım deyil, özü oxuyacaq.';
 window.bcLoop=async()=>{const my=++x$.vcR,v=$('vcV'),live=()=>my===x$.vcR&&x$.vcS;let er=0,pr='',k=0;vcSay('Oxuyan hazırlanır…');
-  try{await zxL()}catch(_){if(live())vcSay('Oxuyan yüklənmədi. İnterneti yoxlayın və ya barkodun rəqəmlərini axtarışa yazın.');return}
-  if(!live())return;vcSay(tip);
-  while(live()){if(v.readyState>=2)try{const c=best(await barRead(k++%2?mid(v):vwIm(v,v.videoWidth,v.videoHeight,1280)));if(!live())return;er=0;if(c){if(c===pr)return done(c);pr=c}}catch(_){if(++er>5){if(live())vcSay('Oxumaq alınmadı. Barkodun rəqəmlərini axtarışa yazın.');return}}
+  await nat(mc);let z=true;try{await zxL()}catch(_){z=false;if(!bd){if(live())vcSay('Oxuyan yüklənmədi. İnterneti yoxlayın və ya barkodun rəqəmlərini axtarışa yazın.');return}}
+  if(!live())return;vcSay(tip);const t0=Date.now();let hn=0;
+  while(live()){if(v.readyState>=2)try{let c=best(await nat(v));if(!c&&z){const j=k++%4,im=j%2?mid(v):vwIm(v,v.videoWidth,v.videoHeight,1280);c=best(await barRead(j>1?cst(im):im))}if(!live())return;if(!c&&!hn&&Date.now()-t0>9000){hn=1;vcSay('Oxunmur? Bir az uzaqlaşdırın (15–20 sm), işığa tutun. Alınmasa, aşağıdan şəkil çəkin: daha dəqiq oxuyur.')}er=0;if(c){if(c===pr)return done(c);pr=c}}catch(_){if(++er>5){if(live())vcSay('Oxumaq alınmadı. Barkodun rəqəmlərini axtarışa yazın.');return}}
     await new Promise(r=>setTimeout(r,pr?20:90))}};
-window.bcFile=async im=>{await zxL();for(const x of [1600,1000,2600]){const c=best(await barRead(vwIm(im,im.width,im.height,x)));if(c){done(c);return}}vcSay('Bu şəkildə barkod tapılmadı. Yaxından və aydın çəkin.')};
+window.bcFile=async im=>{vcSay('Şəkil oxunur…');let c=best(await nat(im));if(!c){await zxL();for(const x of [1600,1000,2600,700]){const a=vwIm(im,im.width,im.height,x);c=best(await barRead(a))||best(await barRead(cst(a)));if(c)break}}
+  /* hissə-hissə: barkod şəkildə kiçikdirsə */if(!c)for(const f of [.5,.34]){const w=im.width*f,h=im.height*f;for(let y=0;!c&&y<=im.height-h+1;y+=h/2)for(let x=0;!c&&x<=im.width-w+1;x+=w/2){const k=Math.min(1,1300/Math.max(w,h));mc.width=w*k;mc.height=h*k;const g=mc.getContext('2d',{willReadFrequently:true});g.drawImage(im,x,y,w,h,0,0,mc.width,mc.height);c=best(await barRead(g.getImageData(0,0,mc.width,mc.height)))}if(c)break}if(c){done(c);return}vcSay('Bu şəkildə barkod tapılmadı. Yaxından və aydın çəkin.')};
 })();
