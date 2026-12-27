@@ -92,7 +92,8 @@ async function firebaseApi() {
     /* profil şəkli: servis də görsün (mfoto kiçik, mfotob böyük); yalnız müştəri özü və sahib oxuyur */
     async foto(uid, k, d) { const b = F.writeBatch(db), t = Date.now(); if (k) { b.set(F.doc(db, 'mfoto', uid), { k, t }); b.set(F.doc(db, 'mfotob', uid), { d, t }); } else { b.delete(F.doc(db, 'mfoto', uid)); b.delete(F.doc(db, 'mfotob', uid)); } await b.commit(); },
     async setName(n) { await A.updateProfile(auth.currentUser, { displayName: n }); USER.displayName !== n && (USER = auth.currentUser); },
-    async cars(uid) { const d = await F.getDoc(F.doc(db, 'mm', uid)); return d.exists() ? (d.data().cars || []) : []; },
+    async cars(uid) { const d = await F.getDoc(F.doc(db, 'mm', uid)); return d.exists() ? (d.data().cars || []) : null; }, // null: dükan maşınları hələ göndərməyib
+    watchCars(uid, cb) { return F.onSnapshot(F.doc(db, 'mm', uid), d => { if (d.exists()) cb((d.data().cars || []).map(c => normPl(c.plate)).sort().join()); }, () => { }); },
     async savePl(uid, pl) { await F.updateDoc(F.doc(db, 'musteri', uid), { pl }); },
     /* sahib: maşının parkı birbaşa bazadan (müştərilərdə satış proqramı göndərir) */
     async parkMap() { const [a, b] = await Promise.all([F.getDocs(F.collection(db, 'parks')), F.getDocs(F.collection(db, 'parkcar'))]), n = {}, o = {}; a.docs.forEach(d => { n[d.id] = d.data().n || ''; }); b.docs.forEach(d => { o[d.id] = n[d.data().pk] || ''; }); return o; },
@@ -605,6 +606,11 @@ function waitUi() {
 }
 $('wait').addEventListener('click', e => { if (e.target.id === 'wPh') { $('fReq').hidden = false; $('inPhone').focus(); } });
 let ldT = 0;
+/* təsdiqdən sonra dükanın göndərdiyi maşınlar gələn kimi siyahı özü açılır (müştəri nişan yazmır) */
+let unCar = null, carU = '', carS = null, carBit = false;
+function carWatch() { if (!api.watchCars || carU === USER.uid) return; if (unCar) unCar(); const u = carU = USER.uid; carS = null; carBit = false;
+  unCar = api.watchCars(u, s => { const old = carS; carS = s; if (old === s) return; const have = new Set(CARS.map(c => normPl(c.plate))), hd = new Set(hidPl()); if (s.split(',').every(x => !x || have.has(x) || hd.has(x))) return;
+    const go = () => { if (!USER || USER.uid !== u || ME?.st !== 'tesdiq') return; if (mOpen || cOpen || pOpen || carSel !== null) { setTimeout(go, 2000); return; } loadAll(); }; go(); }); }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && USER && ME && ME.st === 'tesdiq' && Date.now() - ldT > 6e4 && carSel === null && !mOpen && !cOpen && !pOpen) loadAll(); });
 async function loadAll() {
   ldT = Date.now();
@@ -614,11 +620,12 @@ async function loadAll() {
   try { const b = await api.bonus(); BON = b || BON0; } catch (x) { BON = null; }
   if (ME.st !== 'tesdiq') { CARS = []; drawCars([]); waitUi(); pinOffer(); return; }
   try {
-    if (ME.st === 'tesdiq') L = await api.cars(USER.uid);
+    L = await api.cars(USER.uid); const yox = !L; L = L || [];
     const have = new Set(L.map(c => normPl(c.plate))), keep = [];
     for (const pl of myPl()) { if (have.has(pl)) { keep.push(pl); continue; } const c = await api.carByPlate(pl); if (c) { L.push(c); have.add(pl); keep.push(pl); } }
     if (api.parkMap && L.length > 1 && await api.isOwner()) try { const pm = await api.parkMap(); L.forEach(c => { const k = normPl(c.plate); if (k in pm) c.pk = pm[k]; }); } catch (e) { }
     setPl(keep); const hd = new Set(hidPl()); L = L.filter(c => !hd.has(normPl(c.plate)));
+    if (yox && !L.length && !carBit) { CARS = []; homeTip(); if (mOpen !== 'cars') $('fPl').hidden = true; $('plH').hidden = true; box.innerHTML = '<div class="card empty"><b>Nömrəniz təsdiqləndi ✓</b><br>Maşınlarınız gətirilir, bir az gözləyin…</div>'; const u = USER.uid; setTimeout(() => { if (!USER || USER.uid !== u || carBit) return; carBit = true; if (!CARS.length && ME?.st === 'tesdiq' && !mOpen) loadAll(); }, 30000); return; }
   } catch (x) { box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
   drawCars(L); pinOffer();
 }
@@ -753,7 +760,7 @@ function start(u) {
       req.hidden = false; CARS = []; homeTip(); return;
     }
     if (mOpen !== 'phone') req.hidden = true; w.hidden = true;
-    loadAll();
+    if (me.st === 'tesdiq') carWatch(); loadAll();
   });
 }
 $('fPl').addEventListener('submit', async e => {
@@ -770,7 +777,7 @@ $('fPl').addEventListener('submit', async e => {
   try { api = DEMO ? demoApi() : await firebaseApi(); }
   catch (x) { if (IOS && window.lzTekrar) { lzTekrar(); return; } $('load').innerHTML = '<div class="empty">Tətbiq açılmadı. İnterneti yoxlayıb yenidən açın.</div>'; return; }
   if (DEMO) { const d = document.createElement('div'); d.className = 'demo'; d.textContent = 'SINAQ REJİMİ'; document.body.append(d); }
-  api.onUser(u => { if (!u) { USER = null; CARS = []; YZ = null; yzOnv(); yzDraw(); if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(x => ({ id: x.id })) })).catch(() => { }); ME = null; menuOff(); if (ssG('lzQonaq') === '1') qonaq(); else show('vLogin'); return; } start(u); });
+  api.onUser(u => { if (!u) { USER = null; CARS = []; if (unCar) unCar(); unCar = null; carU = ''; YZ = null; yzOnv(); yzDraw(); if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(x => ({ id: x.id })) })).catch(() => { }); ME = null; menuOff(); if (ssG('lzQonaq') === '1') qonaq(); else show('vLogin'); return; } start(u); });
 })();
 /* özü yenilənmə: açılanda və ön plana qayıdanda yeni versiya varsa, açıq pəncərə yoxdursa səhifə təzələnir (hər versiya üçün bir dəfə) */
 const verNow = +(new URL(import.meta.url).searchParams.get('v') || 0); let verT = 0, inT = 0; document.addEventListener('input', () => { inT = Date.now(); }, true);

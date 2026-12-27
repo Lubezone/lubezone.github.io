@@ -283,7 +283,10 @@
         if(x&&confirm('Şəkil silinsin?')){try{await picDel(x.dataset.px)}catch(er){alert('Silinmədi: '+(er.code||er.message))}mtPics()}});
       pf.onchange=async()=>{const fl=pf.files[0],id=pfId;if(!fl||!id)return;const b=w.querySelector(`[data-pf="${CSS.escape(id)}"]`);if(b){b.disabled=true;b.textContent='Yüklənir…'}
         try{await picSave(id,await picShrink(fl))}catch(er){alert('Şəkil saxlanmadı: '+(er.code||er.message||'fayl oxunmadı'))}mtPics()};
-      w.querySelector('#mtRq').addEventListener('click',async e=>{const b=e.target.closest('[data-rq]');if(!b)return;const f=await authed,[uid,st]=b.dataset.rq.split('|');b.disabled=true;await f.Fs.updateDoc(f.Fs.doc(f.db,'musteri',uid),{st,ok:Date.now()})});
+      w.querySelector('#mtRq').addEventListener('click',async e=>{const b=e.target.closest('[data-rq]');if(!b)return;const f=await authed,[uid,st]=b.dataset.rq.split('|');b.disabled=true;const B=f.Fs.writeBatch(f.db);B.update(f.Fs.doc(f.db,'musteri',uid),{st,ok:Date.now()});
+        /* təsdiqlə birlikdə müştərinin bütün maşınları da dərhal gedir (tətbiq gözləməsin) */
+        try{const m=LZ.musteri[uid];if(st==='tesdiq'&&!cvB&&['sales','hist','products','parks','parkcar','cfg','masinph'].every(c=>LZ[c])){let d;LZ.musteri[uid]={...m,st};try{d=csBuild().out['mm/'+uid]}finally{LZ.musteri[uid]=m}if(d)B.set(f.Fs.doc(f.db,'mm',uid),d)}else if(st==='redd')B.delete(f.Fs.doc(f.db,'mm',uid))}catch(er){console.error('[fb] maşınlar',er)}
+        try{await B.commit()}catch(er){b.disabled=false;alert('Alınmadı: '+(er.code||er.message))}});
       w.querySelector('#bnS').onclick=async()=>{const v=i=>w.querySelector('#'+i).value.trim(),n=Math.round(+v('bnN')),t=v('bnT'),pc=+v('bnP')||0,from=v('bnF')?new Date(v('bnF')+'T00:00').getTime():0,on=w.querySelector('#bnO').checked;
         if(on&&(!(n>=2)||!t||!from))return alert('Neçənci gəliş (ən azı 2), nə qazanır və tarix yazılmalıdır.');const f=await authed;try{await f.Fs.setDoc(f.Fs.doc(f.db,'dukan','bonus'),{on,n:n||3,t,pc:pc>0&&pc<=90?pc:null,from:from||Date.now()});alert('Bonus saxlanıldı')}catch(er){alert('Saxlanmadı: '+(er.code||er.message))}};
       w.querySelector('#mtDk').onclick=async()=>{const f=await authed,o={};w.querySelectorAll('[data-dk]').forEach(i=>o[i.dataset.dk]=i.value.trim());await f.Fs.setDoc(f.Fs.doc(f.db,'dukan','info'),o);alert('Dükan məlumatı saxlanıldı')};
