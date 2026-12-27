@@ -668,8 +668,16 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
 .psr{margin:12px 0 10px}.psr label{font-size:15px;margin-bottom:4px}.psr input{font-size:16px;min-height:44px;padding:0 12px}.psrow select{font-size:16px;min-height:44px}
 #pAdd{padding-top:7px;padding-bottom:7px}#pAdd summary{font-size:15px;min-height:28px}#pAdd[open]{padding-bottom:12px}#pAdd[open] summary{margin-bottom:8px}
 #pf{align-items:end}
+/* maşın siyahısında kilometraj */
+.ck1,.ck2{font-size:14px;font-weight:500;color:var(--mut);white-space:nowrap}.ck1 b,.ck2 b{font-size:16px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}.ck2 b{color:light-dark(#0a7a5c,#5fcaa5)}.ck1:empty,.ck2:empty,.tc.open .ck1,.tc.open .ck2{display:none}
+@media(min-width:1200px){.tc:not(.open)>button>.cr:has(.ck2){display:grid;grid-template-columns:minmax(0,1fr) 205px 225px;gap:0 16px;align-items:baseline}.tc:not(.open)>button .ck1:empty{display:block}}
+@media(max-width:1199px){.tc:not(.open)>button>.cr:has(>.crn){display:contents}.crn{color:var(--ink);font-size:17px;font-weight:600}.tc:not(.open)>button:has(.crn)>:is(.pl,.tm,.sm){grid-row:1}
+.tc:not(.open)>button .crn{grid-row:1;grid-column:2}.tc:not(.open)>button:has(.crn)>.tm{grid-column:3}.tc:not(.open)>button:has(.crn)>.sm{grid-column:4}.tc:not(.open)>button .ck1{grid-row:2;grid-column:1/3;padding-left:12px}.tc:not(.open)>button .ck2{grid-row:2;grid-column:2/-1}.tc:not(.open)>button .ck1:not(:empty)+.ck2{padding-left:44px}#v-svc .tc:not(.open)>button:has(.ck2){padding-bottom:5px}}
+@media(max-width:640px){#v-svc .tc:not(.open)>button:has(.crn){grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding-bottom:7px}#v-svc .tc:not(.open)>button:has(.crn)>.pl{grid-column:1;width:100%;max-width:170px;min-width:0;box-sizing:border-box}#v-svc .tc:not(.open)>button:has(.crn)>.sm{grid-column:2}#v-svc .tc:not(.open)>button .crn{grid-row:2;grid-column:1;margin-left:12px}#v-svc .tc:not(.open)>button:has(.crn)>.tm{grid-row:2;grid-column:2;justify-self:end;margin-left:0}#v-svc .tc:not(.open)>button .ck1{grid-row:3;grid-column:1/-1}#v-svc .tc:not(.open)>button .ck2{grid-row:4;grid-column:1/-1;padding-left:12px}}
 /* axtarışdakı ✕ yazı olanda daim görünür (siçan üstündə olmasa da) */
 input[type=search]::-webkit-search-cancel-button{opacity:1!important;pointer-events:auto!important;cursor:pointer}
+input[type=search]:placeholder-shown::-webkit-search-cancel-button{display:none!important}
+@media(max-width:420px){#qtB{padding:0 7px!important;font-size:13px;flex:none}#blSw{padding-inline:6px!important;font-size:12px;gap:2px}.top{gap:6px}.top h1{font-size:15px;min-width:0}.top .stat{gap:6px}}
 #v-prod.sq #pCats,#v-prod.sq .pnt,#v-prod.sq:not(.an) #pqN{display:none}#v-prod.sq .psr{margin-bottom:6px}#v-prod.sq .ptw,#v-prod.sq .ptab{margin-top:0}#sp-date:has(#hq:not(:placeholder-shown)) #tdHint{display:none}#cres .tcl{margin-top:8px}
 @media(min-width:1040px){
 main input,main select{min-height:36px;font-size:15px}main button{min-height:36px;font-size:15px}
@@ -695,7 +703,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 440 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 441 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -709,12 +717,12 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
     <div class="card slist" id="slLst" hidden>
       <div class="row slf" style="justify-content:space-between;flex-wrap:wrap;gap:8px"><h3 style="margin:0">Satış listi</h3><select id="slLP" aria-label="Dövr" style="width:auto"><option value="day">Bu gün</option><option value="mon">Aylıq</option><option value="rng">Tarix aralığı</option></select></div>
       <div class="slrng" id="slLR" hidden><label class="inl">Başlanğıc tarix<input type="date" id="slLD"></label><label class="inl">Son tarix<input type="date" id="slLE"></label></div>
-      <input type="search" id="slLQ" autocomplete="off" aria-label="Axtarış" style="margin-top:4px">
+      <input type="search" placeholder=" " id="slLQ" autocomplete="off" aria-label="Axtarış" style="margin-top:4px">
       <table class="slt"><thead><tr><th class="hd">Tarix</th><th class="hd">Qaimə</th><th>Malın adı</th><th>Ədəd</th><th>Qiymət</th><th>Maya</th><th>Cəmi</th><th>Xeyir</th></tr></thead><tbody id="slLB"></tbody></table>
     </div>
     <div class="slnew">
       <div class="swl" id="swLB" hidden role="status"><span></span><button type="button">Ləğv et</button></div>
-      <div class="bar" style="margin-top:12px"><input id="q" type="search" autocomplete="off"></div>
+      <div class="bar" style="margin-top:12px"><input id="q" type="search" placeholder=" " autocomplete="off"></div>
       <div class="cats" id="cats" hidden></div>
       <div class="rdd" id="grid" hidden></div>
       <div class="rpk card" id="sPk" hidden></div>
@@ -733,7 +741,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
         <div class="row" style="flex-wrap:wrap;gap:10px"><h3 style="margin:0">Satış qaimələri</h3>
           <span class="inl"><select id="slP" style="width:auto" aria-label="Dövr"><option value="today">Bu gün</option><option value="mon">Aylıq</option><option value="rng">Tarix aralığı</option></select><input type="date" id="slD" hidden aria-label="Tarix"></span></div>
         <div class="slrng" id="slR" hidden><label class="inl">Başlanğıc tarix<input type="date" id="slF"></label><label class="inl">Son tarix<input type="date" id="slT"></label></div>
-        <div class="bar" style="margin-top:4px"><input id="slQ" type="search" aria-label="Qaimə axtar" autocomplete="off"></div>
+        <div class="bar" style="margin-top:4px"><input id="slQ" type="search" placeholder=" " aria-label="Qaimə axtar" autocomplete="off"></div>
         <p class="note" style="margin:6px 0 0">Qaiməyə basın, açılacaq. Silinən mallar anbara qayıdır.</p>
         <div id="slSum" class="slsum"></div>
         <div id="slb" class="qms"></div>
@@ -791,7 +799,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
       </div>
       <div id="sp-park" hidden>
         <div style="display:flex;gap:16px;align-items:flex-start;margin-top:4px">
-          <div style="flex:1;min-width:0"><input style="width:100%" id="pkQ" type="search" autocomplete="off" aria-label="Park axtar: adı, sahibin telefonu və ya maşının nömrəsi"><div id="pkNames" class="pkn"></div></div>
+          <div style="flex:1;min-width:0"><input style="width:100%" id="pkQ" type="search" placeholder=" " autocomplete="off" aria-label="Park axtar: adı, sahibin telefonu və ya maşının nömrəsi"><div id="pkNames" class="pkn"></div></div>
           <button type="button" id="pkB1" class="pkplus" aria-pressed="false" aria-label="Park əlavə et" title="Park əlavə et">+</button>
         </div>
         <form id="pkF" class="card bar" style="align-items:end;flex-wrap:wrap;margin-top:12px;padding:12px 14px" autocomplete="off" hidden>
@@ -801,7 +809,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
         </form>
       </div>
       <div id="sp-car" hidden>
-        <div class="cs kmw"><input id="cq" type="search" autocomplete="off" aria-label="Dövlət nömrəsi və ya VIN ilə axtar" style="flex:1;min-width:0"><button type="button" id="cqCam" class="vcam cqcam" aria-label="Maşın nömrəsini kamera ilə oxu" title="Maşın nömrəsini kamera ilə oxu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
+        <div class="cs kmw"><input id="cq" type="search" placeholder=" " autocomplete="off" aria-label="Dövlət nömrəsi və ya VIN ilə axtar" style="flex:1;min-width:0"><button type="button" id="cqCam" class="vcam cqcam" aria-label="Maşın nömrəsini kamera ilə oxu" title="Maşın nömrəsini kamera ilə oxu"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
         <div id="cres"></div>
       </div>
     </div>
@@ -859,10 +867,10 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
   <section id="v-rec" class="sale" hidden>
     <div class="rmode" id="rMode" role="tablist"><button type="button" data-rmode="0" class="on" role="tab" aria-selected="true">📦 Məhsul qəbulu</button><button type="button" data-rmode="1" role="tab" aria-selected="false">↩ Məhsul qaytarışı</button></div>
     <div>
-      <div class="bar" style="margin-top:12px"><input id="rq" type="search" autocomplete="off"><button type="button" id="rNewB">+ Yeni məhsul</button></div>
+      <div class="bar" style="margin-top:12px"><input id="rq" type="search" placeholder=" " autocomplete="off"><button type="button" id="rNewB">+ Yeni məhsul</button></div>
       <form id="rNewF" class="card sg" style="margin-bottom:12px" hidden>
         <div class="anadd" id="rAnB" hidden style="grid-column:1/-1"></div>
-        <div class="oxw" style="grid-column:1/-1"><span class="oxl">Oxşar mal — adını və ya kodunu yazın: OEM, kateqoriya, avtomarka özü yazılır</span><input class="oxq" data-tg="nO" type="search" autocomplete="off"><div class="rdd oxd" hidden></div><small class="oxs"></small></div>
+        <div class="oxw" style="grid-column:1/-1"><span class="oxl">Oxşar mal — adını və ya kodunu yazın: OEM, kateqoriya, avtomarka özü yazılır</span><input class="oxq" data-tg="nO" type="search" placeholder=" " autocomplete="off"><div class="rdd oxd" hidden></div><small class="oxs"></small></div>
         <label>Məhsulun adı<input id="nN" required></label>
         <label>Kateqoriya<select id="nC"></select></label>
         <label>Avtomarka<input id="nAm" list="amList" autocomplete="off"></label>
@@ -882,7 +890,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
       <div class="card hcard"><div class="row" style="flex-wrap:wrap"><h3 style="margin:0">Məhsul qəbulları</h3></div>
         <div class="row rlf" style="flex-wrap:wrap;margin-top:8px"><span style="display:inline-flex;gap:6px;align-items:center"><label class="inl" for="rlS">Təchizatçı</label><span class="rlsw"><select id="rlS" style="width:auto"></select><button type="button" id="rlSX" class="rlsx" hidden title="Təchizatçı seçimini sil — hamısı görünsün" aria-label="Təchizatçı seçimini sil">✕</button></span></span><select id="rlP" style="width:auto" aria-label="Dövr"><option value="today">Bu gün</option><option value="rng">Tarix aralığı</option></select></div>
         <div class="row rlf" id="rlR" style="flex-wrap:wrap;margin-top:8px;justify-content:flex-end;gap:8px 16px" hidden><label class="inl">Başlanğıc tarix<input type="date" id="rlF" style="width:auto"></label><label class="inl">Son tarix<input type="date" id="rlT" style="width:auto"></label></div>
-        <div class="bar" style="margin-top:8px"><input id="rlQ" type="search" autocomplete="off"></div>
+        <div class="bar" style="margin-top:8px"><input id="rlQ" type="search" placeholder=" " autocomplete="off"></div>
         <div id="rlPi" class="slpi"></div>
         <p class="note" style="margin:4px 0 0">Qəbulu dəyişmək üçün "Düzəlt", silmək üçün "Sil" basın. Silinəndə məhsullar stokdan çıxılır, təchizatçı borcu da düzəlir.</p>
         <table class="stack"><thead><tr><th>Tarix</th><th>Təchizatçı</th><th>Məhsullar</th><th class="num">Cəmi maya</th><th class="num">Ödənilib</th><th></th></tr></thead><tbody id="rlb"></tbody></table>
@@ -919,7 +927,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
           <label>Telefon<input id="suT" inputmode="tel"></label>
           <button class="pri" style="align-self:end">Əlavə et</button>
         </form>
-        <label style="display:block;margin-top:12px;font-weight:600">Təchizatçı axtar<input id="suQ" type="search" autocomplete="off" style="display:block;width:100%;margin-top:4px;font-size:17px;padding:10px 12px"></label>
+        <label style="display:block;margin-top:12px;font-weight:600">Təchizatçı axtar<input id="suQ" type="search" placeholder=" " autocomplete="off" style="display:block;width:100%;margin-top:4px;font-size:17px;padding:10px 12px"></label>
         <div class="sul" id="suList"></div>
       </div>
     </div>
@@ -929,7 +937,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
 
   <section id="v-nis" hidden>
     <div class="kpi" id="nsK"></div>
-    <div class="card"><label for="nsQ">Borclu axtar</label><input id="nsQ" type="search" autocomplete="off"></div>
+    <div class="card"><label for="nsQ">Borclu axtar</label><input id="nsQ" type="search" placeholder=" " autocomplete="off"></div>
     <div class="nsl" id="nsL"></div>
   </section>
 
@@ -980,11 +988,11 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
   </section>
 
   <section id="v-prod" hidden>
-    <div class="psr"><label for="pq">Məhsul axtar</label><div class="psrow"><input id="pq" type="search" autocomplete="off"><select id="pCats" aria-label="Kateqoriyalar"></select></div><div id="pqN" class="pqn" aria-live="polite"></div></div>
+    <div class="psr"><label for="pq">Məhsul axtar</label><div class="psrow"><input id="pq" type="search" placeholder=" " autocomplete="off"><select id="pCats" aria-label="Kateqoriyalar"></select></div><div id="pqN" class="pqn" aria-live="polite"></div></div>
     <details class="card padd" id="pAdd"><summary>+ Yeni məhsul əlavə et</summary>
     <div class="anadd" id="anAddB" hidden></div>
     <form class="sg" id="pf">
-      <div class="oxw" style="grid-column:1/-1"><span class="oxl">Oxşar mal — adını və ya kodunu yazın: OEM, kateqoriya, avtomarka özü yazılır</span><input class="oxq" data-tg="fo" type="search" autocomplete="off"><div class="rdd oxd" hidden></div><small class="oxs"></small></div>
+      <div class="oxw" style="grid-column:1/-1"><span class="oxl">Oxşar mal — adını və ya kodunu yazın: OEM, kateqoriya, avtomarka özü yazılır</span><input class="oxq" data-tg="fo" type="search" placeholder=" " autocomplete="off"><div class="rdd oxd" hidden></div><small class="oxs"></small></div>
       <label>Məhsulun adı<input id="fn" required></label>
       <label>Kateqoriya<select id="fc"></select></label>
       <label>Avtomarka<input id="fam" list="amList" autocomplete="off"></label>
@@ -1137,7 +1145,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
   </form>
 </div></div>
 <div class="dlg" id="pkD" role="dialog" aria-modal="true" aria-labelledby="pkDH"><div class="box" style="width:min(900px,100%);max-height:90vh;overflow:auto"><div class="row" style="align-items:center;gap:12px;margin-bottom:10px"><h2 id="pkDH" style="margin:0;flex:1"></h2><button type="button" id="pkB2" class="pkplus" aria-label="Bu parka maşın əlavə et" title="Maşın əlavə et">+</button></div>
-<div id="pkA" hidden style="margin-bottom:12px"><label style="display:block">Maşını axtarın (nömrə, VIN, müştəri, telefon)<input id="pkAQ" type="search" autocomplete="off" style="width:100%"></label><div id="pkAL"></div></div><div id="pkDB"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="pri" id="pkDX">Bağla</button></div></div></div>
+<div id="pkA" hidden style="margin-bottom:12px"><label style="display:block">Maşını axtarın (nömrə, VIN, müştəri, telefon)<input id="pkAQ" type="search" placeholder=" " autocomplete="off" style="width:100%"></label><div id="pkAL"></div></div><div id="pkDB"></div><div class="row" style="justify-content:flex-end;margin-top:12px"><button type="button" class="pri" id="pkDX">Bağla</button></div></div></div>
 <div class="dlg" id="usD" role="dialog" aria-modal="true" aria-labelledby="usH"><div class="box" style="width:min(760px,100%);max-height:90vh;display:flex;flex-direction:column">
   <h3 id="usH" style="margin-top:0"></h3><p class="note" id="usP" style="margin:0 0 8px"></p>
   <div class="scroll" style="overflow:auto;flex:1"><table class="ust"><thead><tr><th>Tarix</th><th>Nömrə</th><th>Maşın</th><th class="num">Alınan pul (işçilik)</th></tr></thead><tbody id="usB"></tbody></table></div>
@@ -1706,7 +1714,7 @@ function sRowsUI(){
     if(!op&&!ch.length&&!own.length&&!gh.length){if(SVG.has(k))return'';chips.push(`<button type="button" class="catb catc" data-cat="${k}" aria-expanded="false"><b>${esc(t)}</b><i>▾</i></button>`);return''}
     const hd=op&&mine.length&&!anM;
     if(!op)return lblRows(ownR+rows+ghR,`<button type="button" class="catb" data-cat="${k}" aria-expanded="false" title="Daha bir mal əlavə et"><b>${esc(t)}</b><i>▾</i></button>`);
-    return `<tr class="cath ${op?'op':''} ${ch.length||own.length||gh.length?'has':''}"><td colspan="3"><div class="cathf"><button type="button" class="catb" data-cat="${k}" aria-expanded="${op}"><b>${esc(t)}</b>${hd?'':`<span>${ch.length+own.length+gh.length?(ch.length+own.length+gh.length)+' məhsul seçilib':(op?'':'seçmək üçün basın')}</span>`}<i>${op?'▴':'▾'}</i></button>${hd?`<input type="search" data-cf="${k}" value="${esc(svF[k]||'')}" aria-label="${esc(t)}: adını yazın" autocomplete="off">`:''}</div></td><td class="num ccs">${ch.length||gh.length?m(sum):''}</td><td></td></tr>${srch}${ownR}${rows}${ghR}${emp}`}).join('')+(chips.push(`<button type="button" class="catb catc" data-xcat ${xOpen||ex.length?'hidden':''}><b>Əlavə satış</b><i>▾</i></button>`),chips.length?`<tr class="catrw"><td colspan="5"><div class="catg">${chips.join('')}</div></td></tr>`:'');
+    return `<tr class="cath ${op?'op':''} ${ch.length||own.length||gh.length?'has':''}"><td colspan="3"><div class="cathf"><button type="button" class="catb" data-cat="${k}" aria-expanded="${op}"><b>${esc(t)}</b>${hd?'':`<span>${ch.length+own.length+gh.length?(ch.length+own.length+gh.length)+' məhsul seçilib':(op?'':'seçmək üçün basın')}</span>`}<i>${op?'▴':'▾'}</i></button>${hd?`<input type="search" placeholder=" " data-cf="${k}" value="${esc(svF[k]||'')}" aria-label="${esc(t)}: adını yazın" autocomplete="off">`:''}</div></td><td class="num ccs">${ch.length||gh.length?m(sum):''}</td><td></td></tr>${srch}${ownR}${rows}${ghR}${emp}`}).join('')+(chips.push(`<button type="button" class="catb catc" data-xcat ${xOpen||ex.length?'hidden':''}><b>Əlavə satış</b><i>▾</i></button>`),chips.length?`<tr class="catrw"><td colspan="5"><div class="catg">${chips.join('')}</div></td></tr>`:'');
   $('vNoStock').hidden=any;
 }
 const svQty=pid=>SL.filter(x=>x.pid===pid).reduce((a,x)=>a+(+x.q||0),0)+ex.filter(x=>x.pid===pid).reduce((a,x)=>a+(+x.q||0),0);
@@ -1740,7 +1748,7 @@ function xUI(){
   const xs=ex.reduce((a,x)=>a+(+x.q||0)*(+x.p||0),0);
   {const c=$('sRows').querySelector('[data-xcat]');if(c)c.hidden=!!(xOpen||ex.length)}
   const xR=ex.map((x,i)=>{const p=P[x.pid];return `<tr class="spr on ${SW&&SW.o===x?'swp':''}" data-x="${i}"><td class="cbx"><input type="checkbox" checked data-xrm="${i}" aria-label="${esc(pn(p))}"></td><td><div class="pc"><span class="pnm"><span>${esc(pn(p))}</span></span>${x.lit!=null?'':qStep(i,x.q,'xq')}${xLitC(i,x,p)}</div></td><td class="num"><input data-k="p" type="number" min="0" step="0.01" value="${+x.p||''}" aria-label="Qiymət"></td><td class="num xs">${m((+x.q||0)*(+x.p||0))}</td><td class="rbt">${anB('xan',x.pid,x.pid)}${swB('x',i)}${slX('x',i,p)}</td></tr>`}).join('');
-  $('xRows').innerHTML=(!xOpen&&ex.length?lblRows(xR,`<button type="button" class="catb" id="xCat" aria-expanded="false" title="Daha bir mal əlavə et"><b>Əlavə satış</b><i>▾</i></button>`):`<tr class="cath ${xOpen?'op':''} ${ex.length?'has':''}" ${xOpen||ex.length?'':'hidden'}><td colspan="3"><div class="cathf"><button type="button" class="catb" id="xCat" aria-expanded="${xOpen}"><b>Əlavə satış</b>${xOpen?'':`<span>${ex.length?ex.length+' məhsul seçilib':'seçmək üçün basın'}</span>`}<i>${xOpen?'▴':'▾'}</i></button>${xOpen?`<input type="search" id="xF" value="${esc(xF)}" autocomplete="off" aria-label="Əlavə məhsul axtar">`:''}</div></td><td class="num ccs" id="xSum">${ex.length?m(xs):''}</td><td></td></tr>`+xR)
+  $('xRows').innerHTML=(!xOpen&&ex.length?lblRows(xR,`<button type="button" class="catb" id="xCat" aria-expanded="false" title="Daha bir mal əlavə et"><b>Əlavə satış</b><i>▾</i></button>`):`<tr class="cath ${xOpen?'op':''} ${ex.length?'has':''}" ${xOpen||ex.length?'':'hidden'}><td colspan="3"><div class="cathf"><button type="button" class="catb" id="xCat" aria-expanded="${xOpen}"><b>Əlavə satış</b>${xOpen?'':`<span>${ex.length?ex.length+' məhsul seçilib':'seçmək üçün basın'}</span>`}<i>${xOpen?'▴':'▾'}</i></button>${xOpen?`<input type="search" placeholder=" " id="xF" value="${esc(xF)}" autocomplete="off" aria-label="Əlavə məhsul axtar">`:''}</div></td><td class="num ccs" id="xSum">${ex.length?m(xs):''}</td><td></td></tr>`+xR)
   +(SW&&SW.k==='x'?swNote():'')
   +(!xOpen?'':(xa?'':exAdB('x',f))
   +(xa?anNote('xanx',xAn):!f?'':!hit.length?`<tr class="spr"><td></td><td colspan="4" class="note" style="margin:0">Bu adla məhsul tapılmadı.</td></tr>`:'')
@@ -2204,6 +2212,8 @@ const fmtD=t=>{const d=new Date(t);return String(d.getDate()).padStart(2,'0')+'.
 const ord=n=>n+'-'+(n%10?['','ci','ci','cü','cü','ci','cı','ci','ci','cu'][n%10]:n%100?['','cu','ci','cu','cı','ci','cı','ci','ci','cı'][n%100/10]:n%1000?'cü':'ci');
 const kuL=u=>u==='mi'?'mil':'km';
 const nuOf=v=>v&&('nu' in v)?v.nu:(v&&v.ku);
+/* siyahı sətrində: neçə km-də dəyişilib, neçədə dəyişiləcək (yazılmayan görünmür) */
+const ckm=v=>{const h=x=>x!=null&&x!=='';return h(v.km)||h(v.next)?`<span class="ck1">${h(v.km)?`Dəyişilib <b>${koL(v.ko)}${km(v.km,v.ku)}</b>`:''}</span><span class="ck2">${h(v.next)?`Dəyişiləcək <b>${koL(v.nko)}${km(v.next,nuOf(v))}</b>`:''}</span>`:''};
 const km=(n,u)=>n==null||n===''?'—':Number(n).toLocaleString('az-AZ')+' '+kuL(u);
 /* maşın məlumatı: cfg/car_NÖMRƏ (əllə yazılan) + servis qeydləri; hər sahədə ən son yazılan dolu dəyər */
 const carO=pl=>(X.cfg&&X.cfg['car_'+pl])||null;
@@ -2237,7 +2247,7 @@ function carUI0(){
   const qd=q.replace(/\D/g,'');const oH=k=>{const o=carO(k);return o&&((q.length>=4&&(o.vin||'').includes(q))||(q.length>=3&&normPl(o.cn||'').includes(q))||(qd.length>=4&&String(o.ph||'').replace(/\D/g,'').includes(qd)))};let keys=g[q]?[q]:Object.keys(g).filter(k=>k.includes(q)||oH(k)||(q.length>=4&&g[k].some(([,s])=>vinN(s.svc.vin).includes(q)))||(q.length>=3&&g[k].some(([,s])=>normPl(s.svc.cn||'').includes(q)))||(qd.length>=4&&g[k].some(([,s])=>String(s.svc.ph||'').replace(/\D/g,'').includes(qd))));
   if(!keys.length){$('cres').innerHTML='<p class="note">Bu nömrə və ya VIN kodu ilə servis qeydi tapılmadı.</p>';return}
   if(keys.length>1){const A0=keys.flatMap(k=>g[k]).sort((a,b)=>b[1].t-a[1].t),tot=A0.reduce((a,[,s])=>a+(+s.total||0),0),A=A0.slice(0,carN);
-    $('cres').innerHTML=`<div class="tcl" aria-label="Tapılan maşınlar: ${keys.length}">`+A.map(([id,s])=>{const op=id===cvOpen;return `<div class="tc ${op?'open':''}" data-cv="${esc(id)}"><button type="button" aria-expanded="${op}"><span class="pl">${esc(s.svc.plate)}</span>${LZB}<span class="cr">${esc(s.svc.car||carNm(s.svc.plate)||'— marka yazılmayıb —')}</span><span class="tm">${fmtD(s.t)} · ${new Date(s.t).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'})}</span><span class="sm">${m(s.total)}</span></button>
+    $('cres').innerHTML=`<div class="tcl" aria-label="Tapılan maşınlar: ${keys.length}">`+A.map(([id,s])=>{const op=id===cvOpen;return `<div class="tc ${op?'open':''}" data-cv="${esc(id)}"><button type="button" aria-expanded="${op}"><span class="pl">${esc(s.svc.plate)}</span>${LZB}<span class="cr"><span class="crn">${esc(s.svc.car||carNm(s.svc.plate)||'— marka yazılmayıb —')}</span>${ckm(s.svc)}</span><span class="tm">${fmtD(s.t)} · ${new Date(s.t).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'})}</span><span class="sm">${m(s.total)}</span></button>
     ${op?`<div class="tcb">${svQm(s)}${svInf(s)}${svActs(id)}<div class="acts"><button type="button" data-pl="${esc(s.svc.plate)}">📋 Bu maşının bütün tarixçəsi</button></div></div>`:''}</div>`}).join('')+'</div>'+(A0.length>A.length?`<p class="note">Göstərilir: ${A.length} / ${A0.length}. Daha dəqiq axtarış üçün nömrənin daha çox hissəsini yazın.</p><button type="button" id="carMore">Daha çox göstər</button>`:'');return}
   const L=g[keys[0]].sort((a,b)=>a[1].t-b[1].t),last=L[L.length-1][1];
   const spent=L.reduce((a,[,s])=>a+s.total,0),ci=carInf(keys[0],L.map(x=>x[1])),car=[ci.mk,ci.md].filter(Boolean).join(' ');
@@ -2587,7 +2597,7 @@ function tcUI0(){
   $('tcH').textContent='Bu gün qəbul edilən maşınlar: '+L.length;
   $('tcSum').innerHTML=L.length?'cəmi: <b>'+m(tot)+'</b>':'';
   $('tcL').innerHTML=L.map(([id,s])=>{
-    return `<div class="tc ${id===tcOpen?'open':''}" data-tc="${esc(id)}"><button type="button" aria-expanded="${id===tcOpen}"><span class="pl">${esc(s.svc.plate)}</span>${LZB}<span class="cr">${esc(s.svc.car||'— marka yazılmayıb —')}</span><span class="tm">${new Date(s.t).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'})}</span><span class="sm">${m(s.total)}</span></button>
+    return `<div class="tc ${id===tcOpen?'open':''}" data-tc="${esc(id)}"><button type="button" aria-expanded="${id===tcOpen}"><span class="pl">${esc(s.svc.plate)}</span>${LZB}<span class="cr"><span class="crn">${esc(s.svc.car||'— marka yazılmayıb —')}</span>${ckm(s.svc)}</span><span class="tm">${new Date(s.t).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'})}</span><span class="sm">${m(s.total)}</span></button>
     ${id===tcOpen?`<div class="tcb">${svQm(s)}${svInf(s)}${svActs(id)}</div>`:''}</div></div>`}).join('')||'<div class="empty">Bu gün hələ maşın qəbul edilməyib. "+ Yeni qəbul" düyməsinə basın.</div>';
 }
 $('tcL').addEventListener('click',e=>{if(e.target.closest('.tcb'))return;const c=e.target.closest('[data-tc]');if(!c){if(tcOpen){tcOpen=null;tcUI()}return}tcOpen=tcOpen===c.dataset.tc?null:c.dataset.tc;tcUI()});
@@ -2860,7 +2870,7 @@ function todayUI(){
   $('tdH').textContent=lbl+': '+L.length;
   $('tdSum').innerHTML=L.length?(cars!==L.length?cars+' fərqli maşın · ':'')+'servis gəliri: <b>'+m(tot)+'</b>':'';
   const one=$('svF').value&&$('svF').value===$('svT').value;
-  $('tdL').innerHTML=L.slice(0,svN).map(([id,s])=>`<div class="tc ${id===tdOpen?'open':''}" data-td="${esc(id)}"><button type="button" aria-expanded="${id===tdOpen}"><span class="pl">${esc(s.svc.plate)}</span>${LZB}<span class="cr">${esc(s.svc.car||'— marka yazılmayıb —')}</span><span class="tm">${one?'':fmtD(s.t)+' · '}${new Date(s.t).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'})}</span><span class="sm">${m(s.total)}</span></button>
+  $('tdL').innerHTML=L.slice(0,svN).map(([id,s])=>`<div class="tc ${id===tdOpen?'open':''}" data-td="${esc(id)}"><button type="button" aria-expanded="${id===tdOpen}"><span class="pl">${esc(s.svc.plate)}</span>${LZB}<span class="cr"><span class="crn">${esc(s.svc.car||'— marka yazılmayıb —')}</span>${ckm(s.svc)}</span><span class="tm">${one?'':fmtD(s.t)+' · '}${new Date(s.t).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'})}</span><span class="sm">${m(s.total)}</span></button>
     ${id===tdOpen?`<div class="tcb">${svQm(s)}${svInf(s)}${svActs(id)}</div>`:''}</div>`).join('')||`<div class="empty">${lbl.startsWith('Bu gün')&&!q?'Bu gün hələ maşın gəlməyib.':'Bu tarixlərdə servis tapılmadı.'}</div>`;
   $('tdMore').hidden=L.length<=svN;
 }
