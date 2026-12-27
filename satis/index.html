@@ -668,11 +668,14 @@ html.eh #v-rec .rpk{grid-template-columns:minmax(0,1fr) 70px 90px 130px auto aut
 .psr{margin:12px 0 10px}.psr label{font-size:15px;margin-bottom:4px}.psr input{font-size:16px;min-height:44px;padding:0 12px}.psrow select{font-size:16px;min-height:44px}
 #pAdd{padding-top:7px;padding-bottom:7px}#pAdd summary{font-size:15px;min-height:28px}#pAdd[open]{padding-bottom:12px}#pAdd[open] summary{margin-bottom:8px}
 #pf{align-items:end}
+/* axtarışdakı ✕ yazı olanda daim görünür (siçan üstündə olmasa da) */
+input[type=search]::-webkit-search-cancel-button{opacity:1!important;pointer-events:auto!important;cursor:pointer}
+#v-prod.sq #pCats,#v-prod.sq .pnt,#v-prod.sq:not(.an) #pqN{display:none}#v-prod.sq .psr{margin-bottom:6px}#v-prod.sq .ptw,#v-prod.sq .ptab{margin-top:0}#sp-date:has(#hq:not(:placeholder-shown)) #tdHint{display:none}#cres .tcl{margin-top:8px}
 @media(min-width:1040px){
 main input,main select{min-height:36px;font-size:15px}main button{min-height:36px;font-size:15px}
 .psr{margin:10px 0 8px}.psr input,.psrow select{min-height:36px;font-size:15px}.psrow input{flex:0 1 560px}.psrow select{flex:0 1 260px}.pqn{font-size:14px;margin-top:4px}
 #pAdd{padding:5px 14px}#pAdd:not([open]){width:fit-content}#pAdd summary{min-height:24px}
-#v-nis #nsQ{max-width:560px}#v-sup #suQ{max-width:560px}#v-ct .pri{justify-self:start}#v-rep .rtabs button{min-height:36px;height:36px;font-size:16px;padding:0 16px}
+#v-nis #nsQ,#v-svc #hq,#v-svc #pkQ{max-width:560px}#v-svc #sp-car .cs{max-width:560px}#v-sup #suQ{max-width:560px}#v-ct .pri{justify-self:start}#v-rep .rtabs button{min-height:36px;height:36px;font-size:16px;padding:0 16px}
 }
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
@@ -692,7 +695,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 438 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 439 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -773,7 +776,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
         <div class="bar" style="align-items:end">
           <label>Başlanğıc tarix<input type="date" id="svF"></label>
           <label>Son tarix<input type="date" id="svT"></label>
-          <label style="flex:1 1 220px">Süz (nömrə, marka, usta, müştəri, telefon)<input id="hq" type="search" autocomplete="off"></label>
+          <label style="flex:1 1 220px">Süz (nömrə, marka, usta, müştəri, telefon)<input id="hq" type="search" autocomplete="off" placeholder=" "></label>
         </div>
         <p class="note" id="tdTip" hidden style="margin:12px 0 0">Bu gün gələn maşınlar aşağıdakı "Bu gün qəbul edilən maşınlar" siyahısındadır. Başqa günlərin maşınlarını görmək üçün yuxarıdan tarix seçin və ya nömrə, marka, müştəri yazın.</p>
         <div class="row" id="tdRow" style="flex-wrap:wrap;margin-top:12px"><h3 style="margin:0" id="tdH">Bu gün gələn maşınlar</h3><span id="tdSum" class="tds"></span></div>
@@ -1007,7 +1010,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
       <div style="display:flex;gap:6px"><button class="pri" id="fsave">Əlavə et</button><button type="button" id="fcancel" hidden>Ləğv</button></div>
       <datalist id="brList"></datalist><datalist id="amList"></datalist>
     </form></details>
-    <p class="note" style="margin:16px 0 0">Məhsulun üzərinə basın: altında bütün məlumatları, OEM kodları və "Oxşar mal" düyməsi olan çərçivə açılacaq. Qalıq yalnız "Məhsul qəbulu" və satışla dəyişir.</p>
+    <p class="note pnt" style="margin:16px 0 0">Məhsulun üzərinə basın: altında bütün məlumatları, OEM kodları və "Oxşar mal" düyməsi olan çərçivə açılacaq. Qalıq yalnız "Məhsul qəbulu" və satışla dəyişir.</p>
     <div class="ptw"><table class="stack ptab"><thead><tr><th>Ad</th><th class="num">Satış qiyməti</th><th class="num">Maya qiyməti</th><th class="num">Gəlib</th><th class="num">Satılıb</th><th class="num">Qalıq</th><th>Kateqoriya</th><th>Avtomarka</th><th>Haradan alınıb</th><th></th></tr></thead><tbody id="ptb"></tbody></table></div>
     <button type="button" id="pMore" hidden style="margin-top:6px">Daha çox göstər</button>
   </section>
@@ -1458,6 +1461,9 @@ function pLists(){if(PLK===P)return;PLK=P;
   $('brList').innerHTML=[...new Set(Object.values(P).map(p=>p.br).filter(Boolean))].map(b=>`<option value="${esc(b)}">`).join('');
 }
 let pN=100;
+/* axtarış yazılanda kateqoriya, "+ Yeni məhsul", izahlar gizlənir: nəticələr xananın düz altından başlayır (tapılmayanda qayıdır) */
+let pSqN=0;function pSq(){const on=(!!$('pq').value.trim()&&pSqN>0)||!!pAn;$('v-prod').classList.toggle('sq',on);$('v-prod').classList.toggle('an',!!pAn);$('pAdd').hidden=on&&!$('pAdd').open}
+$('pAdd').addEventListener('toggle',pSq);
 function prodUI(){
   const st={};const g=id=>st[id]=st[id]||{recv:0,sold:0,sups:{},last:0};
   Object.values(X.purchases).forEach(pu=>pu.items.forEach(i=>{if(!i.id)return;const o=g(i.id);o.recv+=(pu.ret?-1:1)*iq(i);const nm=(X.suppliers[pu.sup]||{}).n||pu.supN||'';if(nm)o.sups[nm]=Math.max(o.sups[nm]||0,pu.t);o.last=Math.max(o.last,pu.t)}));
@@ -1465,7 +1471,7 @@ function prodUI(){
   {const cnt={};Object.values(P).forEach(p=>{const c=(p.c||'').trim();if(c)cnt[c]=(cnt[c]||0)+1});Object.values(X.cats||{}).map(c=>(c.n||'').trim()).forEach(n=>{if(n&&!Object.keys(cnt).some(k=>sN(k)===sN(n)))cnt[n]=0});
    const cur=sN($('pq').value).trim(),ks=Object.keys(cnt).sort((a,b)=>a.localeCompare(b,'az')),on=ks.find(c=>sN(c).trim()===cur);$('pCats').innerHTML=`<option value="">Bütün kateqoriyalar (${Object.keys(P).length})</option>`+ks.map(c=>`<option value="${esc(c)}">${esc(c)} (${cnt[c]})</option>`).join('');$('pCats').value=on||''}
   if(pAn&&!P[pAn])pAn=null;const rows=pAn?[[pAn,P[pAn]],...analogs(pAn)]:$('pq').value.trim()?pSearch($('pq').value):[];const pqv=$('pq').value.trim();$('pqN').innerHTML=pAn?`<b>Oxşar mallar:</b> ${esc(pn(P[pAn]))} — <b>${rows.length-1}</b> oxşar məhsul<button type="button" class="anx" id="pAnX">✕ Bütün məhsullara qayıt</button>`:pqv?(rows.length?`<b>${rows.length}</b> məhsul tapıldı`+(pSearch.cats.length?' · kateqoriya: <b>'+pSearch.cats.map(esc).join(', ')+'</b>':''):pSearch.cats.length?'<b>'+pSearch.cats.map(esc).join(', ')+'</b> kateqoriyasında hələ məhsul yoxdur. "+ Yeni məhsul əlavə et" ilə əlavə edin.':'Heç nə tapılmadı. Başqa söz və ya kod yazın.'):`Məhsulu görmək üçün yuxarıda adını, OEM kodunu, brendini və ya avtomarkasını yazın, ya da kateqoriya seçin. Cəmi <b>${Object.keys(P).length}</b> məhsul var.`;
-  const rowsAll=rows.length;$('pMore').hidden=rowsAll<=pN;$('pMore').textContent='Daha çox göstər ('+Math.min(100,rowsAll-pN)+' məhsul, cəmi '+rowsAll+')';
+  pSqN=rows.length;pSq();const rowsAll=rows.length;$('pMore').hidden=rowsAll<=pN;$('pMore').textContent='Daha çox göstər ('+Math.min(100,rowsAll-pN)+' məhsul, cəmi '+rowsAll+')';
   $('ptb').innerHTML=rows.slice(0,pN).map(([id,p])=>{const o=g(id),an=analogs(id).length,sel=id===selP,sups=Object.keys(o.sups),oem=oemOf(p);o.recv=Math.max(o.recv,r2((+p.s||0)+o.sold+(o.adj||0)+(UMQ[id]||0)));
     const row=`<tr data-pr="${esc(id)}" class="${sel?'sel':''}${id===pAn?' anm':''}"><td class="pnmc"><b>${esc(p.n)}</b>${rfB(p)}${EH&&p.qd?`<small class="qdt">${esc(p.qd)}</small>`:''}</td><td class="num">${m(p.p)}</td><td class="num">${p.cost!=null?m(p.cost):'—'}</td><td class="num">${r2(o.recv)}</td><td class="num">${r2(o.sold)}</td><td class="num" style="${lowS(p,p.s)?'color:var(--cor);font-weight:600':''}">${p.s}</td><td>${esc(p.c||'—')}</td><td>${esc(p.am||'—')}</td><td>${esc(sups.join(', ')||'—')}</td><td class="num" style="white-space:nowrap"><button type="button" class="an" data-an="${esc(id)}" ${an?'':'disabled title="Bu məhsulun oxşar malı yoxdur"'}>Oxşar mal (${an})</button> <button data-e="${esc(id)}">Düzəlt</button> <button class="dan" data-x="${esc(id)}">Sil</button></td></tr>`;
     if(!sel)return row;
@@ -1490,7 +1496,7 @@ function prodUI(){
       <div class="pdo"><span>Haradan alınıb</span><div>${sups.length?sups.map(nm=>`<i>${esc(nm)} · son alış ${fmtD(o.sups[nm])}</i>`).join(''):'<em>Məhsul qəbulu ilə alınmayıb</em>'}</div></div>
     </div></td></tr>`}).join('')||($('pq').value.trim()||pAn?'<tr><td colspan="10" class="empty">Məhsul tapılmadı</td></tr>':'');
 }
-function resetForm(){editId=null;$('anAddB').hidden=true;$('pf').reset();document.querySelectorAll('.oxs').forEach(x=>x.textContent='');$('fs').value=0;$('fAdj').hidden=true;$('fsave').textContent='Əlavə et';$('fcancel').hidden=true}
+function resetForm(){editId=null;$('anAddB').hidden=true;$('pf').reset();document.querySelectorAll('.oxs').forEach(x=>x.textContent='');$('fs').value=0;$('fAdj').hidden=true;$('fsave').textContent='Əlavə et';$('fcancel').hidden=true;if($('pq').value.trim()||pAn)$('pAdd').open=false}
 
 /* --- hesabat --- */
 const icost=i=>i.ext?(+i.c||0):i.id?(i.c!=null?+i.c:(P[i.id]&&P[i.id].cost!=null?+P[i.id].cost:null)):0;
@@ -2231,7 +2237,7 @@ function carUI0(){
   const qd=q.replace(/\D/g,'');const oH=k=>{const o=carO(k);return o&&((q.length>=4&&(o.vin||'').includes(q))||(q.length>=3&&normPl(o.cn||'').includes(q))||(qd.length>=4&&String(o.ph||'').replace(/\D/g,'').includes(qd)))};let keys=g[q]?[q]:Object.keys(g).filter(k=>k.includes(q)||oH(k)||(q.length>=4&&g[k].some(([,s])=>vinN(s.svc.vin).includes(q)))||(q.length>=3&&g[k].some(([,s])=>normPl(s.svc.cn||'').includes(q)))||(qd.length>=4&&g[k].some(([,s])=>String(s.svc.ph||'').replace(/\D/g,'').includes(qd))));
   if(!keys.length){$('cres').innerHTML='<p class="note">Bu nömrə və ya VIN kodu ilə servis qeydi tapılmadı.</p>';return}
   if(keys.length>1){const A0=keys.flatMap(k=>g[k]).sort((a,b)=>b[1].t-a[1].t),tot=A0.reduce((a,[,s])=>a+(+s.total||0),0),A=A0.slice(0,carN);
-    $('cres').innerHTML=`<div class="row" style="margin:14px 0 0;flex-wrap:wrap"><h3 style="margin:0">Tapılan maşınlar: ${keys.length} · gəliş: ${A.length}</h3><span class="tds">cəmi: <b>${m(tot)}</b></span></div><p class="note" style="margin:4px 0 0">Maşının üzərinə basın: görülən bütün işlər və qiymətlər açılacaq.</p><div class="tcl">`+A.map(([id,s])=>{const op=id===cvOpen;return `<div class="tc ${op?'open':''}" data-cv="${esc(id)}"><button type="button" aria-expanded="${op}"><span class="pl">${esc(s.svc.plate)}</span>${LZB}<span class="cr">${esc(s.svc.car||carNm(s.svc.plate)||'— marka yazılmayıb —')}</span><span class="tm">${fmtD(s.t)} · ${new Date(s.t).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'})}</span><span class="sm">${m(s.total)}</span></button>
+    $('cres').innerHTML=`<div class="tcl" aria-label="Tapılan maşınlar: ${keys.length}">`+A.map(([id,s])=>{const op=id===cvOpen;return `<div class="tc ${op?'open':''}" data-cv="${esc(id)}"><button type="button" aria-expanded="${op}"><span class="pl">${esc(s.svc.plate)}</span>${LZB}<span class="cr">${esc(s.svc.car||carNm(s.svc.plate)||'— marka yazılmayıb —')}</span><span class="tm">${fmtD(s.t)} · ${new Date(s.t).toLocaleTimeString('az-AZ',{hour:'2-digit',minute:'2-digit'})}</span><span class="sm">${m(s.total)}</span></button>
     ${op?`<div class="tcb">${svQm(s)}${svInf(s)}${svActs(id)}<div class="acts"><button type="button" data-pl="${esc(s.svc.plate)}">📋 Bu maşının bütün tarixçəsi</button></div></div>`:''}</div>`}).join('')+'</div>'+(A0.length>A.length?`<p class="note">Göstərilir: ${A.length} / ${A0.length}. Daha dəqiq axtarış üçün nömrənin daha çox hissəsini yazın.</p><button type="button" id="carMore">Daha çox göstər</button>`:'');return}
   const L=g[keys[0]].sort((a,b)=>a[1].t-b[1].t),last=L[L.length-1][1];
   const spent=L.reduce((a,[,s])=>a+s.total,0),ci=carInf(keys[0],L.map(x=>x[1])),car=[ci.mk,ci.md].filter(Boolean).join(' ');
@@ -3211,10 +3217,10 @@ $('fcancel').onclick=resetForm;
 function adjInfo(){const p=editId&&P[editId];if(!p)return;const n=$('fAdjN').value===''?p.s:+$('fAdjN').value,d=r2((+p.s||0)-n);
   $('fAdjI').innerHTML=d>0?`<b style="display:inline;font-size:inherit;color:var(--cor)">${d} ədəd azalacaq.</b> Məhsul satılmış kimi hesablanır: maya dəyəri (${m((fifoCost(editId,d)||0)*d)}) onu aldığınız firmaya satış borcu kimi yazılır. Satış gəlirinə düşmür.`:d<0?`<b style="display:inline;font-size:inherit;color:var(--g)">${-d} ədəd artacaq.</b> Firmaya borc yaranmır.`:'Qalığı azaltsanız, məhsul satılmış kimi hesablanır: maya dəyəri onu aldığınız firmaya satış borcu kimi yazılır. Satış gəlirinə düşmür.'}
 $('fAdjN').addEventListener('input',adjInfo);
-let pqT=0;$('pq').addEventListener('input',()=>{pAn=null;pN=100;clearTimeout(pqT);pqT=setTimeout(prodUI,120)});$('pCats').addEventListener('change',e=>{pAn=null;pN=100;$('pq').value=e.target.value;prodUI()});
+let pqT=0;$('pq').addEventListener('input',()=>{pAn=null;if(!editId&&$('pq').value.trim())$('pAdd').open=false;pN=100;clearTimeout(pqT);pqT=setTimeout(prodUI,120)});$('pCats').addEventListener('change',e=>{pAn=null;pN=100;$('pq').value=e.target.value;prodUI()});
 $('pMore').onclick=()=>{pN+=100;prodUI()};
 $('pqN').addEventListener('click',e=>{if(e.target.closest('#pAnX')){pAn=null;pN=100;prodUI()}});
-function pEdOpen(id){$('pAdd').open=true;const p=P[editId=id];$('fAdj').hidden=false;$('fAdjCur').textContent=p.s;$('fAdjN').value=p.s;$('fAdjW').selectedIndex=0;$('fAdjT').value='';adjInfo();$('fn').value=p.n;$('fc').value=p.c||'';$('fp').value=p.p;$('fs').value=p.s;$('fb').value=p.b||'';$('fbr').value=p.br||'';$('fam').value=p.am||'';$('fk').value=p.k||'';$('fo').value=p.oem||'';$('frf').value=p.rf||'';$('fqd').value=p.qd||'';$('fmn').value=p.mn!=null?p.mn:'';$('fcost').value=p.cost!=null?p.cost:'';$('fsave').textContent='Yadda saxla';$('fcancel').hidden=false;$('fn').focus();window.scrollTo({top:0})}
+function pEdOpen(id){$('pAdd').hidden=false;$('pAdd').open=true;const p=P[editId=id];$('fAdj').hidden=false;$('fAdjCur').textContent=p.s;$('fAdjN').value=p.s;$('fAdjW').selectedIndex=0;$('fAdjT').value='';adjInfo();$('fn').value=p.n;$('fc').value=p.c||'';$('fp').value=p.p;$('fs').value=p.s;$('fb').value=p.b||'';$('fbr').value=p.br||'';$('fam').value=p.am||'';$('fk').value=p.k||'';$('fo').value=p.oem||'';$('frf').value=p.rf||'';$('fqd').value=p.qd||'';$('fmn').value=p.mn!=null?p.mn:'';$('fcost').value=p.cost!=null?p.cost:'';$('fsave').textContent='Yadda saxla';$('fcancel').hidden=false;$('fn').focus();window.scrollTo({top:0})}
 $('ptb').addEventListener('click',async e=>{const ax=e.target.closest('[data-adx]');if(ax){if(!sureB(ax,'Geri alınsın?'))return;const s=S[ax.dataset.adx];if(!s)return;
     for(const i of s.items){const p=i.id&&P[i.id];if(p)await save('products',i.id,{...p,s:Math.max(0,r3((+p.s||0)+iq(i)))})}await del('sales',ax.dataset.adx);render();toast('Düzəliş geri alındı');return}
   const b=e.target.closest('[data-an]');if(b){pAn=b.dataset.an;selP=null;pN=100;prodUI();$('pqN').scrollIntoView({block:'start',behavior:'smooth'});return}
@@ -3226,7 +3232,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')anClose()});
 $('swLB').lastElementChild.onclick=()=>swUIl(null);
 $('lines').addEventListener('click',e=>{const w=e.target.closest('[data-swl]');if(w){if($('sPk').hidden===false)sPkClose();swUIl(cart[+w.dataset.swl]);const q=$('q');q.value='';grid();$('swLB').scrollIntoView({block:'center',behavior:'smooth'});q.focus({preventScroll:true});return}const b=e.target.closest('[data-anc]');if(b){const l=cart[+b.dataset.anc];openAn(l.id,{label:'Səbətə at',stock:true,fn:add})}});
 $('ptb').addEventListener('click',e=>{const b=e.target.closest('[data-addan]');if(!b)return;e.stopPropagation();const p=P[b.dataset.addan];if(!p)return;
-  resetForm();$('pAdd').open=true;$('fo').value=[...oemOf(p),...(p.k?[p.k]:[])].join(', ');if(p.c)$('fc').value=p.c;$('fam').value=p.am||'';
+  resetForm();$('pAdd').hidden=false;$('pAdd').open=true;$('fo').value=[...oemOf(p),...(p.k?[p.k]:[])].join(', ');if(p.c)$('fc').value=p.c;$('fam').value=p.am||'';
   $('anAddB').hidden=false;$('anAddB').innerHTML=`<b>${esc(pn(p))}</b> məhsuluna oxşar mal əlavə edirsiniz. OEM kodları, kateqoriya və avtomarka hazır yazıldı — yalnız adını, brendini və qiymətini yazın.`;
   $('pAdd').scrollIntoView({block:'start',behavior:'smooth'});setTimeout(()=>$('fn').focus(),250)});
 $('ptb').addEventListener('click',async e=>{
