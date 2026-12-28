@@ -118,6 +118,9 @@
   let fxB=false;async function fxGo(){if(EH)return;const p=(LZ.products||{}).pm1310;if(fxB||!F||!p||!p.u0||Math.abs(+p.s-3)>1e-6)return;fxB=true;
     try{await F.Fs.runTransaction(F.db,async t=>{const a=F.Fs.doc(F.db,'products','pm1310'),b=F.Fs.doc(F.db,'sales','adj_pm1310_2412'),x=await t.get(a),y=await t.get(b);if(!x.exists()||y.exists())return;const v=x.data();if(!v.u0||Math.abs(+v.s-3)>1e-6)return;
       t.set(b,{t:Date.now(),adj:true,why:'Sayım fərqi',note:'Rəfdə 2 qab sayıldı',items:[{id:'pm1310',n:v.n,q:1,p:0,c:v.cost==null?null:+v.cost}],sub:0,d:0,total:0,pay:'—'});t.set(a,{...v,s:2})});cvMsg('G-ENERGY FAR EAST 0W-20 4L: qalıq 2 edildi')}catch(e){console.error('[fb] fx',e)}}
+  /* bir dəfəlik (sahib istədi, 28.12.2026): AMSOIL SYNTHETIC DIESEL OIL 5W-30 946 ML məhsullardan silinir. Adı eyni və qalığı 0 olmalıdır; 05.01.2027-dən sonra işləmir */
+  let slB=false;async function slGo(){const N='AMSOIL SYNTHETIC DIESEL OIL 5W-30 946 ML',ok=v=>v&&String(v.n||'').replace(/\s+/g,' ').trim().toUpperCase()===N&&Math.abs(+v.s||0)<1e-6;if(EH||slB||!F||Date.now()>1799092800000||!ok((LZ.products||{}).pm1020))return;slB=true;
+    try{let y=false;await F.Fs.runTransaction(F.db,async t=>{const a=F.Fs.doc(F.db,'products','pm1020'),x=await t.get(a);if(!x.exists()||!ok(x.data()))return;t.delete(a);y=true});if(y)cvMsg('AMSOIL SYNTHETIC DIESEL OIL 5W-30 silindi')}catch(e){slB=false;console.error('[fb] sl',e)}}
   /* market botu (Chrome əlavəsi) üçün: yağların qalığı və mayası yalnız bu kompüterin yaddaşında saxlanır */
   let boT=0;function botOut(){clearTimeout(boT);boT=setTimeout(()=>{try{if(NAT||!LZ.products||!LZ.purchases)return;const Lc={};for(const u of Object.values(LZ.purchases).sort((a,b)=>a.t-b.t)){if(u.ret)continue;for(const i of u.items||[]){const p=LZ.products[i.id];if(!p||!(+i.cost>0))continue;const k=p.u0&&i.n===p.u0.n?+p.u0.k||1:C5.test(i.n||'')&&!C5.test(p.n||'')?5:1;Lc[i.id]=+i.cost*k}}
     /* rəfdə olmayan, amma proqramda qalığı görünən mal: bot üçün 0 sayılır; qalıq bu rəqəmdən çox olanda özü normal işləyir */
@@ -362,7 +365,7 @@
         const u=[f.Fs.onSnapshot(f.Fs.collection(f.db,colN('cfg')),{includeMetadataChanges:true},snap=>{own={c:snap.metadata.fromCache,d:snapOf(snap)};go()},er)];
         for(const k of PWI)u.push(f.Fs.onSnapshot(f.Fs.doc(f.db,'cfg',k),{includeMetadataChanges:true},d=>{if(d.metadata.fromCache&&!d.exists())return;pw[k]={c:d.metadata.fromCache,v:d.exists()?dec(k,d.data())[1]:null};go()},er));return()=>u.forEach(x=>x())}
       return f.Fs.onSnapshot(f.Fs.collection(f.db,name),{includeMetadataChanges:true},snap=>{
-      const docs=snapOf(snap);if(!snap.metadata.fromCache){const o={};docs.forEach(d=>o[d.id]=d.data());LZ[name]=o;csKick();if(name==='products'){setTimeout(cvGo,600);setTimeout(fxGo,4000)}if(name==='products'||name==='purchases')botOut()}cb({metadata:{fromCache:snap.metadata.fromCache},docs})},er)}}),
+      const docs=snapOf(snap);if(!snap.metadata.fromCache){const o={};docs.forEach(d=>o[d.id]=d.data());LZ[name]=o;csKick();if(name==='products'){setTimeout(cvGo,600);setTimeout(fxGo,4000);setTimeout(slGo,3000)}if(name==='products'||name==='purchases')botOut()}cb({metadata:{fromCache:snap.metadata.fromCache},docs})},er)}}),
     doc:path=>{const i=path.indexOf('/'),c=path.slice(0,i),id=path.slice(i+1),s=sid(id),ref=f.Fs.doc(f.db,colN(c,id),s);
       return {set:o=>{let d=enc(o);if(s!==id)d={...d,_id:id};return wr(f.Fs.setDoc(ref,d))},delete:()=>wr(f.Fs.deleteDoc(ref))}}
   });
