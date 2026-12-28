@@ -488,7 +488,7 @@ let CAT = null, cat = 'Hamısı', N = 40, PH = {}, SHOWN = [];
 let catAt = 0; // qiymət və stok: 1 dəqiqədən köhnədirsə yenidən oxunur
 const catLoad = async () => { if (CAT && Date.now() - catAt < 6e4) return; const g = GUEST, [k, ph] = await Promise.all([g ? api.openCat() : api.catalog(), api.photos()]); if (g !== GUEST) return catLoad(); CAT = k.items || []; PH = ph; catAt = Date.now(); };
 /* maşına uyğun mallar: son servisdə qoyulan mal, stokda olan özü və ya OEM kodu eyni olan əvəzi */
-let UYL = []; const r2u = x => Math.round(x * 10) / 10, SPU = 'spec.json?v=17';
+let UYL = []; const r2u = x => Math.round(x * 10) / 10, SPU = 'spec.json?v=18';
 async function openUy(c) {
   const head = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><div class="vhd"><b>Uyğun mallar</b><span>${esc([c.mk, c.md].filter(Boolean).join(' '))}</span></div>`;
   $('cBody').innerHTML = head + '<div class="empty">Yüklənir…</div>'; cOpen = c; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
