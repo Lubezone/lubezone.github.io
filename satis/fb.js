@@ -119,7 +119,7 @@
     try{await F.Fs.runTransaction(F.db,async t=>{const a=F.Fs.doc(F.db,'products','pm1310'),b=F.Fs.doc(F.db,'sales','adj_pm1310_2412'),x=await t.get(a),y=await t.get(b);if(!x.exists()||y.exists())return;const v=x.data();if(!v.u0||Math.abs(+v.s-3)>1e-6)return;
       t.set(b,{t:Date.now(),adj:true,why:'Sayım fərqi',note:'Rəfdə 2 qab sayıldı',items:[{id:'pm1310',n:v.n,q:1,p:0,c:v.cost==null?null:+v.cost}],sub:0,d:0,total:0,pay:'—'});t.set(a,{...v,s:2})});cvMsg('G-ENERGY FAR EAST 0W-20 4L: qalıq 2 edildi')}catch(e){console.error('[fb] fx',e)}}
   /* bir dəfəlik (sahib istədi, 28.12.2026): bu mallar məhsullardan silinir. Adı eyni və qalığı 0 olmalıdır; 05.01.2027-dən sonra işləmir */
-  const SLN={pm1020:'AMSOIL SYNTHETIC DIESEL OIL 5W-30 946 ML',pm1183:'SHELL ULTRA 0W-30 4L'};
+  const SLN={pm1020:'AMSOIL SYNTHETIC DIESEL OIL 5W-30 946 ML',pm1183:'SHELL ULTRA 0W-30 4L',pm1247:'CASTROL EDGE C5 0W-20 1L',pm1248:'CASTROL MAGNATEC A5 5W-30 4L',pm1249:'CASTROL MAGNATEC A5 5W-30 1L'};
   let slB=false;async function slGo(){if(EH||slB||!F||Date.now()>1799092800000)return;const ok=(id,v)=>v&&String(v.n||'').replace(/\s+/g,' ').trim().toUpperCase()===SLN[id]&&Math.abs(+v.s||0)<1e-6,L=Object.keys(SLN).filter(id=>ok(id,(LZ.products||{})[id]));if(!L.length)return;slB=true;
     try{for(const id of L){let y=false;await F.Fs.runTransaction(F.db,async t=>{const a=F.Fs.doc(F.db,'products',id),x=await t.get(a);if(!x.exists()||!ok(id,x.data()))return;t.delete(a);y=true});if(y)cvMsg(SLN[id]+' silindi')}}catch(e){console.error('[fb] sl',e)}finally{slB=false}}
   /* market botu (Chrome əlavəsi) üçün: yağların qalığı və mayası yalnız bu kompüterin yaddaşında saxlanır */
