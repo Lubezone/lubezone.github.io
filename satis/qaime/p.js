@@ -7,7 +7,7 @@ function num(t){t=String(t==null?'':t).trim();const m=NUM.exec(t);if(!m)return n
   else{const k=d>=0?'.':c>=0?',':'';if(k){const p=s.split(k);if(p.length>2)s=p.slice(-1)[0].length===3?p.join(''):p.slice(0,-1).join('')+'.'+p.slice(-1);else s=p.join('.')}}
   const v=+s;return isFinite(v)?{v,pc:/%/.test(t),dec:(s.split('.')[1]||'').length,dig:s.replace(/\D/g,'').length,cur:/€|eur/i.test(t)?'E':/₼|azn|man/i.test(t)?'M':/\$|usd/i.test(t)?'U':''}:null}
 const fold=s=>String(s||'').toLowerCase().replace(/i̇/g,'i').replace(/ə/g,'e').replace(/ı/g,'i').replace(/ş/g,'s').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ö/g,'o').replace(/ü/g,'u').replace(/[^a-zа-я0-9%€₼$]+/g,' ').trim();
-const LB=[['cur_E',/€|\beur|\bavro|\bevro/],['cur_M',/₼|\bazn\b|\bman(at|\.)?/],['cur_U',/\$|\busd|\bdollar/],['disc',/endirim|discount|skidka|скидка/],['qty',/\bsay[ii]?\b|m[il]?[iq]qdar|\bmiq|\bqty|\bquant|количеств|кол во|\beded sayi/],['amt',/m[eoa]bl|\bcem\b|\bcemi\b|\bsumma?\b|\bamount\b|\btotal\b|сумм|yekun|\btutar/],['pr',/qiym|\bprice|\bцена|\bfiyat/],['net',/\bson\b|endirimli|\bnet\b/],['name',/mal(in|larin)?\b.*ad|m[eoa]hsul|\bad[ii]\b|наимен|товар|descr|product|item/],['code',/\bkod|\bcode|artikul|артикул/],['no',/^(no|n|s n|sn|№|sira)$/]];
+const LB=[['cur_E',/€|\beur|\bavro|\bevro/],['cur_M',/₼|\bazn\b|\bman(at|\.)?/],['cur_U',/\$|\busd|\bdollar/],['disc',/^%$|endirim|discount|skidka|скидка/],['qty',/\bsay[ii]?\b|m[il]?[iq]qdar|\bmiq|\bqty|\bquant|количеств|кол во|\beded sayi/],['amt',/m[eoa]bl|\bcem\b|\bcemi\b|\bsumma?\b|\bamount\b|\btotal\b|сумм|yekun|\btutar/],['pr',/qiym|\bprice|\bцена|\bfiyat/],['net',/\bson\b|endirimli|\bnet\b/],['name',/mal(in|larin)?\b.*ad|m[eoa]hsul|\bad[ii]\b|наимен|товар|descr|product|item/],['code',/\bkod|\bcode|artikul|артикул/],['no',/^(no|n|s n|sn|№|sira)$/]];
 const lab=t=>{const f=fold(t),o={};for(const [k,r] of LB)if(r.test(f))o[k]=1;return o};
 /* xanaları sətirlərə yığır */
 function lines(L){const A=L.filter(c=>c.t&&String(c.t).trim()).map(c=>({...c,t:String(c.t).trim(),cy:c.y+c.h/2})).sort((a,b)=>a.cy-b.cy),R=[];if(!A.length)return[];
@@ -45,7 +45,7 @@ function core(R,grid){const W=Math.max(1,...R.flatMap(r=>r.c.map(c=>c.x+c.w)));
     for(const f in F){const D=f==='n'?[null]:C.filter(d=>d!==q&&d!==u&&d!==a&&(f!=='p'||!d.l.pr));for(const d of D){
       const ok=I.filter(i=>{const dv=f==='n'?0:V(d,i);if(dv==null)return false;if(f!=='n'&&!dv)return eq(V(q,i)*V(u,i),V(a,i));return eq(F[f](V(q,i),V(u,i),dv),V(a,i))});if(!ok.length)continue;
       const tr=ok.filter(i=>V(q,i)!==1&&V(u,i)!==1).length,intq=ok.filter(i=>V(q,i)===Math.round(V(q,i))).length;
-      let s=ok.length*10+tr*6+intq*2-(I.length-ok.length)*3+(q.l.qty?9:0)+(a.l.amt?8:0)+(u.l.pr?5:0)-(u.l.amt&&!u.l.pr?5:0)-(q.l.pr||q.l.amt?9:0)-(a.l.qty?9:0)-(q.l.no?9:0)-(u.m>a.m?4:0)-(q.m>a.m?4:0);
+      let s=ok.length*10+tr*6+intq*2-(I.length-ok.length)*3+(q.l.qty?9:0)+(a.l.amt?8:0)+(u.l.pr?5:0)-(u.l.amt&&!u.l.pr?5:0)-(q.l.pr||q.l.amt?9:0)-(a.l.qty?9:0)-(q.l.no?9:0)-(a.l.pr&&!a.l.amt?7:0)-(u.m>a.m?4:0)-(q.m>a.m?4:0);
       if(f!=='n')s+=(d.l.disc||d.pc&&f==='p'?6:-8)-1;if(f==='n'&&u.l.net)s+=3;
       if(!B||s>B.s)B={s,q,u,a,d,f,ok}}}}
   /* say oxunmayıbsa: məbləğ ÷ qiymət tam ədəddirsə, sayı hesabla tapılır (g=1) */
@@ -60,19 +60,23 @@ function core(R,grid){const W=Math.max(1,...R.flatMap(r=>r.c.map(c=>c.x+c.w)));
   if(!B)return out;
   const rb=ix.filter(i=>V(B.q,i)>0&&V(B.a,i)!=null||B.ok.includes(i)),lft=Math.min(B.q.m,B.u.m,B.a.m);
   /* cəm sətirləri: malın adı yerinə yekun sözü olanlar */
-  const isT=r=>/yekun|\bcemi?\b|toplam|итог|всего|\btotal\b|\bborc|odedi|odenil|endirim|qaliq/.test(fold(r.c.filter(c=>!c.n).map(c=>c.t).join(' ').replace(/ə/g,'e')))||/yek[uo]n|\bc[aeo]m\b|\bod[ae]di|borc/.test(fold(r.c.filter(c=>!c.n).map(c=>c.t).join(' ')));
+  /* TOTAL həm də yağ markasıdır: yalnız sətirdə başqa söz yoxdursa, yekundur */
+  const isT=r=>/^(grand )?total( (azn|eur|euro|usd|man|manat|sum|amount))?$/.test(fold(r.c.filter(c=>!c.n).map(c=>c.t).join(' ')))||/yekun|\bcemi?\b|toplam|итог|всего|\bborc|odedi|odenil|endirim|qaliq/.test(fold(r.c.filter(c=>!c.n).map(c=>c.t).join(' ').replace(/ə/g,'e')))||/yek[uo]n|\bc[aeo]m\b|\bod[ae]di|borc/.test(fold(r.c.filter(c=>!c.n).map(c=>c.t).join(' ')));
   const nameOf=r=>r.c.filter(c=>c!==B.q.r[r.i]&&c.x+c.w/2<lft&&(!c.n||c.n.dig>=5||c.n.dig<5&&false));
   let last=null;const firstItem=Math.min(...B.ok),lastItem=Math.max(...B.ok);
   /* valyuta */
   const nu=C.filter(k=>![B.q,B.u,B.a,B.d].includes(k)&&!k.pc&&!k.l.qty&&!k.l.no&&!k.l.disc),eurL=!!(B.u.l.cur_E||B.a.l.cur_E),usdL=!!(B.u.l.cur_U||B.a.l.cur_U),man=!!(B.u.l.cur_M||B.a.l.cur_M);
+  /* qaimədə yazılan məzənnə: "1 EUR = 1,84 AZN"; "1 AZN = 1 AZN" → qaimə manatladır */
+  const rx=/\b1\s*(azn|man|eur|usd|€|\$)\w*\s*=\s*(\d+(?:[.,]\d+)?)\s*(?:azn|man|₼)/i.exec(all.join('\n')),rc=rx?(/^(azn|man)/i.test(rx[1])?'M':/^(usd|\$)/i.test(rx[1])?'U':'E'):'',rv=rx&&rc!=='M'?+rx[2].replace(',','.'):0;
   const unitNet=i=>V(B.a,i)/V(B.q,i);let M=null;
-  for(const k of nu){const I=B.ok.filter(i=>V(k,i)>0);if(!I.length||I.length<B.ok.length*.6)continue;
+  if(rc!=='M')for(const k of nu){if(B.ok.every(i=>V(k,i)==null||V(k,i)===V(B.u,i)))continue;const I=B.ok.filter(i=>V(k,i)>0);if(!I.length||I.length<B.ok.length*.6)continue;
     for(const [per,g] of [['u',i=>V(B.u,i)],['n',unitNet],['a',i=>V(B.a,i)]]){const r=I.map(i=>V(k,i)/g(i)).sort((a,b)=>a-b),md=r[r.length>>1];
       const near=r.filter(x=>Math.abs(x/md-1)<.012).length;if(near<r.length*.8||md<1.55||md>2.35)continue;
       let s=near*2+(k.l.cur_M?20:0)+(eurL||usdL?6:0)+(k.l.pr||k.l.amt?2:0)-(k.l.cur_E||k.l.cur_U?30:0)-Math.abs(md-(usdL?1.7:1.95))*4-(per==='u'&&B.f==='n'?0:per==='a'?.5:.2);
-      if(I.length<2&&!k.l.cur_M&&!eurL&&!usdL)s-=20;if(s>0&&(!M||s>M.s))M={k,per,md,s}}}
+      if(rv)s+=Math.abs(md/rv-1)<.012?25:-25;if(I.length<2&&!k.l.cur_M&&!eurL&&!usdL)s-=20;if(s>0&&(!M||s>M.s))M={k,per,md,s}}}
   const txt=all.join('\n'),fx=/(?:kurs|m[əeao]z[əeao]nn[əeao]|\brate\b|курс)\D{0,14}(\d[.,]\d{2,4})/i.exec(txt);
-  if(M){out.cur=usdL?'U':'E';out.rate=+M.md.toFixed(4)}
+  if(M){out.cur=usdL||rc==='U'?'U':'E';out.rate=+M.md.toFixed(4)}
+  else if(rc==='M')out.cur='M';else if(rv>1.2&&rv<3){out.cur=rc;out.rate=rv}
   else if((eurL||usdL)&&!man||!man&&!eurL&&!usdL&&/€|\beuro?\b|\bavro\b/i.test(txt)&&!/₼|\bazn\b|manat/i.test(txt)){out.cur=usdL?'U':'E';if(fx)out.rate=+fx[1].replace(',','.');else out.need='rate'}
   const costM=i=>{const q=V(B.q,i),a=V(B.a,i);if(!(q>0)||a==null)return null;if(out.cur==='M')return a/q;
     if(M){const v=V(M.k,i);if(v>0)return M.per==='u'?v*(a/(q*V(B.u,i)||a)):M.per==='n'?v:v/q}
@@ -80,7 +84,7 @@ function core(R,grid){const W=Math.max(1,...R.flatMap(r=>r.c.map(c=>c.x+c.w)));
   R.forEach((r,i)=>{r.i=i;if(i<=h1&&hb>=0)return;const it=rb.includes(i);
     if(it&&!isT(r)){let nm=r.c.filter(c=>c!==B.q.r[i]&&c!==B.u.r[i]&&c!==B.a.r[i]&&c.x+c.w/2<Math.max(lft,B.q.m)),code='',seq=null;
       if(nm.length&&nm[0].n&&nm[0].n.dig<=3&&!nm[0].n.dec&&nm.length>1){seq=nm[0].n.v;nm=nm.slice(1)}
-      const ci=nm.findIndex(c=>/^[A-Z0-9][A-Z0-9.\-\/]{4,24}$/i.test(c.t)&&(c.t.match(/\d/g)||[]).length>=3&&!/^\d{1,2}w-?\d{2}/i.test(c.t));
+      const ci=nm.findIndex(c=>/^[A-Z0-9][A-Z0-9.\-\/]{4,24}$/i.test(c.t)&&(c.t.match(/\d/g)||[]).length>=3&&!/^\d{1,2}w-?\d{2}/i.test(c.t)&&!/(^|\D)\d{1,2}w-?\d{2}(\D|$)/i.test(c.t)&&(c.t.match(/[a-z]{4,}/gi)||[]).length<2);
       if(ci>=0&&nm.length>1){code=nm[ci].t;nm=nm.filter((_,j)=>j!==ci)}
       const UN=/^(ad|ed|əd|ədəd|eded|adad|odod|шт|pcs|litr|lt|l|kq|dəst|dest|komplekt)\.?$/i;nm=nm.filter(c=>!UN.test(c.t)&&!(c.n&&c.n.dig<5&&nm.length>1));
       const n=nm.map(c=>c.t).join(' ').replace(/\s+/g,' ').trim();if(!n&&!code)return;
