@@ -574,7 +574,7 @@ function openP(p) {
   b.innerHTML = any ? L.map(x => `<div class="ps">${PH[x.i] ? '<div class="spin"></div>' : `<span class="pn">${vBase(x) ? vTx(x) : ''}<small>şəkli yoxdur</small></span>`}</div>`).join('') : '';
   pGo(i0, true); specDraw(L[i0]);
   if (any) L.forEach(async (x, k) => { if (!PH[x.i]) return; const el = b.children[k];
-    try { const d = PIC[x.i] || (PIC[x.i] = await api.photo(x.i)); if (pL !== L) return; if (/^data:image\/(jpeg|png|webp);base64,/.test(d)) { const im = new Image(); im.alt = x.n; im.src = d; el.replaceChildren(im); } else throw 0; }
+    try { const d = PIC[x.i] || (PIC[x.i] = await api.photo(x.i)); if (pL !== L) return; if (/^data:image\/(jpeg|png|webp);base64,/.test(d)) { const im = new Image(); im.alt = x.n; im.src = d; el.replaceChildren(im); el.classList.add('lz'); } else throw 0; }
     catch (e) { if (pL !== L) return; if (g) el.innerHTML = `<span class="pn">${vTx(x)}<small>şəkli yoxdur</small></span>`; else { b.hidden = true; $('pD').classList.add('nop'); } } });
 }
 { let t = 0; $('pPic').addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const b = $('pPic'), i = Math.round(b.scrollLeft / (b.clientWidth || 1)); if (pOpen && pL.length > 1 && pL[i] && pL[i] !== pOpen) pSet(i); }, 90); }); }
