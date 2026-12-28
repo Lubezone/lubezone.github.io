@@ -715,7 +715,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 449 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 450 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -2690,7 +2690,7 @@ function supUI(){
   const ids=Object.keys(X.suppliers).sort((a,b)=>X.suppliers[a].n.localeCompare(X.suppliers[b].n,'az'));
   const v=$('rSup').value;
   $('rSup').innerHTML='<option value="">— təchizatçı seçin —</option>'+ids.map(id=>`<option value="${esc(id)}">${esc(X.suppliers[id].n)}</option>`).join('')+'<option value="new">+ Yeni təchizatçı əlavə et</option>';
-  $('rSup').value=X.suppliers[v]?v:(selSup&&X.suppliers[selSup]?selSup:'');$('rSuDel').disabled=!X.suppliers[$('rSup').value];rSupSync();
+  $('rSup').value=X.suppliers[v]?v:'';$('rSuDel').disabled=!X.suppliers[$('rSup').value];rSupSync();
   let B=0,Pd=0;
   const oilBr=new Set(Object.values(P).filter(p=>sN(p.c||'')===sN('Mühərrik yağı')&&p.br).map(p=>sN(p.br).trim()));
   Object.values(X.purchases).forEach(pu=>pu.items.forEach(i=>{const p=P[i.id];if(p&&sN(p.c||'')===sN('Mühərrik yağı'))oilBr.add('#'+pu.sup)}));
@@ -2770,7 +2770,7 @@ $('suList').addEventListener('input',e=>{if(e.target.closest('.sued'))suDraft={n
 $('suList').addEventListener('keydown',e=>{if(!e.target.closest('.sued'))return;if(e.key==='Enter'){e.preventDefault();supEdSave(suEd)}else if(e.key==='Escape'){suEd=null;suDraft=null;supUI()}});
 $('suList').addEventListener('click',e=>{const ed=e.target.closest('[data-sue]');if(ed){suEd=ed.dataset.sue;suDraft=null;supUI();const f=$('suList').querySelector('[data-suen]');if(f){f.focus();f.select()}return}
   const ok=e.target.closest('[data-suok]');if(ok)return supEdSave(ok.dataset.suok);if(e.target.closest('[data-sucn]')){suEd=null;suDraft=null;return supUI()}
-  const x=e.target.closest('[data-sux]');if(x)return supRm(x.dataset.sux,x);const b=e.target.closest('[data-su]');if(!b)return;selSup=supOpen=b.dataset.su;suO={};suR={};suBe=null;$('rSup').value=selSup;supUI();window.scrollTo({top:0})});
+  const x=e.target.closest('[data-sux]');if(x)return supRm(x.dataset.sux,x);const b=e.target.closest('[data-su]');if(!b)return;selSup=supOpen=b.dataset.su;suO={};suR={};suBe=null;supUI();window.scrollTo({top:0})});
 $('rgrid').addEventListener('click',e=>{const b=e.target.closest('[data-rp]');if(b)rPick(b.dataset.rp)});
 $('rq').addEventListener('input',()=>{if(rPkId)rPkClose();clearTimeout(rqT);rqT=setTimeout(rGrid,120)});
 $('rPk').addEventListener('click',e=>{if(e.target.closest('#rPkAn')){const p=P[rPkId];if(!p)return;rPkClose();$('rq').value='';rGrid();$('rNewF').reset();
