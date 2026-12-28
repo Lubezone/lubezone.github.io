@@ -48,8 +48,8 @@
   const sid=id=>okId(id)?id:'_x_'+encodeURIComponent(id).replace(/\./g,'%2E');
   const dec=(id,d)=>{let v=d;const oid=d&&d._id;if(d&&d._j!==undefined){try{v=JSON.parse(d._j)}catch(e){v=null}}else if(oid!==undefined){v={...d};delete v._id}return [oid!==undefined?oid:id,v]};
   /* yazma: serverin cavabını 1.5 san gözləyir, internet yoxdursa növbəyə qalır və sonra özü göndərilir */
-  let pend=0;const bar=()=>{let b=document.getElementById('fbSync');if(!b){b=document.createElement('div');b.id='fbSync';b.style.cssText='position:fixed;left:50%;bottom:64px;transform:translateX(-50%);z-index:90;background:#b45309;color:#fff;padding:6px 14px;border-radius:999px;font:600 13px system-ui,sans-serif;display:none';document.body.appendChild(b)}b.textContent='⏳ '+pend+' dəyişiklik internet gələndə göndəriləcək';b.style.display=pend?'block':'none'};
-  const wr=p=>{pend++;let late=false;const t=setTimeout(()=>{late=true;bar()},1500);p.then(()=>{},e=>{console.error('[fb]',e);alert('Bazaya yazılmadı: '+(e.code||e.message))}).finally(()=>{clearTimeout(t);pend--;if(late)bar()});return Promise.race([p,new Promise(r=>setTimeout(r,1500))])};
+  /* internet zəif olanda yazılar cihazda saxlanır və özü gedir; aşağıdakı ⏳ yazısı sahibin istəyi ilə götürülüb (28.12.2026) */
+  const wr=p=>{p.catch(e=>{console.error('[fb]',e);alert('Bazaya yazılmadı: '+(e.code||e.message))});return Promise.race([p,new Promise(r=>setTimeout(r,1500))])};
 
   /* ---- Müştəri tətbiqi üçün məlumat: masinlar/{nömrə}, katalog/hamisi ----
      Maşını yalnız SONUNCU servisdə yazılan telefon və parkın sahibi görür; sahib "Müştəri tətbiqi" pəncərəsində telefonu əllə dəyişə bilər (masinph/{nömrə}).
