@@ -715,7 +715,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 447 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 25.12.2026 · 448 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -2731,8 +2731,7 @@ function supDet(){
     <form id="payF" class="sg"><label>Ödəniş məbləği (₼)<input id="payA" type="number" min="0" step="0.01" inputmode="decimal"></label><label>Qeyd<input id="payN"></label><button class="pri" style="align-self:end">Ödəniş et</button>
       ${sdebt>0.004?`<button type="button" id="fmPS" style="align-self:end">Satış borcunu yaz (${m(sdebt)})</button>`:''}${st.debt>0.004?`<button type="button" id="fmPD" style="align-self:end">Bütün borcu yaz (${m(st.debt)})</button>`:''}</form>
   </div>
-  <div class="suW">${[['b','Gələn mal'],['p','Ödənişlər']].map(([k,n])=>`<details class="card fmsec suO" data-suo="${k}"${suO[k]?' open':''}><summary><b>${n}</b></summary><div class="suR"><label>Tarixdən<input type="date" data-sur="${k}0" value="${suV(k)[0]}" data-v="${suA(suV(k)[0])}"></label><label>Tarixədək<input type="date" data-sur="${k}1" value="${suV(k)[1]}" data-v="${suA(suV(k)[1])}"></label><button type="button" data-surx="${k}">${k==='b'?'Bu gün':'Təmizlə'}</button></div><div data-sul="${k}">${suList(k)}</div></details>`).join('')}</div>
-  <div class="card fmsec"><div class="payw"><button type="button" class="dan" id="suRm">Təchizatçını sil</button></div></div>`;
+  <div class="suW">${[['b','Gələn mal'],['p','Ödənişlər']].map(([k,n])=>`<details class="card fmsec suO" data-suo="${k}"${suO[k]?' open':''}><summary><b>${n}</b></summary><div class="suR"><label>Tarixdən<input type="date" data-sur="${k}0" value="${suV(k)[0]}" data-v="${suA(suV(k)[0])}"></label><label>Tarixədək<input type="date" data-sur="${k}1" value="${suV(k)[1]}" data-v="${suA(suV(k)[1])}"></label><button type="button" data-surx="${k}">${k==='b'?'Bu gün':'Təmizlə'}</button></div><div data-sul="${k}">${suList(k)}</div></details>`).join('')}</div>`;
 }
 /* firmada "Gələn mal" və "Ödənişlər": bağlı olanda heç nə görünmür; açılanda tarix aralığı, həmin aralığın cəmi və siyahı */
 /* Gələn mal açılanda bu gün görünür, aralığı özü seçir; Ödənişlər bütün vaxtdan başlayır */
@@ -2860,13 +2859,12 @@ $('suDet').addEventListener('submit',async e=>{if(e.target.id!=='payF')return;e.
   const a=r2(+$('payA').value||0);if(a<=0)return toast('Məbləği yazın');
   await save('payments',uid(),{t:Date.now(),sup:supOpen,amount:a,note:$('payN').value.trim()});render();toast('Ödəniş qeyd olundu')});
 $('suDet').addEventListener('click',async e=>{
-  const d=e.target.closest('[data-del]'),rm=e.target.closest('#suRm'),bk=e.target.closest('#suBack'),pf=e.target.closest('#fmPS,#fmPD');
+  const d=e.target.closest('[data-del]'),bk=e.target.closest('#suBack'),pf=e.target.closest('#fmPS,#fmPD');
   if(bk){supOpen=null;supUI();window.scrollTo({top:0});return}
   if(pf){const st=supStat(supOpen),C=consign()[supOpen]||{sc:0};$('payA').value=pf.id==='fmPD'?st.debt:r2(Math.max(0,C.sc-st.paid));$('payA').focus();return}
   const sure=(b,txt)=>{if(b.dataset.sure)return true;b.dataset.sure=1;const o=b.textContent;b.textContent=txt;setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=o}},3000);return false};
   if(d&&sure(d,'Əminsiniz?')){const [col,k]=d.dataset.del.split(':');
     if(col==='purchases'){await recDel(k)}else{await del(col,k);render();toast('Ödəniş silindi')}}
-  if(rm){const st=supStat(supOpen);if(st.n||st.paid)return toast('Əməliyyatı olan firmanı silmək olmaz');if(sure(rm,'Silinsin?')){await del('suppliers',supOpen);if(selSup===supOpen)selSup=null;supOpen=null;render()}}
 });
 
 let svN=50,svTab='',svBack='',tdOpen=null;
