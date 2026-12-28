@@ -171,3 +171,4 @@ details.uy{border:1.5px solid var(--line);border-radius:14px;padding:0 14px;marg
 .gir{min-height:44px;background:var(--y);color:#1d1600;font-weight:700}.qg{color:var(--g2);font-weight:600;font-size:14px;line-height:1.25;max-width:104px;text-align:right;padding:6px 0}.pp .qg{max-width:none;background:none;font-size:17px;padding:0;text-decoration:underline}@media (prefers-color-scheme:dark){.qg{color:var(--ok)}}
 
 #bDemo[hidden]{display:none}
+.hq{display:flex;justify-content:center;align-items:center;gap:8px;margin:auto 0 -22px;font-size:13px;font-weight:300;color:var(--mut)}.hq a{color:inherit;text-decoration:none;padding:14px 4px}#tInfo:not([hidden]){display:flex;flex-direction:column;min-height:calc(100vh - 184px - env(safe-area-inset-top) - env(safe-area-inset-bottom));min-height:calc(100dvh - 184px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
