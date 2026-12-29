@@ -18,7 +18,7 @@ async function fbApi() {
     async meYaz(u, ad, var_) { if (var_) await F.updateDoc(d('musteri', u.uid), { ad }); else await F.setDoc(d('musteri', u.uid), { ph: u.ph, email: '', ad, st: 'tesdiq', t: Date.now(), pl: [] }); },
     async sebet(uid) { const x = await F.getDoc(d('sebet', uid)); return x.exists() ? x.data().L || [] : []; },
     async sebetYaz(uid, L) { await F.setDoc(d('sebet', uid), { L, t: Date.now() }); },
-    async sifaris(o) { return (await F.addDoc(F.collection(db, 'sifaris'), o)).id; },
+    async sifaris(o) { const id = (await F.addDoc(F.collection(db, 'sifaris'), o)).id; fetch('https://script.google.com/macros/s/AKfycbySUHkih-kw8ORXdLa7mXv8R1PzuJVhaU4WWcKmp4-Ovznh_Doi2k_sIeZq0X7rFFyamw/exec?t=' + Date.now(), { mode: 'no-cors', keepalive: true, cache: 'no-store' }).catch(() => { }); return id; }, // dükana bildiriş dərhal getsin
     async sifarisler(uid) { return (await F.getDocs(F.query(F.collection(db, 'sifaris'), F.where('uid', '==', uid)))).docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => b.t - a.t).slice(0, 20); },
     async legv(id) { await F.updateDoc(d('sifaris', id), { st: 'legv' }); },
     cix: () => A.signOut(au)
