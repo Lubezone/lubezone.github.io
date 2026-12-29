@@ -486,7 +486,7 @@ const GIR = 'Qiymət üçün daxil olun';
 /* kataloq */
 let CAT = null, cat = 'Hamısı', N = 40, PH = {}, SHOWN = [];
 let catAt = 0; // qiymət və stok: 1 dəqiqədən köhnədirsə yenidən oxunur
-const catLoad = async () => { if (CAT && Date.now() - catAt < 6e4) return; const g = GUEST, [k, ph] = await Promise.all([g ? api.openCat() : api.catalog(), api.photos()]); if (g !== GUEST) return catLoad(); CAT = k.items || []; PH = ph; catAt = Date.now(); };
+const catLoad = async () => { if (CAT && Date.now() - catAt < 6e4) return; const g = GUEST, [k, ph, ys] = await Promise.all([g ? api.openCat() : api.catalog(), api.photos(), Object.keys(YSL).length ? YSL : fetch('img/ys/l.json').then(r => r.json()).catch(() => ({}))]); YSL = ys; if (g !== GUEST) return catLoad(); CAT = k.items || []; PH = ph; catAt = Date.now(); };
 /* maşına uyğun mallar: son servisdə qoyulan mal, stokda olan özü və ya OEM kodu eyni olan əvəzi */
 let UYL = []; const r2u = x => Math.round(x * 10) / 10, SPU = 'spec.json?v=18';
 async function openUy(c) {
@@ -530,10 +530,30 @@ const vRe = /\s*\(?(\d+(?:[.,]\d+)?)\s*(ML|LT|L)\b\)?/i, vBase = p => vRe.test(p
 const vAll = p => { if (!vBase(p)) return [p]; const k = vKey(p), A = (CAT || []).filter(x => vBase(x) && vKey(x) === k), D = new Map(); for (const x of A) { const l = vLit(x), o = D.get(l); if (!o || (!o.v && x.v)) D.set(l, x); } const L = [...D.values()].sort((a, b) => vLit(b) - vLit(a)); return L.length ? L : [p]; };
 /* siyahını adlara yığır, sıra pozulmur */
 const vGrp = L => { const M = new Map(), O = []; for (const p of L) { const k = vBase(p) ? vKey(p) : ''; if (!k) { O.push(p); continue; } const i = M.get(k); if (i == null) { M.set(k, O.length); O.push(p); } else if (!O[i].v && p.v) O[i] = p; } return O; };
+/* şəkilli kartlar. Yağların kiçik şəkilləri img/ys-dədir (l.json: id → ad; ad fərqlidirsə, işlənmir), qalanları bazadan, yalnız ekrana yaxınlaşanda oxunur */
+let KART = true, YSL = {}, kIO = null; try { KART = localStorage.getItem('lzGor') !== 's'; } catch (e) { }
+const nmU = x => String(x || '').replace(/\s+/g, ' ').trim().toUpperCase(), ysP = p => YSL[p.i] && nmU(YSL[p.i]) === nmU(p.n) ? 'img/ys/' + p.i + '.webp' : '';
+const kIk = c => /filtri?$/i.test(c || '') ? '<rect x="5" y="4" width="14" height="4" rx="1.500"/><path d="M6.500 8v10.500a1.500 1.500 0 0 0 1.500 1.500h8a1.500 1.500 0 0 0 1.500-1.500V8M10 11.500v5M14 11.500v5"/>' : /yağı|antifriz|maye|su$|adblue/i.test(c || '') ? '<path d="M12 3c-3 4-6 7.200-6 10.500a6 6 0 0 0 12 0C18 10.200 15 7 12 3z"/>' : '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9"/>';
+function kartDraw() {
+  if (kIO) kIO.disconnect(); const VA = SHOWN.map(vAll);
+  $('prods').innerHTML = SHOWN.map((p, i) => { const A = VA[i], r = A.find(x => x.v) || A[0], f = [r, ...A.filter(x => x !== r)], q = f.find(ysP), d = !q && f.find(x => PH[x.i]);
+    return (p.c === OIL && p.br && (!i || SHOWN[i - 1].br !== p.br || SHOWN[i - 1].c !== p.c) ? `<h3 class="brh">${esc(p.br)}</h3>` : '') + `<button type="button" class="pk" data-p="${i}"><span class="pi"${d ? ` data-ph="${esc(d.i)}"` : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${kIk(p.c)}</svg>${q ? `<img src="${ysP(q)}" alt="" loading="lazy" decoding="async" style="background:#fff">` : ''}</span><span class="n">${esc(vBase(p) || p.n).replace(/\d{1,2}W-\d{2}/, x => `<span class="nb">${x}</span>`)}</span><span class="s">${esc(p.c || '')}${A.length > 1 ? ' · ' + A.map(vTx).join(', ') : ''}</span>${GUEST ? `<span class="qg" data-gir>${GIR}</span>` : `<span class="p">${m(r.p)}${vBase(r) ? ` <small>${vTx(r)}</small>` : ''}</span>`}</button>`; }).join('') || '<div class="empty">Heç nə tapılmadı</div>';
+  $('prods').querySelectorAll('.pi img').forEach(x => x.onerror = () => x.remove());
+  const get = async el => { const id = el.dataset.ph; try { const d = PIC[id] || (PIC[id] = await api.photo(id)); if (el.isConnected && /^data:image\/(jpeg|png|webp);base64,/.test(d)) { const im = new Image(); im.alt = ''; im.style.background = '#fff'; im.src = d; el.append(im); } } catch (e) { } };
+  const W = $('prods').querySelectorAll('[data-ph]'); if (!window.IntersectionObserver) return;
+  kIO = new IntersectionObserver(E => E.forEach(x => { if (x.isIntersecting) { kIO.unobserve(x.target); get(x.target); } }), { rootMargin: '200px' }); W.forEach(x => kIO.observe(x));
+}
+const gorSet = k => { KART = k; try { localStorage.setItem('lzGor', k ? 'k' : 's'); } catch (e) { } if (CAT) drawShop(); };
+$('vK').onclick = () => gorSet(true); $('vS').onclick = () => gorSet(false);
+/* mallar bölməsini istənilən kateqoriya ilə açır (bannerlər) */
+const katGo = c => { cat = c; catT = true; N = 40; $('q').value = ''; const had = $('cats').children.length; goT('tShop'); if (had) { [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === c)); drawShop(); } };
+document.addEventListener('click', e => { const b = e.target.closest('[data-kat]'); if (b) katGo(b.dataset.kat); });
 function drawShop() {
   const q = $('q').value; if (q.trim() && cat !== 'Hamısı' && !catT) { cat = 'Hamısı'; [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === cat)); $('cats').scrollLeft = 0; }
   const base = CAT.filter(p => cat === 'Hamısı' || p.c === cat), L = vGrp(q.trim() ? search(q, base) : [...base].sort(lCmp));
   SHOWN = L.slice(0, N);
+  $('prods').className = KART ? 'pgr' : ''; $('vK').setAttribute('aria-pressed', KART); $('vS').setAttribute('aria-pressed', !KART);
+  if (KART) { kartDraw(); $('more').hidden = L.length <= N; return; }
   $('prods').innerHTML = SHOWN.map((p, i) => (p.c === OIL && p.br && (!i || SHOWN[i - 1].br !== p.br || SHOWN[i - 1].c !== p.c) ? `<h3 class="brh">${esc(p.br)}</h3>` : '') + `<button type="button" class="pr" data-p="${i}"><div><div class="n">${esc(vBase(p) || p.n).replace(/\d{1,2}W-\d{2}/, x => `<span class="nb">${x}</span>`)}</div><small>${esc(p.c || '')}${vAll(p).some(x => PH[x.i]) ? ' · 📷 şəkil' : ''}</small></div><div class="r">${vBase(p) ? '' : GUEST ? `<div class="qg" data-gir>${GIR}</div>` : `<div class="p">${m(p.p)}</div>`}</div></button>`).join('') || '<div class="empty">Heç nə tapılmadı</div>';
   $('more').hidden = L.length <= N;
 }

@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#00463c">
 <title>Lubezone</title>
-<link rel="stylesheet" href="app.css?v=101">
+<link rel="stylesheet" href="app.css?v=102">
 </head>
 <body>
 <div id="app">
@@ -91,7 +91,7 @@
       </div>
 
       <div id="tShop" class="tab" hidden>
-        <h2>Məhsullar</h2>
+        <div class="shh"><h2>Məhsullar</h2><div class="sgv" role="group" aria-label="Görünüş"><button type="button" id="vK" aria-pressed="true">Şəkilli</button><button type="button" id="vS" aria-pressed="false">Siyahı</button></div></div>
         <input id="q" type="search" placeholder="Axtar: ad, marka, özlülük (5W-30)…" autocomplete="off">
         <div class="chips" id="cats"></div>
         <div id="prods"></div>
@@ -145,8 +145,9 @@
   <div id="load" class="load"><div class="spin"></div></div>
 </div>
 <script src="uygun.js?v=101"></script>
+<script src="bayram.js?v=102"></script>
 <script>function lzTekrar(){var l=document.getElementById('load');l.hidden=false;l.innerHTML='<div class="empty"><p>Tətbiq açılmadı. İnterneti yoxlayın.</p><button type="button" class="pri">Yenidən yoxla</button></div>';l.querySelector('button').onclick=function(){location.reload()}}</script>
-<script type="module" src="app.js?v=101" onerror="if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios')lzTekrar()"></script>
+<script type="module" src="app.js?v=102" onerror="if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios')lzTekrar()"></script>
 <script>(function(){var h=document.querySelector('.hero h2');if(!h||!window.ResizeObserver)return;new ResizeObserver(function(){h.style.fontSize='';var w=h.clientWidth,t=h.scrollWidth;if(w&&t>w)h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*w/t*.98)+'px'}).observe(h.parentElement)})()</script>
 </body>
 </html>

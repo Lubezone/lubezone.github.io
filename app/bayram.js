@@ -1,0 +1,49 @@
+/* Ana səhifə: Yeni il təbriki (07.01.2027-dək) və sağa-sola sürüşən bannerlər */
+(function () {
+  var $ = function (i) { return document.getElementById(i); }, calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var home = $('tHome'), hero = home && home.querySelector('.hero'); if (!hero) return;
+  var NY = Date.parse('2027-01-01T00:00:00+04:00'), SON = Date.parse('2027-01-08T00:00:00+04:00');
+  var can = function (c, d, t) { return '<path fill-rule="evenodd" d="M24 40Q24 26 36 24V16H56V24L88 20Q100 20 100 34V122Q100 132 90 132H30Q20 132 20 122V56Q20 48 24 40ZM68 36Q64 37 66 43L76 62Q86 64 86 54V42Q86 34 78 35Z" fill="' + c + '"/><path d="M90 62Q100 62 100 50V122Q100 132 90 132H82Q90 126 90 116Z" fill="' + d + '"/><rect x="34" y="8" width="24" height="10" rx="3" fill="#1c2422"/><rect x="27" y="70" width="60" height="46" rx="6" fill="#fff"/><text x="57" y="99" text-anchor="middle" font-weight="800" font-size="16" fill="#10201c">' + t + '</text>'; };
+  var flt = '<path d="M28 40H92V114Q92 124 82 124H38Q28 124 28 114Z" fill="#d8372b"/><path d="M78 40H92V114Q92 124 82 124H72Q78 120 78 112Z" fill="#a8241b"/><path d="M36 96V120M46 96V123M56 96V123M66 96V123" stroke="#a8241b" stroke-width="3"/><rect x="28" y="56" width="50" height="28" fill="#fff"/><path d="M53 59c-1 3-7 8-7 13a7 7 0 0 0 14 0c0-5-6-10-7-13z" fill="#f4a800"/><ellipse cx="60" cy="40" rx="32" ry="11" fill="#cfd6d3"/><ellipse cx="60" cy="40" rx="25" ry="8" fill="#222b28"/><ellipse cx="60" cy="40" rx="10" ry="3.5" fill="#8d9995"/>';
+  var air = '<path d="M12 58L60 34L108 58L60 84Z" fill="#fff"/><path d="M12 58L60 84V110L12 84Z" fill="#2b6fc0"/><path d="M108 58L60 84V110L108 84Z" fill="#1d5191"/>' + [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<path d="M' + (20 + i * 6.4) + ' ' + (58 - i * 3.1) + 'L' + (62 + i * 6.4) + ' ' + (80 - i * 3.1) + '" stroke="#b8c7c1" stroke-width="2.4"/>'; }).join('') + '<path d="M12 58L60 34L108 58L60 84Z" fill="none" stroke="#2b6fc0" stroke-width="5" stroke-linejoin="round"/>';
+  var disc = '<circle cx="56" cy="70" r="48" fill="#aeb8b4"/><circle cx="56" cy="70" r="42" fill="#d3dbd8"/><circle cx="56" cy="70" r="23" fill="#7d8985"/><circle cx="56" cy="70" r="10" fill="#26302d"/>' + [0, 1, 2, 3, 4].map(function (i) { return '<circle cx="56" cy="54" r="2.8" fill="#26302d" transform="rotate(' + i * 72 + ' 56 70)"/>'; }).join('') + '<path d="M80 30Q116 46 112 92L94 98Q98 62 72 44Z" fill="#d8372b"/>';
+  var snow = '<g stroke="#fff" stroke-width="4" stroke-linecap="round"><path d="M103 8V38M90 15.500L116 30.500M116 15.500L90 30.500"/></g>';
+  var A = [
+    { b: '#ffc928', c: '#10201c', k: '#00463c', y: '#fff', h: 'Yağın vaxtı çatıb?', p: 'Yağı və yağ filtrini birlikdə dəyişirik.', t: 'Yağlara bax', g: 'Mühərrik yağı', s: '<g transform="translate(-6 6)">' + can('#1c7d4f', '#12593a', '5W-30') + '</g><g transform="translate(62 72) scale(.52)">' + flt + '</g>' },
+    { b: '#cfe6f5', c: '#0c2b40', k: '#0c2b40', y: '#fff', h: 'Şaxta gəlməmiş hazır olun', p: 'Antifrizi dəyişək, mühərrik qışda donmasın.', t: 'Antifrizə bax', g: 'Antifriz', s: can('#2b6fc0', '#1d5191', 'Antifriz').replace('font-size="16"', 'font-size="13"') + snow },
+    { b: '#00463c', c: '#fff', k: '#ffc928', y: '#10201c', h: 'Hava filtri təmizdir?', p: 'Hava, salon və yanacaq filtrlərini dəyişirik.', t: 'Filtrlərə bax', g: 'Hava filtri', s: air },
+    { b: '#d8372b', c: '#fff', k: '#fff', y: '#8f1c13', h: 'Hissəni tapa bilmirsiniz?', p: 'Maşını və ya OEM kodunu yazın, biz axtaraq.', t: 'WhatsApp-a yaz', g: '', s: '<g transform="translate(4 4) scale(.9)">' + disc + '</g><circle cx="86" cy="96" r="18" fill="#ffffff55" stroke="#ffc928" stroke-width="6"/><path d="M99 110L113 126" stroke="#ffc928" stroke-width="8" stroke-linecap="round"/>' }
+  ];
+  /* təbrik */
+  if (Date.now() < SON) {
+    hero.hidden = true;
+    var bulb = [[18, 17], [60, 4], [104, 1], [150, 7], [196, 11], [240, 4], [286, -1], [334, 3]].map(function (q, i) { return '<path class="bulb" d="M' + q[0] + ' ' + q[1] + 'c-1 4-6 8-6 13a6 6 0 0 0 12 0c0-5-5-9-6-13z" fill="' + ['#ffc928', '#ff6b5c', '#fff'][i % 3] + '"/>'; }).join('');
+    var fl = ''; if (!calm) for (var i = 0; i < 18; i++) { var z = 3 + i % 4; fl += '<span class="fl" style="left:' + (i * 37) % 100 + '%;width:' + z + 'px;height:' + z + 'px;animation-duration:' + (9 + i % 6) + 's;animation-delay:-' + (i * 1.7) % 14 + 's"></span>'; }
+    hero.insertAdjacentHTML('beforebegin', '<section class="ny" id="ny"><h2 id="nyH">Yeni iliniz mübarək!</h2><p>2027-də mühərrikiniz səssiz, yolunuz açıq olsun.</p><div class="cd" id="nyC" role="timer" aria-label="Yeni ilə qalan vaxt"></div>' +
+      '<svg viewBox="0 0 360 226" role="img" aria-label="Kanistrdən axan qızılı yağ 2027 yazır"><defs><linearGradient id="nyO" gradientUnits="userSpaceOnUse" x1="0" y1="80" x2="0" y2="210"><stop offset="0" stop-color="#ffdc5c"/><stop offset="1" stop-color="#f09a00"/></linearGradient></defs><circle cx="296" cy="46" r="20" fill="#fff2c4"/><circle cx="288" cy="41" r="17" fill="#003f36"/><path d="M-60 170Q0 140 90 168T420 146V260H-60Z" fill="#0b5b4d"/><g fill="#013a31"><path d="M14 190l16-34h-9l15-28h-8l14-28 14 28h-8l15 28h-9l16 34z"/><path d="M318 188l13-28h-7l12-23h-6l11-23 11 23h-6l12 23h-7l13 28z"/></g><path d="M-60 192Q20 180 120 196T420 190V260H-60Z" fill="#eef6f2"/><ellipse cx="190" cy="210" rx="168" ry="7" fill="#c3d8cf"/>' +
+      [['stroke-width:9;animation-duration:.4s', 'M45 62C39 78 40 96 40 118'], ['animation-delay:.4s', 'M40 118C40 82 100 82 100 118C100 146 40 164 40 196H102'], ['animation-delay:1.4s', 'M151 92C119 92 119 196 151 196C183 196 183 92 151 92'], ['animation-delay:2.4s', 'M202 118C202 82 262 82 262 118C262 146 202 164 202 196H264'], ['animation-delay:3.4s', 'M286 92H342C324 124 312 160 308 196']].map(function (q) { return '<path class="ink" pathLength="1" style="' + q[0] + '" d="' + q[1] + '"/>'; }).join('') +
+      '<path class="shine" d="M52 98Q66 86 82 94M134 116Q131 140 134 164M214 98Q228 86 244 94M290 88H322"/><g transform="translate(92 42) rotate(-112)"><path d="M-28-24Q-28-38-14-40L-9-42V-50H9V-42L14-40Q28-38 28-24V34Q28 42 20 42H-20Q-28 42-28 34Z" fill="#d8372b"/><path d="M12-39Q28-38 28-24V34Q28 42 20 42H12Z" fill="#a8241b"/><rect x="-11" y="-52" width="22" height="7" rx="2" fill="#fff"/><rect x="-19" y="-14" width="38" height="40" rx="5" fill="#fff"/><path d="M0-8C-2-2-9 5-9 11a9 9 0 0 0 18 0C9 5 2-2 0-8Z" fill="#f4a800"/></g><path d="M-60 20Q0 26 60 4T230 6T420 0" fill="none" stroke="#7fb3a2" stroke-width="1.5"/>' + bulb + '</svg>' + fl + '</section>');
+    var h = 0, tick = function () {
+      var now = Date.now(), s = Math.floor((NY - now) / 1000);
+      if (now >= SON) { clearInterval(h); $('ny').remove(); hero.hidden = false; return; }
+      if (s <= 0) { if (!$('nyC').hidden) { $('nyC').hidden = true; $('nyH').textContent = '2027 gəldi, mübarək!'; } return; }
+      $('nyC').innerHTML = [[s / 86400, 'gün'], [s / 3600 % 24, 'saat'], [s / 60 % 60, 'dəqiqə'], [s % 60, 'saniyə']].map(function (q) { return '<div><b>' + ('0' + Math.floor(q[0])).slice(-2) + '</b>' + q[1] + '</div>'; }).join('');
+    }; tick(); h = setInterval(tick, 1000);
+  }
+  /* bannerlər */
+  var ic = function (d) { return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  hero.insertAdjacentHTML('afterend', '<section class="ads" aria-label="Təkliflər"><div class="car2" id="car2" tabindex="0" aria-label="Sağa-sola sürüşdürün">' + A.map(function (a, i) {
+    var st = 'style="background:' + a.k + ';color:' + a.y + '"';
+    return '<article class="sl" aria-label="' + (i + 1) + ' / ' + A.length + '" style="background:' + a.b + ';color:' + a.c + '"><div><h3>' + a.h + '</h3><p>' + a.p + '</p>' + (a.g ? '<button type="button" data-kat="' + a.g + '" ' + st + '>' + a.t + '</button>' : '<a class="slb" target="_blank" rel="noopener" href="https://wa.me/994518484444?text=' + encodeURIComponent('Salam! Maşınıma ehtiyat hissəsi axtarıram: ') + '" ' + st + '>' + a.t + '</a>') + '</div><svg viewBox="0 0 120 140" aria-hidden="true">' + a.s + '</svg></article>'; }).join('') +
+    '</div><div class="adc"><button type="button" id="slP" aria-label="Əvvəlki">' + ic('M15 5l-7 7 7 7') + '</button><div class="dt2" id="slD">' + A.map(function () { return '<i></i>'; }).join('') + '</div><button type="button" id="slS"></button><button type="button" id="slN" aria-label="Növbəti">' + ic('M9 5l7 7-7 7') + '</button></div></section>');
+  var car = $('car2'), at = 0, wait = 0, play = !calm, hold = Date.now();
+  var mark = function () { [].forEach.call($('slD').children, function (d, i) { d.className = i === at ? 'on' : ''; }); };
+  var go = function (i) { hold = Date.now(); wait = 1; at = (i + A.length) % A.length; car.scrollTo({ left: at * (car.clientWidth + 10), behavior: calm ? 'auto' : 'smooth' }); mark(); setTimeout(function () { wait = 0; }, 700); };
+  car.addEventListener('scroll', function () { var n = Math.round(car.scrollLeft / (car.clientWidth + 10)); if (!wait && n !== at) { at = n; mark(); } }, { passive: true });
+  $('slP').onclick = function () { go(at - 1); }; $('slN').onclick = function () { go(at + 1); };
+  car.onkeydown = function (e) { var d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); go(at + d); } };
+  ['pointerdown', 'touchstart', 'wheel', 'focusin'].forEach(function (t) { car.addEventListener(t, function () { hold = Date.now(); }, { passive: true }); });
+  var ps = function () { $('slS').innerHTML = ic(play ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z'); $('slS').setAttribute('aria-label', play ? 'Avtomatik sürüşməni dayandır' : 'Avtomatik sürüşdür'); };
+  $('slS').onclick = function () { play = !play; hold = Date.now(); ps(); }; ps(); mark();
+  setInterval(function () { if (play && !document.hidden && car.clientWidth && Date.now() - hold > 5000) go(at + 1); }, 1000);
+})();
