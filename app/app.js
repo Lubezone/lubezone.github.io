@@ -159,7 +159,7 @@ function demoApi() {
     async photo() { return ''; },
     async kmp() { return window.demoKmp || []; }, async kmpPic() { return window.demoPic || ''; }, async tokSave(own, tk) { window.demoTok = [own, tk]; }, async tokDel() { window.demoTok = null; }, async yzOn() { return true; }, async yzBusy() { return (window.demoBusy || []).concat(this._b ? [this._b.t] : []); }, async yzMine() { return this._b || null; }, yzWatch(t, cb) { window.demoYz = cb; return () => { }; }, async yzBook(o) { if (window.demoTaken) throw { code: 'permission-denied' }; this._b = o; }, async yzCancel() { this._b = null; },
     async bonus() { return window.demoBonus || { on: false, n: 3, t: '10% endirim', pc: 10, from: Date.now() - 200 * 864e5 }; },
-    async shop() { return { ad: 'Lubezone', unvan: 'Bakı, Azərbaycan', tel: '+994 51 848 44 44', saat: 'Hər gün 09:00–19:00', xerite: '' }; },
+    async shop() { return { ad: 'Lubezone', unvan: 'Bakı, Azərbaycan', tel: '+994 51 848 44 44', saat: 'Hər gün 09:00–19:00', xerite: 'https://maps.google.com/?q=Lubezone' }; },
     async signOut() { sessionStorage.removeItem('demoIn'); sessionStorage.removeItem('demoReq'); sessionStorage.removeItem('demoMode'); }
   };
 }
@@ -502,7 +502,7 @@ const GIR = 'Qiymət üçün daxil olun';
 /* kataloq */
 let CAT = null, cat = 'Hamısı', N = 40, PH = {}, SHOWN = [];
 let catAt = 0; // qiymət və stok: 1 dəqiqədən köhnədirsə yenidən oxunur
-const catLoad = async () => { if (CAT && Date.now() - catAt < 6e4) return; const g = GUEST, [k, ph] = await Promise.all([g ? api.openCat() : api.catalog(), api.photos()]); if (g !== GUEST) return catLoad(); CAT = k.items || []; PH = ph; catAt = Date.now(); };
+const catLoad = async () => { if (CAT && Date.now() - catAt < 6e4) return; const g = GUEST, [k, ph, ys] = await Promise.all([g ? api.openCat() : api.catalog(), api.photos(), Object.keys(YSL).length ? YSL : fetch('img/ys/l.json').then(r => r.json()).catch(() => ({}))]); YSL = ys; if (g !== GUEST) return catLoad(); CAT = k.items || []; PH = ph; catAt = Date.now(); };
 /* maşına uyğun mallar: son servisdə qoyulan mal, stokda olan özü və ya OEM kodu eyni olan əvəzi */
 let UYL = []; const r2u = x => Math.round(x * 10) / 10, SPU = 'spec.json?v=18';
 async function openUy(c) {
@@ -546,10 +546,39 @@ const vRe = /\s*\(?(\d+(?:[.,]\d+)?)\s*(ML|LT|L)\b\)?/i, vBase = p => vRe.test(p
 const vAll = p => { if (!vBase(p)) return [p]; const k = vKey(p), A = (CAT || []).filter(x => vBase(x) && vKey(x) === k), D = new Map(); for (const x of A) { const l = vLit(x), o = D.get(l); if (!o || (!o.v && x.v)) D.set(l, x); } const L = [...D.values()].sort((a, b) => vLit(b) - vLit(a)); return L.length ? L : [p]; };
 /* siyahını adlara yığır, sıra pozulmur */
 const vGrp = L => { const M = new Map(), O = []; for (const p of L) { const k = vBase(p) ? vKey(p) : ''; if (!k) { O.push(p); continue; } const i = M.get(k); if (i == null) { M.set(k, O.length); O.push(p); } else if (!O[i].v && p.v) O[i] = p; } return O; };
+/* şəkilli kartlar. Yağların kiçik şəkilləri img/ys-dədir (l.json: id → ad; ad fərqlidirsə, işlənmir), qalanları bazadan, yalnız ekrana yaxınlaşanda oxunur */
+let KART = true, YSL = {}, kIO = null; try { KART = localStorage.getItem('lzGor') !== 's'; } catch (e) { }
+const nmU = x => String(x || '').replace(/\s+/g, ' ').trim().toUpperCase(), nmS = x => nmU(x).split(' ').sort().join(' '), /* sözlərin sırası dəyişibsə də eyni maldır */ ysP = p => YSL[p.i] && nmS(YSL[p.i]) === nmS(p.n) ? 'img/ys/' + p.i + '.webp' : '';
+/* öz şəkli olmayan mal: kateqoriyanın ümumi şəkli (markasız), üstündə "Təxmini şəkil" */
+const KSV = {
+  can: (c, d, t) => `<path fill-rule="evenodd" d="M24 40Q24 26 36 24V16H56V24L88 20Q100 20 100 34V122Q100 132 90 132H30Q20 132 20 122V56Q20 48 24 40ZM68 36Q64 37 66 43L76 62Q86 64 86 54V42Q86 34 78 35Z" fill="${c}"/><path d="M90 62Q100 62 100 50V122Q100 132 90 132H82Q90 126 90 116Z" fill="${d}"/><rect x="34" y="8" width="24" height="10" rx="3" fill="#1c2422"/><rect x="27" y="70" width="60" height="46" rx="6" fill="#fff"/><text x="57" y="98" text-anchor="middle" font-weight="800" font-size="${t.length > 6 ? 12 : 15}" fill="#10201c">${esc(t)}</text>`,
+  qf: '<path d="M22 46Q22 34 34 34H78Q104 40 100 66L92 104Q90 112 80 112H34Q22 112 22 100Z" fill="#39433f"/><path d="M30 50Q30 42 38 42H76Q95 46 92 66L85 98Q84 104 77 104H38Q30 104 30 96Z" fill="#56625d"/><circle cx="54" cy="66" r="15" fill="#232b28"/><circle cx="54" cy="66" r="9" fill="#0f1513"/><path d="M42 90H78M42 97H74" stroke="#39433f" stroke-width="3"/>',
+  pr: '<path fill-rule="evenodd" d="M24 26H96Q106 26 106 36V104Q106 114 96 114H40L14 92V36Q14 26 24 26ZM32 40Q28 40 28 44V86L45 100H88Q92 100 92 96V44Q92 40 88 40Z" fill="#2f3936"/><g fill="#fff"><circle cx="21" cy="33" r="3"/><circle cx="60" cy="33" r="3"/><circle cx="99" cy="33" r="3"/><circle cx="99" cy="70" r="3"/><circle cx="99" cy="107" r="3"/><circle cx="60" cy="107" r="3"/><circle cx="21" cy="66" r="3"/></g>',
+  qt: '<path d="M60 22L104 44V98L60 120L16 98V44Z" fill="#d9b98a"/><path d="M60 66L104 44V98L60 120Z" fill="#b99463"/><path d="M60 66L16 44L60 22L104 44Z" fill="#ead0a8"/><path d="M38 33L82 55V70L74 66V51L30 29Z" fill="#f7ead2"/>' };
+const kSek = p => { const c = p.c || '', v = (String(p.n).match(/\b\d{1,2}W-?\d{2}\b/i) || [])[0], im = n => `<img src="img/kat/${n}.webp" alt="" loading="lazy" decoding="async">`;
+  if (/^yağ filtri/i.test(c)) return im('yag'); if (/^hava filtri/i.test(c)) return im('hava'); if (/^(salon|mikro) filtri?/i.test(c)) return im('salon'); if (/^yanacaq filtri/i.test(c)) return im('yanacaq');
+  const s = /qutusu filtri/i.test(c) ? KSV.qf : /prokladka/i.test(c) ? KSV.pr : /adblue/i.test(c) ? KSV.can('#e8eef2', '#c3d0d9', 'AdBlue') : /antifriz/i.test(c) ? KSV.can('#2b6fc0', '#1d5191', 'Antifriz') : /su$/i.test(c) ? KSV.can('#dfeef7', '#b9d3e3', 'Su') : /^rul yağı/i.test(c) ? KSV.can('#a8241b', '#7d1811', 'Rul yağı') : /qutusu yağı/i.test(c) ? KSV.can('#48545c', '#2f393f', 'ATF') : /yağı/i.test(c) ? KSV.can('#0d6b57', '#00463c', v || 'Yağ') : KSV.qt;
+  return `<svg class="ks2" viewBox="0 0 120 140" aria-hidden="true">${s}</svg>`; }, kTx = '<small class="tx">Təxmini şəkil</small>';
+function kartDraw() {
+  if (kIO) kIO.disconnect(); const VA = SHOWN.map(vAll);
+  $('prods').innerHTML = SHOWN.map((p, i) => { const A = VA[i], r = A.find(x => x.v) || A[0], f = [r, ...A.filter(x => x !== r)], q = f.find(ysP), d = !q && f.find(x => PH[x.i]);
+    return (p.c === OIL && p.br && (!i || SHOWN[i - 1].br !== p.br || SHOWN[i - 1].c !== p.c) ? `<h3 class="brh">${esc(p.br)}</h3>` : '') + `<button type="button" class="pk" data-p="${i}"><span class="pi"${d ? ` data-ph="${esc(d.i)}"` : ''}>${q ? `<img src="${ysP(q)}" alt="" loading="lazy" decoding="async">` : d ? '' : kSek(p) + kTx}</span><span class="n">${esc(vBase(p) || p.n).replace(/\d{1,2}W-\d{2}/, x => `<span class="nb">${x}</span>`)}</span><span class="s">${esc(p.c || '')}${A.length > 1 ? ' · ' + A.map(vTx).join(', ') : ''}</span>${GUEST ? `<span class="qg" data-gir>${GIR}</span>` : `<span class="p">${m(r.p)}${vBase(r) ? ` <small>${vTx(r)}</small>` : ''}</span>`}${A.some(x => x.v) ? '' : '<span class="yx">Stokda yoxdur</span>'}</button>`; }).join('') || '<div class="empty">Heç nə tapılmadı</div>';
+  const alt = el => { const p = SHOWN[+el.closest('[data-p]')?.dataset.p]; if (p) el.innerHTML = kSek(p) + kTx; }; $('prods').querySelectorAll('.pi img[src^="img/ys"]').forEach(x => x.onerror = () => alt(x.parentNode));
+  const get = async el => { const id = el.dataset.ph; try { const d = PIC[id] || (PIC[id] = await api.photo(id)); if (el.isConnected && /^data:image\/(jpeg|png|webp);base64,/.test(d)) { const im = new Image(); im.alt = ''; im.src = d; el.replaceChildren(im); } else throw 0; } catch (e) { if (el.isConnected) alt(el); } };
+  const W = $('prods').querySelectorAll('[data-ph]'); if (!window.IntersectionObserver) { W.forEach(alt); return; }
+  kIO = new IntersectionObserver(E => E.forEach(x => { if (x.isIntersecting) { kIO.unobserve(x.target); get(x.target); } }), { rootMargin: '200px' }); W.forEach(x => kIO.observe(x));
+}
+const gorSet = k => { KART = k; try { localStorage.setItem('lzGor', k ? 'k' : 's'); } catch (e) { } if (CAT) drawShop(); };
+$('vK').onclick = () => gorSet(true); $('vS').onclick = () => gorSet(false);
+/* mallar bölməsini istənilən kateqoriya ilə açır (bannerlər) */
+const katGo = c => { cat = c; catT = true; N = 40; $('q').value = ''; const had = $('cats').children.length; goT('tShop'); if (had) { [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === c)); drawShop(); } };
+document.addEventListener('click', e => { const b = e.target.closest('[data-kat]'); if (b) katGo(b.dataset.kat); });
 function drawShop() {
   const q = $('q').value; if (q.trim() && cat !== 'Hamısı' && !catT) { cat = 'Hamısı'; [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === cat)); $('cats').scrollLeft = 0; }
   const base = CAT.filter(p => cat === 'Hamısı' || p.c === cat), L = vGrp(q.trim() ? search(q, base) : [...base].sort(lCmp));
   SHOWN = L.slice(0, N);
+  $('prods').className = KART ? 'pgr' : ''; $('vK').setAttribute('aria-pressed', KART); $('vS').setAttribute('aria-pressed', !KART);
+  if (KART) { kartDraw(); $('more').hidden = L.length <= N; return; }
   $('prods').innerHTML = SHOWN.map((p, i) => (p.c === OIL && p.br && (!i || SHOWN[i - 1].br !== p.br || SHOWN[i - 1].c !== p.c) ? `<h3 class="brh">${esc(p.br)}</h3>` : '') + `<button type="button" class="pr" data-p="${i}"><div><div class="n">${esc(vBase(p) || p.n).replace(/\d{1,2}W-\d{2}/, x => `<span class="nb">${x}</span>`)}</div><small>${esc(p.c || '')}${vAll(p).some(x => PH[x.i]) ? ' · 📷 şəkil' : ''}</small></div><div class="r">${vBase(p) ? '' : GUEST ? `<div class="qg" data-gir>${GIR}</div>` : `<div class="p">${m(p.p)}</div>`}</div></button>`).join('') || '<div class="empty">Heç nə tapılmadı</div>';
   $('more').hidden = L.length <= N;
 }
@@ -583,15 +612,15 @@ function pSet(i) { const p = pL[i]; if (!p) return; pOpen = p; $('pWa').href = w
   [...$('pVol').children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); }); }
 const pGo = (i, fast) => { const b = $('pPic'); b.scrollTo({ left: i * b.clientWidth, behavior: fast ? 'instant' : 'smooth' }); pSet(i); };
 function openP(p) {
-  const L = pL = vAll(p), i0 = Math.max(0, L.findIndex(x => x.i === p.i || (vBase(p) && vLit(x) === vLit(p)))), b = $('pPic'), any = L.some(x => x.i && PH[x.i]), g = L.length > 1;
+  const L = pL = vAll(p), i0 = Math.max(0, L.findIndex(x => x.i === p.i || (vBase(p) && vLit(x) === vLit(p)))), b = $('pPic'), has = x => x.i && (PH[x.i] || ysP(x)), any = true, own = L.some(has), g = L.length > 1;
   $('pName').textContent = vBase(p) || p.n; $('pVol').innerHTML = vBase(p) ? L.map((x, k) => `<button type="button" data-pv="${k}"${x.v ? '' : ' class="off"'}>${vTx(x)}<small>${x.v ? 'var' : 'yoxdur'}</small></button>`).join('') : ''; $('pVol').hidden = !vBase(p);
   $('pD').hidden = false; document.body.style.overflow = 'hidden'; $('pX').focus(); history.pushState({ p: 1 }, '');
   b.hidden = !any; b.classList.toggle('car', g); $('pD').classList.toggle('nop', !any); // heç birinin şəkli yoxdursa, şəkil yeri görünmür
-  b.innerHTML = any ? L.map(x => `<div class="ps">${PH[x.i] ? '<div class="spin"></div>' : `<span class="pn">${vBase(x) ? vTx(x) : ''}<small>şəkli yoxdur</small></span>`}</div>`).join('') : '';
+  b.innerHTML = L.map(x => `<div class="ps">${has(x) ? '<div class="spin"></div>' : own ? `<span class="pn">${vBase(x) ? vTx(x) : ''}<small>şəkli yoxdur</small></span>` : kSek(x) + kTx}</div>`).join('');
   pGo(i0, true); specDraw(L[i0]);
-  if (any) L.forEach(async (x, k) => { if (!PH[x.i]) return; const el = b.children[k];
-    try { const d = PIC[x.i] || (PIC[x.i] = await api.photo(x.i)); if (pL !== L) return; if (/^data:image\/(jpeg|png|webp);base64,/.test(d)) { const im = new Image(); im.alt = x.n; im.src = d; el.replaceChildren(im); el.classList.add('lz'); } else throw 0; }
-    catch (e) { if (pL !== L) return; if (g) el.innerHTML = `<span class="pn">${vTx(x)}<small>şəkli yoxdur</small></span>`; else { b.hidden = true; $('pD').classList.add('nop'); } } });
+  L.forEach(async (x, k) => { if (!has(x)) return; const el = b.children[k];
+    try { let d = ''; if (PH[x.i]) try { d = PIC[x.i] || (PIC[x.i] = await api.photo(x.i)); } catch (e) { if (!ysP(x)) throw e; } if (pL !== L) return; if (!d && ysP(x)) { const im = new Image(); im.alt = x.n; im.src = '../satis/img/ys/' + x.i + '.jpg'; im.onerror = () => { im.onerror = null; im.src = ysP(x); }; el.replaceChildren(im); el.classList.add('lz'); return; } if (/^data:image\/(jpeg|png|webp);base64,/.test(d)) { const im = new Image(); im.alt = x.n; im.src = d; el.replaceChildren(im); el.classList.add('lz'); } else throw 0; }
+    catch (e) { if (pL !== L) return; if (g) el.innerHTML = `<span class="pn">${vTx(x)}<small>şəkli yoxdur</small></span>`; else el.innerHTML = kSek(x) + kTx; } });
 }
 { let t = 0; $('pPic').addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => { const b = $('pPic'), i = Math.round(b.scrollLeft / (b.clientWidth || 1)); if (pOpen && pL.length > 1 && pL[i] && pL[i] !== pOpen) pSet(i); }, 90); }); }
 $('pVol').addEventListener('click', e => { const b = e.target.closest('[data-pv]'); if (b) pGo(+b.dataset.pv); });
@@ -606,7 +635,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (kNow) 
 async function loadInfo() {
   let s = {}; try { s = await api.shop(); } catch (x) { }
   const tel = String(s.tel || '').replace(/[^\d+]/g, '');
-  $('shop').innerHTML = `<p><b>${esc(s.ad || 'Lubezone')}</b></p>${s.unvan ? `<p>📍 ${esc(s.unvan)}</p>` : ''}${s.saat ? `<p>🕘 ${esc(s.saat)}</p>` : ''}${tel ? `<p>📞 <a href="tel:${esc(tel)}">${esc(s.tel)}</a></p>` : ''}<p>💬 <a href="${waUrl('Salam!')}" target="_blank" rel="noopener">WhatsApp ilə yazın</a></p>${s.xerite ? `<p>🗺️ <a href="${esc(s.xerite)}">Xəritədə aç</a></p>` : ''}`;
+  $('shop').innerHTML = `<p><b>${esc(s.ad || 'Lubezone')}</b></p>${s.unvan ? `<p>📍 ${esc(s.unvan)}</p>` : ''}${s.saat ? `<p>🕘 ${esc(s.saat)}</p>` : ''}${tel ? `<p>📞 <a href="tel:${esc(tel)}">${esc(s.tel)}</a></p>` : ''}<p><svg class="wai" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> <a href="${waUrl('Salam!')}" target="_blank" rel="noopener">WhatsApp: ${nice('+' + WA)}</a></p>${s.xerite ? `<p><svg class="wai" viewBox="-55 0 367 367" aria-hidden="true"><path fill="#34a853" d="M70.585 271.865a371 371 0 0 1 28.911 42.642c7.374 13.982 10.448 23.463 15.837 40.31c3.305 9.308 6.292 12.086 12.714 12.086c6.998 0 10.173-4.726 12.626-12.035c5.094-15.91 9.091-28.052 15.397-39.525c12.374-22.15 27.75-41.833 42.858-60.75c4.09-5.354 30.534-36.545 42.439-61.156c0 0 14.632-27.035 14.632-64.792c0-35.318-14.43-59.813-14.43-59.813l-41.545 11.126l-25.23 66.451l-6.242 9.163l-1.248 1.66l-1.66 2.078l-2.914 3.319l-4.164 4.163l-22.467 18.304l-56.17 32.432z"/><path fill="#fbbc04" d="M12.612 188.892c13.709 31.313 40.145 58.839 58.031 82.995l95.001-112.534s-13.384 17.504-37.662 17.504c-27.043 0-48.89-21.595-48.89-48.825c0-18.673 11.234-31.501 11.234-31.501l-64.489 17.28z"/><path fill="#4285f4" d="M166.705 5.787c31.552 10.173 58.558 31.53 74.893 63.023l-75.925 90.478s11.234-13.06 11.234-31.617c0-27.864-23.463-48.68-48.81-48.68c-23.969 0-37.735 17.475-37.735 17.475v-57z"/><path fill="#1a73e8" d="M30.015 45.765C48.86 23.218 82.02 0 127.736 0c22.18 0 38.89 5.823 38.89 5.823L90.29 96.516H36.205z"/><path fill="#ea4335" d="M12.612 188.892S0 164.194 0 128.414c0-33.817 13.146-63.377 30.015-82.649l60.318 50.759z"/></svg> <a href="${esc(s.xerite)}">Xəritədə aç</a></p>` : ''}`;
 }
 
 /* ---------- başla ---------- */
