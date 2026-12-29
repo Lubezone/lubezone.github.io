@@ -68,7 +68,7 @@
     const lit=i.lit!=null?+i.lit:null,q=+i.q||1,o={n,s:r2((+i.p||0)*q)};if(lit&&(LIQ.has(i.k)||/\d\s*(l|lt|ml)\b/i.test(n)))o.x=lit+' L';else if(q!==1)o.x=q+' əd';return o};
   function allSvc(){const o={};for(const d of Object.values(LZ.hist||{})){let L;try{L=JSON.parse(d.d||'[]')}catch(e){continue}
       for(const [no,t,pl,car,km,,tot,,dm,it] of L)o['ax'+no]={t,items:(it||[]).map(([k,n,p,lit])=>({k,n,p:+p||0,q:1,lit})),dm:+dm||0,total:tot,svc:{plate:pl,car:car||'',km}}}
-    const del=new Set((LZ.cfg&&LZ.cfg.hdel&&LZ.cfg.hdel.ids)||[]);for(const [id,s] of Object.entries(LZ.sales||{}))o[id]=s;for(const id of del)delete o[id];return o}
+    const del=new Set((LZ.cfg&&LZ.cfg.hdel&&LZ.cfg.hdel.ids)||[]);{const np=(LZ.cfg&&LZ.cfg.hpl&&LZ.cfg.hpl.ids)||{};for(const id in np)if(o[id])o[id].svc.plate=np[id]}for(const [id,s] of Object.entries(LZ.sales||{}))o[id]=s;for(const id of del)delete o[id];return o}
   /* maşına uyğun mallar: hər növ üzrə sonuncu qoyulan mal və kataloqdakı qarşılığı (filtr: eyni mal + ortaq OEM kodu; yağ: eyni yağ, istənilən həcm) */
   const UYK=['oil','of','af','cf','ff','gbf','gbo'],nk=x=>String(x||'').toLowerCase().replace(/İ/g,'i').replace(/[^a-z0-9]/g,''),
     oilK=n=>nk(String(n||'').replace(/\([^)]*\)/g,' ').replace(/\d+(?:[.,]\d+)?\s*(?:ml|litr|ltr|lt|l)(?![a-z])/gi,' ')),oemK=p=>[...String(p.oem||'').split(/[,;\n]+/),p.k].map(nk).filter(x=>x.length>=5);
