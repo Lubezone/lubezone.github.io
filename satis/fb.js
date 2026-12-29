@@ -140,6 +140,13 @@
         for(const [uid,m] of Object.entries(LZ.musteri))if(m&&m.st==='tesdiq'&&m.ph==='+994501234567')await F.Fs.updateDoc(F.Fs.doc(F.db,'musteri',uid),{st:'redd',ok:Date.now()});
         /* sahib təsdiqlədi (23.12.2026): HYBRID 0W-20 1L stokdan həmişəlik silinir, yalnız qalıq 0 olanda */
         const hp=LZ.products.pm1186;if(hp&&/HYBRID 0W-20 1L$/.test(hp.n)&&!(+hp.s>0))await F.Fs.deleteDoc(F.Fs.doc(F.db,'products','pm1186'))} /* nümunə nömrə ilə girən yoxlama robotu */
+      /* sahib istədi (29.12.2026): 77YX103 maşınının bütün köhnə tarixçəsi 99GD900 nömrəsinə keçir. Yalnız həmin günə qədər olan qeydlər, bir dəfə */
+      {const A='77YX103',Y='99GD900',T1=1798560000000,D=(c,i)=>F.Fs.doc(F.db,c,i),C=LZ.cfg||{};
+        for(const [id,s] of Object.entries(LZ.sales||{})){if(!s||!(s.t<T1))continue;const u={},nm=String(s.nm||'').split(' · ');if(s.svc&&normPl(s.svc.plate||'')===A)u.svc={...s.svc,plate:Y};if(s.cust&&normPl(s.cust.plate||'')===A)u.cust={...s.cust,plate:Y};if(nm[0]==='Servis'&&normPl(nm[1]||'')===A){nm[1]=Y;u.nm=nm.join(' · ')}if(Object.keys(u).length)await F.Fs.updateDoc(D('sales',id),u)}
+        const h0=(C.hpl&&C.hpl.ids)||{},h={...h0};for(const d of Object.values(LZ.hist||{})){let L;try{L=JSON.parse(d.d||'[]')}catch(e){continue}for(const r of L)if(normPl(r[2]||'')===A&&!h['ax'+r[0]])h['ax'+r[0]]=Y}
+        if(Object.keys(h).length>Object.keys(h0).length)await F.Fs.setDoc(D('cfg','hpl'),{ids:h});
+        const c=C['car_'+A];if(c&&c.t<T1){if(!C['car_'+Y])await F.Fs.setDoc(D('cfg','car_'+Y),c);await F.Fs.deleteDoc(D('cfg','car_'+A))}
+        const k=(LZ.parkcar||{})[A];if(k&&k.t<T1){if(!LZ.parkcar[Y])await F.Fs.setDoc(D('parkcar',Y),k);await F.Fs.deleteDoc(D('parkcar',A))}}
       const {out}=csBuild();let H={};try{H=JSON.parse(localStorage.getItem('lz_cs')||'{}')}catch(e){}
       const vr=F.Fs.doc(F.db,'dukan','csv'),vd=await F.Fs.getDocFromServer(vr),vv=vd.exists()?+vd.data().v||0:0;if(vv>CSV)return;if(vv<CSV)await F.Fs.setDoc(vr,{v:CSV});if(localStorage.getItem('lz_csv')!==String(CSV)){H={};localStorage.setItem('lz_csv',String(CSV))}
       const ops=[];for(const [p,d] of Object.entries(out)){const h=hsh(d);if(H[p]!==h)ops.push([p,d,h])}
