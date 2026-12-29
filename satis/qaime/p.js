@@ -17,7 +17,24 @@ function lines(L){const A=L.filter(c=>c.t&&String(c.t).trim()).map(c=>({...c,t:S
   R.sort((a,b)=>a.cy-b.cy).forEach(r=>r.c.sort((a,b)=>a.x-b.x));return R.map(r=>({cy:r.cy,h:H,c:r.c}))}
 /* "2 AD" kimi bir xanada say+vahid; "SYNTIUM 3000 E 4 L 2 156.00" kimi bitişik xanaları ayırmır */
 const near=(a,b,t)=>Math.abs(a-b)<=t;
-function parse(L){return core(lines(L))}
+/* əyilmiş kağız: sətir sağa getdikcə qalxır və ya enir. Hər xana özündən əvvəlki QONŞU xananın hündürlüyünə görə sətrinə bağlanır (dir=-1: sağdan sola) */
+function chain(L,dir){const A=L.filter(c=>c.t&&String(c.t).trim()).map(c=>({...c,t:String(c.t).trim(),cy:c.y+c.h/2})),hs=A.map(c=>c.h).sort((a,b)=>a-b),H=hs[hs.length>>1]||10,E=c=>dir>0?c.x+c.w:-c.x,S=c=>dir>0?c.x:-c.x-c.w,R=[];
+  /* hündür qutu iki sətri birdən tutur və ya səhv oxunub: sətir qurmur */
+  const X=A.filter(c=>c.h<=H*2.2).sort((a,b)=>S(a)-S(b));
+  for(const c of X){let b=null,bd=H*.72;for(const r of R){const l=r.c[r.c.length-1];if(S(c)<E(l)-H*.6)continue;/* yaxın qonşu daha etibarlıdır */const d=Math.abs(l.cy-c.cy)+Math.min(H*.25,(S(c)-E(l))*.01);if(d<bd){b=r;bd=d}}
+    if(b)b.c.push(c);else R.push({c:[c]})}
+  return R.map(r=>({cy:r.c.reduce((a,x)=>a+x.cy,0)/r.c.length,h:H,c:r.c.sort((a,b)=>a.x-b.x)})).sort((a,b)=>a.cy-b.cy)}
+/* adi üsul hesabı tam bağlamırsa, əyri kağız üsulları yoxlanır; yalnız daha yaxşı nəticə (yekunla düz gələn, səhvsiz) götürülür */
+const mark=o=>(o.totalOk&&o.items.every(x=>x.ok)?100:0)+o.items.filter(x=>x.ok).length*3-o.items.filter(x=>!x.ok).length*4;
+function parse(L){let o=core(lines(L));if(o.totalOk&&o.items.length&&o.items.every(x=>x.ok))return o;
+  const full=z=>z.totalOk&&z.items.length>0&&z.items.every(x=>x.ok),tr=(f,q)=>{try{const z=core(f());if(q?full(z)&&z.tl&&z.items.length>=o.items.filter(x=>x.ok).length:mark(z)>mark(o)&&z.items.length>=o.items.length)o=z;return full(o)}catch(e){return false}};
+  if(tr(()=>chain(L,1))||tr(()=>chain(L,-1)))return o;
+  if(o.items.length&&o.total==null&&o.items.every(x=>x.ok)&&!L.some(c=>/yek[uo]n|toplam|\bcem[i]?\b|cam |итог|всего|\btotal azn/.test(fold(c.t))))return o;
+  /* əyrilik böyükdürsə: səhifə müxtəlif maillik və qövslə düzəldilib sınanır, kiçikdən böyüyə; hesab yekunla tam bağlananda dayanır */
+  const A=L.filter(c=>c.t&&String(c.t).trim());if(A.length<8||A.length>600)return o;const hs=A.map(c=>c.h).sort((a,b)=>a-b),H=hs[hs.length>>1]||10,x0=Math.min(...A.map(c=>c.x)),W=Math.max(...A.map(c=>c.x+c.w))-x0||1,P=[],t0=Date.now();
+  for(let i=-8;i<=8;i++)for(let j=-6;j<=6;j++)for(let k=-2;k<=2;k++)if(i||j||k)P.push([i*.5,j*.5,k*.5,Math.abs(i)+Math.abs(j)+Math.abs(k)*2.5]);P.sort((a,b)=>a[3]-b[3]);
+  for(const [i,j,k] of P){if(Date.now()-t0>2500)break;if(tr(()=>lines(L.map(c=>{const u=(c.x+c.w/2-x0)/W;return{...c,y:c.y-H*(i*u+j*Math.sin(Math.PI*u)+k*Math.sin(2*Math.PI*u))}})),1))break}
+  return o}
 function rows(X){return core(X.map((r,i)=>({cy:i*10,h:10,c:r.map((t,j)=>({t:String(t==null?'':t).trim(),x:j*100,y:i*10,w:80,h:10,cy:i*10+5})).filter(c=>c.t)})).filter(r=>r.c.length),true)}
 function core(R,grid){const W=Math.max(1,...R.flatMap(r=>r.c.map(c=>c.x+c.w)));
   R.forEach(r=>r.c.forEach(c=>{c.n=num(c.t)}));
@@ -97,7 +114,7 @@ function core(R,grid){const W=Math.max(1,...R.flatMap(r=>r.c.map(c=>c.x+c.w)));
   /* yekun: cəmə bərabər olan böyük rəqəm varsa, düzdür; yoxsa "yekun" yazılan */
   const after=R.slice(lastItem+1).flatMap((r,j)=>r.c.filter(c=>c.n).map(c=>({v:c.n.v,t:fold(r.c.filter(x=>!x.n).map(x=>x.t).join(' '))})));
   const hit=after.find(x=>Math.abs(x.v-out.sum)<.011&&out.sum>0),y=after.filter(x=>/yek[uo]n|toplam|итог|всего/.test(x.t)).pop()||after.filter(x=>/\bc[aeo]m/.test(x.t)&&!/miqdar|say/.test(x.t)).pop();
-  if(hit){out.total=hit.v;out.totalOk=true}else if(y){out.total=y.v;out.totalOk=false}
+  if(hit){out.total=hit.v;out.tl=/yek[uo]n|toplam|total|amount|sum|\bc[aeo]m|итог|всего|m[eoa]bl|borc/.test(hit.t);out.totalOk=true}else if(y){out.total=y.v;out.totalOk=false}
   return out}
 const Q={num,fold,parse,rows};if(typeof module!=='undefined')module.exports=Q;else G.QP=Q;
 })(typeof window!=='undefined'?window:globalThis);
