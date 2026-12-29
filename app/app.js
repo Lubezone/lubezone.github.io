@@ -820,6 +820,14 @@ async function verChk() {
     try { sessionStorage.setItem('lzVer', String(n)); await fetch(location.href, { cache: 'reload' }); } catch (e) { return; } ssS('lzRe', JSON.stringify([document.querySelector('.bar .on')?.dataset.t, $('q').value])); location.reload();
   }; go();
 }
-{ let a = null; try { a = JSON.parse(ssG('lzRe') || 'null'); } catch (e) { } ssS('lzRe', null); if (a && a[1]) $('q').value = a[1]; } setTimeout(verChk, 300); document.addEventListener('visibilitychange', () => { if (!document.hidden) verChk(); }); setInterval(verChk, 3e5);
+{ let a = null; try { a = JSON.parse(ssG('lzRe') || 'null'); } catch (e) { } ssS('lzRe', null); if (a && a[1]) $('q').value = a[1]; } setTimeout(verChk, 300);
+/* tətbiqdən çıxıb qayıdanda ana səhifədən başlayır: açıq pəncərələr bağlanır, axtarış təmizlənir.
+   Toxunulmur: 3 saniyədən qısa çıxış, giriş ekranı, şəkil seçimi, barmaq izi, tətbiqin özündən WhatsApp/zəng/xəritəyə keçib 5 dəqiqəyə qayıtmaq */
+let evT = 0, evX = 0; document.addEventListener('click', e => { if (e.target.closest?.('#avF,a[target=_blank],a[href^="tel:"],a[href*="maps"]')) evX = Date.now(); }, true);
+function evGo(n = 0) { if ((avK || avB || kNow || pOpen || cOpen || mOpen || carSel !== null && CARS.length > 1) && n < 8) { history.back(); setTimeout(evGo, 90, n + 1); return; }
+  menuOff(); if ($('q').value || cat !== 'Hamısı') { $('q').value = ''; cat = 'Hamısı'; catT = false; N = 40; if ($('cats').children.length) { [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === cat)); $('cats').scrollLeft = 0; drawShop(); } }
+  document.activeElement?.blur?.(); goT('tHome'); tabY.length = 0; }
+document.addEventListener('visibilitychange', () => { if (document.hidden) { evT = Date.now(); return; } const t = evT, x = evX; evT = evX = 0;
+  if (t && Date.now() - t > 3000 && !(x && t - x < 1e4 && Date.now() - t < 3e5) && !kilB && !$('vMain').hidden) evGo(); verChk(); }); setInterval(verChk, 3e5);
 /* iPhone: saat və batareya yazısı tünd yaşıl başlığın üstündə ağ, açıq fonda (giriş, PIN) sistemin öz rəngində */
 if (IOS && window.Capacitor.Plugins?.SystemBars) { let son = ''; const f = () => { const st = !$('vMain').hidden && $('kil').hidden ? 'DARK' : 'DEFAULT'; if (st !== son) { son = st; window.Capacitor.Plugins.SystemBars.setStyle({ style: st }).catch(() => { }); } }, o = new MutationObserver(f); ['vMain', 'kil'].forEach(i => o.observe($(i), { attributes: true, attributeFilter: ['hidden'] })); f(); }
