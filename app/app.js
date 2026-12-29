@@ -89,6 +89,8 @@ async function firebaseApi() {
       await A.deleteUser(u); try { await FA?.signOut?.(); } catch (e) { } return { apl }; }, // apl: Apple icazəsi ləğv olunmadı, müştəri özü silməlidir
     watchMe(uid, cb) { return F.onSnapshot(F.doc(db, 'musteri', uid), d => cb(d.exists() ? d.data() : null), () => cb(undefined)); },
     async request(u, ph) { await F.setDoc(F.doc(db, 'musteri', u.uid), { ph, email: u.email || '', ad: u.displayName || '', st: 'gozleyir', t: Date.now(), pl: [] }); },
+    /* təsdiqi baza özü verir: nişan + telefon servisdə yazılanla düz gəlirsə (firestore.rules). Düz gəlmirsə permission-denied → false */
+    async oto(uid, pl, L) { try { await F.updateDoc(F.doc(db, 'musteri', uid), { st: 'tesdiq', pl: [pl, ...L.filter(x => x !== pl)].slice(0, 10) }); return true; } catch (e) { if (e && e.code === 'permission-denied') return false; throw e; } },
     /* profil şəkli: servis də görsün (mfoto kiçik, mfotob böyük); yalnız müştəri özü və sahib oxuyur */
     async foto(uid, k, d) { const b = F.writeBatch(db), t = Date.now(); if (k) { b.set(F.doc(db, 'mfoto', uid), { k, t }); b.set(F.doc(db, 'mfotob', uid), { d, t }); } else { b.delete(F.doc(db, 'mfoto', uid)); b.delete(F.doc(db, 'mfotob', uid)); } await b.commit(); },
     async setName(n) { await A.updateProfile(auth.currentUser, { displayName: n }); USER.displayName !== n && (USER = auth.currentUser); },
@@ -132,6 +134,7 @@ function demoApi() {
     async delAcc() { window.demoDel = 1; },
     watchMe(uid, cb) { const v = sessionStorage.getItem('demoReq'); cb(v ? { ph: v, st: window.demoSt || 'tesdiq' } : null); return () => { }; },
     async carByPlate(pl) { const c = (await this.cars()).find(x => normPl(x.plate) === pl); return c || null; },
+    async oto(uid, pl) { if (!window.demoOto || !window.demoOto.includes(pl)) return false; ME.st = 'tesdiq'; ME.pl = [pl]; setTimeout(loadAll, 30); return true; },
     async setName(n) { USER.displayName = n; },
     async request(u, ph) { sessionStorage.setItem('demoReq', ph); location.reload(); },
     async cars() {
@@ -598,11 +601,11 @@ let USER = null, unMe = null, ME = null;
 const myPl = () => { let L = []; try { L = JSON.parse(localStorage.getItem('lzPl_' + USER.uid) || '[]'); } catch (e) { } return [...new Set([...(ME && ME.pl || []), ...L])]; };
 const setPl = L => { try { localStorage.setItem('lzPl_' + USER.uid, JSON.stringify(L)); } catch (e) { }
   if (ME && JSON.stringify(ME.pl || []) !== JSON.stringify(L) && api.savePl) api.savePl(USER.uid, L).catch(() => { }); };
-/* təsdiq gözləyən müştəri: nömrənin onun olduğunu WhatsApp mesajı sübut edir (mesaj öz nömrəsindən gəlir) */
+/* qeydiyyatdan keçmiş, tarixçəsi hələ açılmayan müştəri: nişanını yazır, telefonla birlikdə bazadakı ilə düz gəlirsə tarixçə dərhal açılır. Nömrəsi dəyişibsə, WhatsApp mesajı (öz nömrəsindən) ilə dükan açır */
 const waKod = () => String(Math.abs([...String(USER.uid + ME.ph)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)) % 9000 + 1000);
 function waitUi() {
-  const w = $('wait'), P = myPl(), tx = 'Lubezone tətbiqi: ' + nice(ME.ph) + ' nömrəsi mənimdir.' + (P.length ? ' Maşınım: ' + P.join(', ') + '.' : '') + ' Kod: ' + waKod(); w.hidden = false; $('fPl').hidden = true; $('plH').hidden = true;
-  w.innerHTML = `<h3>Nömrənizi təsdiqləyin</h3><p>Nömrəniz: <b>${esc(nice(ME.ph))}</b></p><p class="mut">Tarixçənizi yalnız siz görəsiniz deyə nömrəni yoxlayırıq. Düyməyə basın və hazır mesajı <b>bu nömrədən</b> göndərin. Dükan təsdiqləyən kimi tarixçəniz burada açılacaq.</p><a class="wa" href="${waUrl(tx)}" target="_blank" rel="noopener">WhatsApp ilə təsdiqlə</a><p class="mut wn">Bu nömrədə WhatsApp yoxdur?</p><div class="w2"><a href="sms:+${WA}?body=${encodeURIComponent(tx)}">SMS göndər</a><a href="tel:+${WA}">Zəng et</a></div><button type="button" class="lnk" id="wPh">Nömrəni dəyiş</button>`;
+  const w = $('wait'), P = myPl(), tx = 'Lubezone tətbiqi: ' + nice(ME.ph) + ' nömrəsi mənimdir.' + (P.length ? ' Maşınım: ' + P.join(', ') + '.' : '') + ' Kod: ' + waKod(); w.hidden = false; $('fPl').hidden = false; $('plH').hidden = false;
+  w.innerHTML = `<h3>Qeydiyyatdan keçdiniz ✓</h3><p>Nömrəniz: <b>${esc(nice(ME.ph))}</b></p><p class="mut">Məhsullara və qiymətlərə baxa, vaxt seçib yazıla bilərsiniz.${P.length ? ' <b>' + esc(P.join(', ')) + '</b> maşınının tarixçəsi ilk servisdən sonra burada açılacaq.' : ''}</p><details class="wd"><summary>Servisdə olmusunuz, amma tarixçə açılmır?</summary><p class="mut">Orada başqa nömrə yazdırmış ola bilərsiniz. Bizə yazın, yoxlayaq.</p><a class="wa" href="${waUrl(tx)}" target="_blank" rel="noopener">WhatsApp-da yazın</a></details><button type="button" class="lnk" id="wPh">Nömrəni dəyiş</button>`;
 }
 $('wait').addEventListener('click', e => { if (e.target.id === 'wPh') { $('fReq').hidden = false; $('inPhone').focus(); } });
 let ldT = 0;
@@ -618,7 +621,7 @@ async function loadAll() {
   let L = [];
   await yzLoad();
   try { const b = await api.bonus(); BON = b || BON0; } catch (x) { BON = null; }
-  if (ME.st !== 'tesdiq') { CARS = []; drawCars([]); waitUi(); pinOffer(); return; }
+  if (ME.st !== 'tesdiq') { for (const pl of (ME.pl || []).slice(0, 5)) try { if (await api.oto(USER.uid, pl, ME.pl)) return; } catch (x) { break; } CARS = []; drawCars([]); waitUi(); pinOffer(); return; }
   try {
     L = await api.cars(USER.uid); const yox = !L; L = L || [];
     const have = new Set(L.map(c => normPl(c.plate))), keep = [];
@@ -768,6 +771,8 @@ $('fPl').addEventListener('submit', async e => {
   if (pl.length < 4 || pl === '10AA123') { er.textContent = 'Nömrə nişanını yazın. Məsələn: 10-AA-123'; er.hidden = false; return; }
   const b = $('bPl'); b.disabled = true;
   try {
+    if (ME.st !== 'tesdiq') { const P = myPl(); if (await api.oto(USER.uid, pl, P)) { $('inPl').value = ''; if (mOpen) closeM(); return; }
+      if (!P.includes(pl) && P.length < 10) setPl([...P, pl]); er.textContent = pl + ' nişanı ' + nice(ME.ph) + ' nömrəsi ilə servis qeydində tapılmadı. İlk dəfə gəlirsinizsə, narahat olmayın: servisdən sonra tarixçə özü açılacaq.'; er.hidden = false; return; }
     const c = await api.carByPlate(pl);
     if (!c) { er.textContent = 'Bu nişanlı maşın ' + nice(ME.ph) + ' nömrəsi ilə tapılmadı. Servisdə yazdırdığınız nömrəni yoxlayın. İlk dəfə gəlirsinizsə, aşağıdan yazılın.'; er.hidden = false; return; }
     const L = myPl(); if (!L.includes(pl)) L.push(pl); setPl(L); setHid(hidPl().filter(x => x !== pl)); $('inPl').value = ''; closeM(); loadAll();
