@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#00463c">
 <title>Lubezone</title>
-<link rel="stylesheet" href="app.css?v=101">
+<link rel="stylesheet" href="app.css?v=102">
 </head>
 <body>
 <div id="app">
@@ -18,12 +18,30 @@
       <p>Yağ dəyişmə və ehtiyat hissələri</p>
     </div>
     <div class="card login">
-      <h2>Daxil olun</h2>
-      <p class="mut">Google hesabınızla daxil olun. Məhsul qiymətləri dərhal görünür. Telefon nömrənizi yazsanız, servis tarixçəniz də açılacaq.</p>
-      <button class="pri" id="bGoogle" type="button">Google ilə daxil ol</button>
-      <button class="apl" id="bApple" type="button" hidden><svg viewBox="2 0 20 24" width="17" height="20" aria-hidden="true"><path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg>Apple ilə daxil ol</button>
-      <p class="err" id="eLogin" hidden></p>
+      <h2 id="gH">Daxil olun</h2>
+      <form id="fNom" novalidate>
+        <p class="mut">Nömrənizi yazın, SMS ilə kod göndərəcəyik. Servisimizdə olmusunuzsa, orada yazdırdığınız nömrəni yazın: tarixçəniz özü açılacaq.</p>
+        <label for="inNom">Telefon nömrəsi</label>
+        <div class="phone"><span>+994</span><input id="inNom" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="50 123 45 67" maxlength="17"></div>
+        <button class="pri" id="bKod" type="submit">Kod göndər</button>
+      </form>
+      <form id="fKod" novalidate hidden>
+        <p class="mut"><b id="gNom"></b> nömrəsinə SMS göndərdik.</p>
+        <label for="inKod">SMS-dəki 6 rəqəm</label>
+        <input id="inKod" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+        <button class="pri" id="bGir2" type="submit">Daxil ol</button>
+        <button class="lnk" id="bYeni" type="button"></button>
+        <button class="lnk" id="bNomD" type="button">Nömrəni dəyiş</button>
+      </form>
+      <form id="fAdY" novalidate hidden>
+        <p class="mut">Növbəyə yazılanda və sifarişdə bu ad görünəcək.</p>
+        <label for="inAdY">Ad</label>
+        <input id="inAdY" type="text" autocomplete="name" maxlength="60">
+        <button class="pri" id="bAdY" type="submit">Davam et</button>
+      </form>
+      <p class="err" id="eLogin" role="alert" hidden></p>
       <button class="ghost wide" id="bQonaq" type="button">Hesabsız davam et</button>
+      <button class="lnk" id="bGoogle" type="button" hidden>Dükan sahibi üçün giriş (Google)</button>
       <button class="lnk" id="bDemo" type="button" hidden>Yoxlayıcı üçün nümunə (uydurma məlumat)</button>
     </div>
     <p class="foot">Daxil olmaqla <a href="privacy.html">məxfilik qaydalarını</a> qəbul edirsiniz.</p>
@@ -71,14 +89,6 @@
 
       <div id="tCars" class="tab" hidden>
         <h2>Servis tarixçəsi</h2>
-        <form id="fReq" class="card login" novalidate hidden>
-          <p class="mut">Telefon nömrənizi yazın. Servisimizdə olmusunuzsa, orada yazdırdığınız nömrəni yazın, tarixçəniz görünsün. İlk dəfədirsə, növbəti addımda gəliş vaxtını seçəcəksiniz.</p>
-          <label for="inPhone">Telefon nömrəsi</label>
-          <div class="phone"><span>+994</span><input id="inPhone" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="50 123 45 67" maxlength="12"></div>
-          <p class="err" id="ePhone" hidden></p>
-          <button class="pri" id="bReq" type="submit">Göndər</button>
-          <p class="mut" style="margin-top:10px">Nömrə yazmadan da <a href="#" id="goShop">məhsullara və qiymətlərə baxa bilərsiniz</a>.</p>
-        </form>
         <div id="wait" class="card" hidden></div>
         <form id="fPl" class="card login" novalidate hidden>
           <h3 id="plH" hidden>Servisimizdə olmusunuz?</h3><label for="inPl">Maşınınızın nömrə nişanı</label>
@@ -144,9 +154,9 @@
 
   <div id="load" class="load"><div class="spin"></div></div>
 </div>
-<script src="uygun.js?v=101"></script>
+<script src="uygun.js?v=102"></script>
 <script>function lzTekrar(){var l=document.getElementById('load');l.hidden=false;l.innerHTML='<div class="empty"><p>Tətbiq açılmadı. İnterneti yoxlayın.</p><button type="button" class="pri">Yenidən yoxla</button></div>';l.querySelector('button').onclick=function(){location.reload()}}</script>
-<script type="module" src="app.js?v=101" onerror="if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios')lzTekrar()"></script>
+<script type="module" src="app.js?v=102" onerror="if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios')lzTekrar()"></script>
 <script>(function(){var h=document.querySelector('.hero h2');if(!h||!window.ResizeObserver)return;new ResizeObserver(function(){h.style.fontSize='';var w=h.clientWidth,t=h.scrollWidth;if(w&&t>w)h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*w/t*.98)+'px'}).observe(h.parentElement)})()</script>
 </body>
 </html>

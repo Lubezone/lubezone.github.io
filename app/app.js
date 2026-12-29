@@ -64,6 +64,11 @@ async function firebaseApi() {
   return {
     auth, A,
     onUser: cb => A.onAuthStateChanged(auth, cb),
+    /* müştəri girişi: telefon nömrəsi + SMS kodu. Görünməz yoxlama (reCAPTCHA) hər kod üçün təzədən qurulur */
+    async kod(ph, sil) { const o = document.getElementById('rcB'), n = Object.assign(document.createElement('div'), { id: 'rcB' }); if (o) o.replaceWith(n); else document.body.append(n);
+      const rc = new A.RecaptchaVerifier(auth, 'rcB', { size: 'invisible' }); try { const c = sil ? await A.reauthenticateWithPhoneNumber(auth.currentUser, ph, rc) : await A.signInWithPhoneNumber(auth, ph, rc); return { confirm: k => c.confirm(k) }; } catch (e) { try { rc.clear(); } catch (x) { } throw e; } },
+    async meGet(uid) { const d = await F.getDocFromServer(F.doc(db, 'musteri', uid)); return d.exists() ? d.data() : null; },
+    /* yalnız dükan sahibi: Google hesabı */
     async signIn() {
       // Telefonda (Android) Google girişi telefonun öz Google hissəsi ilə, brauzerdə pəncərə ilə
       const FA = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.FirebaseAuthentication;
@@ -72,29 +77,21 @@ async function firebaseApi() {
       try { await A.signInWithPopup(auth, p); }
       catch (e) { if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/operation-not-supported-in-this-environment')) await A.signInWithRedirect(auth, p); else throw e; }
     },
-    // iPhone-da Apple ilə giriş (App Store tələbi 4.8)
-    async signInApple() { const FA = window.Capacitor.Plugins.FirebaseAuthentication, r = await FA.signInWithApple({ skipNativeAuth: true }), c = r?.credential; if (!c?.idToken) throw { code: 'auth/no-token' };
-      const u = await A.signInWithCredential(auth, new A.OAuthProvider('apple.com').credential({ idToken: c.idToken, rawNonce: c.nonce })); if (!u.user.displayName && r.user?.displayName) { try { await A.updateProfile(u.user, { displayName: r.user.displayName }); } catch (e) { } } },
-    /* hesabı tətbiqin içindən silmək: əvvəl giriş təzədən təsdiqlənir, sonra şəxsi məlumatlar, axırda hesab silinir */
-    async delAcc(yzT, blk) { const u = auth.currentUser, ap = u.providerData.some(p => p.providerId === 'apple.com'), FA = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.FirebaseAuthentication; let code = '';
-      if (FA && ap) { const r = await FA.signInWithApple({ skipNativeAuth: true }); code = r?.credential?.authorizationCode || ''; await A.reauthenticateWithCredential(u, new A.OAuthProvider('apple.com').credential({ idToken: r.credential.idToken, rawNonce: r.credential.nonce })); }
-      else if (FA) { const r = await FA.signInWithGoogle(); await A.reauthenticateWithCredential(u, A.GoogleAuthProvider.credential(r?.credential?.idToken)); }
-      else await A.reauthenticateWithPopup(u, ap ? new A.OAuthProvider('apple.com') : new A.GoogleAuthProvider());
+    /* hesabı tətbiqin içindən silmək: əvvəl giriş SMS kodu ilə təsdiqlənir (api.kod(ph, true)), sonra şəxsi məlumatlar, axırda hesab silinir */
+    async delAcc(yzT, blk) { const u = auth.currentUser;
       if (yzT) { const b = F.writeBatch(db); b.delete(F.doc(db, 'yazilma', String(yzT))); b.delete(F.doc(db, 'yz_dolu', String(yzT))); b.set(F.doc(db, 'yz_me', u.uid), { t: 0 }); await b.commit(); }
       // köhnə yazılmalar da (ad, telefon, nişan) silinir
       for (const d of (await F.getDocs(F.query(F.collection(db, 'yazilma'), F.where('uid', '==', u.uid)))).docs) { const b = F.writeBatch(db); b.delete(d.ref); b.delete(F.doc(db, 'yz_dolu', d.id)); await b.commit(); }
-      const b = F.writeBatch(db); for (const c of ['mm', 'mfoto', 'mfotob', 'cihaz', 'yz_me']) b.delete(F.doc(db, c, u.uid)); if (!blk) b.delete(F.doc(db, 'musteri', u.uid)); await b.commit();
-      /* Apple icazəsinin ləğvi: plagin bunu yalnız telefonun öz Firebase girişi olanda edir (bizdə yoxdur), ona görə Firebase-in həmin ünvanı birbaşa çağırılır (firebase-ios-sdk: RevokeTokenRequest, tokenType 3 = authorizationCode). Alınmasa da hesab silinir */
-      let apl = false; if (FA && ap) { apl = true; try { if (code) { const r = await fetch('https://identitytoolkit.googleapis.com/v2/accounts:revokeToken?key=' + encodeURIComponent(firebaseConfig.apiKey), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ providerId: 'apple.com', tokenType: '3', token: code, idToken: await u.getIdToken() }), signal: AbortSignal.timeout(15000) }); apl = !r.ok; } } catch (e) { } if (apl) console.warn('apple revoke'); }
-      await A.deleteUser(u); try { await FA?.signOut?.(); } catch (e) { } return { apl }; }, // apl: Apple icazəsi ləğv olunmadı, müştəri özü silməlidir
+      const b = F.writeBatch(db); for (const c of ['mm', 'mfoto', 'mfotob', 'cihaz', 'yz_me', 'sebet']) b.delete(F.doc(db, c, u.uid)); if (!blk) b.delete(F.doc(db, 'musteri', u.uid)); await b.commit();
+      await A.deleteUser(u); },
     watchMe(uid, cb) { return F.onSnapshot(F.doc(db, 'musteri', uid), d => cb(d.exists() ? d.data() : null), () => cb(undefined)); },
-    async request(u, ph) { await F.setDoc(F.doc(db, 'musteri', u.uid), { ph, email: u.email || '', ad: u.displayName || '', st: 'gozleyir', t: Date.now(), pl: [] }); },
-    /* təsdiqi baza özü verir: nişan + telefon servisdə yazılanla düz gəlirsə (firestore.rules). Düz gəlmirsə permission-denied → false */
-    async oto(uid, pl, L) { try { await F.updateDoc(F.doc(db, 'musteri', uid), { st: 'tesdiq', pl: [pl, ...L.filter(x => x !== pl)].slice(0, 10) }); return true; } catch (e) { if (e && e.code === 'permission-denied') return false; throw e; } },
+    /* nömrə SMS ilə sübut olunub, ona görə sahibin təsdiqi lazım deyil (firestore.rules: ph == token-dəki nömrə) */
+    async qeyd(u, ad) { await F.setDoc(F.doc(db, 'musteri', u.uid), { ph: u.phoneNumber, email: '', ad: String(ad || '').slice(0, 60), st: 'tesdiq', t: Date.now(), pl: [] }); },
     /* profil şəkli: servis də görsün (mfoto kiçik, mfotob böyük); yalnız müştəri özü və sahib oxuyur */
     async foto(uid, k, d) { const b = F.writeBatch(db), t = Date.now(); if (k) { b.set(F.doc(db, 'mfoto', uid), { k, t }); b.set(F.doc(db, 'mfotob', uid), { d, t }); } else { b.delete(F.doc(db, 'mfoto', uid)); b.delete(F.doc(db, 'mfotob', uid)); } await b.commit(); },
-    async setName(n) { await A.updateProfile(auth.currentUser, { displayName: n }); USER.displayName !== n && (USER = auth.currentUser); },
-    async cars(uid) { const d = await F.getDoc(F.doc(db, 'mm', uid)); return d.exists() ? (d.data().cars || []) : null; }, // null: dükan maşınları hələ göndərməyib
+    async setName(n) { await A.updateProfile(auth.currentUser, { displayName: n }); if (USER && USER.displayName !== n) USER = auth.currentUser; if (auth.currentUser.phoneNumber && ME && ME.st !== 'redd') F.updateDoc(F.doc(db, 'musteri', auth.currentUser.uid), { ad: n.slice(0, 60) }).catch(() => { }); },
+    async cars(uid) { const d = await F.getDoc(F.doc(db, 'mm', uid)); if (d.exists()) return d.data().cars || []; const ph = auth.currentUser?.phoneNumber; if (!ph) return null; // dükan hələ göndərməyib: nömrə SMS ilə təsdiqlidir, birbaşa bazadan
+      return (await F.getDocs(F.query(F.collection(db, 'masinlar'), F.where('ph', 'array-contains', ph)))).docs.map(x => x.data()); },
     watchCars(uid, cb) { return F.onSnapshot(F.doc(db, 'mm', uid), d => { if (d.exists()) cb((d.data().cars || []).map(c => normPl(c.plate)).sort().join()); }, () => { }); },
     async savePl(uid, pl) { await F.updateDoc(F.doc(db, 'musteri', uid), { pl }); },
     /* sahib: maşının parkı birbaşa bazadan (müştərilərdə satış proqramı göndərir) */
@@ -129,14 +126,14 @@ async function firebaseApi() {
 function demoApi() {
   const day = 864e5, now = Date.now();
   return {
-    onUser: cb => cb(sessionStorage.getItem('demoIn') ? { uid: 'demo', email: 'musteri@gmail.com', displayName: 'Sınaq Müştəri' } : null),
+    onUser: cb => cb(sessionStorage.getItem('demoIn') ? { uid: 'demo', email: '', phoneNumber: sessionStorage.getItem('demoReq') || '+994501234567', displayName: sessionStorage.getItem('demoAd') ?? 'Sınaq Müştəri' } : null),
     async signIn() { sessionStorage.setItem('demoIn', 1); location.reload(); },
+    async kod(ph, sil) { if (window.demoXeta) throw { code: window.demoXeta }; return { confirm: async k => { if (k !== '123456') throw { code: 'auth/invalid-verification-code' }; if (sil) return; sessionStorage.setItem('demoReq', ph); sessionStorage.setItem('demoIn', 1); if (window.demoYeni) sessionStorage.setItem('demoAd', ''); location.reload(); await new Promise(() => { }); } }; },
+    async meGet() { return window.demoMe || null; }, async qeyd(u, ad) { sessionStorage.setItem('demoAd', ad); sessionStorage.setItem('demoReq', u.phoneNumber); },
     async delAcc() { window.demoDel = 1; },
     watchMe(uid, cb) { const v = sessionStorage.getItem('demoReq'); cb(v ? { ph: v, st: window.demoSt || 'tesdiq' } : null); return () => { }; },
     async carByPlate(pl) { const c = (await this.cars()).find(x => normPl(x.plate) === pl); return c || null; },
-    async oto(uid, pl) { if (!window.demoOto || !window.demoOto.includes(pl)) return false; ME.st = 'tesdiq'; ME.pl = [pl]; setTimeout(loadAll, 30); return true; },
-    async setName(n) { USER.displayName = n; },
-    async request(u, ph) { sessionStorage.setItem('demoReq', ph); location.reload(); },
+    async setName(n) { sessionStorage.setItem('demoAd', n); if (USER) USER.displayName = n; },
     async cars() {
       if (window.demoCars) return window.demoCars;
       return [
@@ -173,28 +170,44 @@ const normPhone = v => { let d = String(v).replace(/\D/g, ''); if (d.startsWith(
 const normPl = x => String(x || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
 const nice = p => p.replace(/^\+994(\d{2})(\d{3})(\d{2})(\d{2})$/, '+994 $1 $2 $3 $4');
 const ERR = {
+  'auth/invalid-phone-number': 'Nömrə düzgün deyil. Məsələn: 50 123 45 67',
+  'auth/invalid-verification-code': 'Kod düzgün deyil. SMS-dəki 6 rəqəmi yazın.',
+  'auth/code-expired': 'Kodun vaxtı bitib. Yenisini istəyin.',
+  'auth/session-expired': 'Kodun vaxtı bitib. Yenisini istəyin.',
+  'auth/user-disabled': 'Hesabınız bağlıdır. Dükana zəng edin: 051 848 44 44',
   'auth/popup-closed-by-user': 'Giriş pəncərəsi bağlandı. Yenidən basın.',
   'auth/cancelled-popup-request': 'Giriş pəncərəsi bağlandı. Yenidən basın.',
   'auth/network-request-failed': 'İnternet yoxdur. Yoxlayıb yenidən cəhd edin.',
   'auth/too-many-requests': 'Çox cəhd edildi. Bir az sonra yenidən yoxlayın.'
 };
-const errTxt = e => ERR[e && e.code] || ('Xəta baş verdi. İnterneti yoxlayıb yenidən cəhd edin.' + (e && (e.code || e.message) ? ' [' + String(e.code || '') + ' ' + String(e.message || e.errorMessage || '').slice(0, 140) + ']' : ''));
+const errTxt = e => ERR[e && e.code] || (/billing|operation-not-allowed|quota|region/.test(e && e.code || '') ? 'SMS hazırda göndərilmir. Dükana yazın və ya zəng edin: 051 848 44 44' : '') || ('Xəta baş verdi. İnterneti yoxlayıb yenidən cəhd edin.' + (e && (e.code || e.message) ? ' [' + String(e.code || '') + ' ' + String(e.message || e.errorMessage || '').slice(0, 140) + ']' : ''));
 
 /* uydurma məlumatlı nümunə müştəriyə görünmür; App Store / Google Play yoxlayıcısı üçün loqoya 7 dəfə basanda düyməsi çıxır */
-{ let n = 0; document.querySelector('#vLogin .logo').addEventListener('click', () => { if (++n > 6) $('bDemo').hidden = false; }); }
+{ let n = 0; document.querySelector('#vLogin .logo').addEventListener('click', () => { if (++n > 6) $('bDemo').hidden = $('bGoogle').hidden = false; }); }
 $('bDemo').onclick = () => { sessionStorage.setItem('demoMode', '1'); sessionStorage.setItem('demoIn', 1); location.reload(); };
 $('bGoogle').onclick = async () => {
   const b = $('bGoogle'), er = $('eLogin'); er.hidden = true; b.disabled = true;
   try { await api.signIn(); } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
 };
-if (window.Capacitor?.getPlatform?.() === 'ios') { $('bApple').hidden = false; document.querySelector('[data-m=pin]').textContent = 'PIN və Face ID'; { for (const x of document.querySelectorAll('#vLogin p.mut')) if (/^Google hesabınızla/.test(x.textContent)) x.textContent = x.textContent.replace('Google hesabınızla', 'Google və ya Apple hesabınızla'); } $('kilF').setAttribute('aria-label', 'Face ID ilə aç'); $('bApple').onclick = async () => { const b = $('bApple'), er = $('eLogin'); er.hidden = true; b.disabled = true; try { await api.signInApple(); } catch (x) { if (!/cancel|1001/i.test(String(x?.message || x?.code || ''))) { er.textContent = errTxt(x); er.hidden = false; } } finally { b.disabled = false; } }; }
-$('fReq').addEventListener('submit', async e => {
-  e.preventDefault(); const p = normPhone($('inPhone').value), er = $('ePhone'); er.hidden = true;
-  if (!p) { er.textContent = 'Nömrəni 9 rəqəmlə yazın. Məsələn: 50 123 45 67'; er.hidden = false; return; }
-  const b = $('bReq'); b.disabled = true;
-  try { await api.request(USER, p); if (!DEMO) oyat(); closeM(); } catch (x) { er.textContent = errTxt(x); er.hidden = false; } finally { b.disabled = false; }
-});
-$('goShop').onclick = e => { e.preventDefault(); document.querySelector('.bar [data-t=tShop]').click(); };
+if (window.Capacitor?.getPlatform?.() === 'ios') { document.querySelector('[data-m=pin]').textContent = 'PIN və Face ID'; $('kilF').setAttribute('aria-label', 'Face ID ilə aç'); }
+/* giriş addımları: nömrə → SMS kodu → (yeni müştəridə) ad */
+let gPh = '', gC = null, gT = 0, gYeni = null, gNote = '';
+function gAddim(k, fok = true) { $('fNom').hidden = k !== 'nom'; $('fKod').hidden = k !== 'kod'; $('fAdY').hidden = k !== 'ad'; $('bQonaq').hidden = k === 'ad'; $('gH').textContent = k === 'nom' ? 'Daxil olun' : k === 'kod' ? 'Kodu yazın' : 'Adınızı yazın'; $('eLogin').hidden = true;
+  if (k !== 'kod') document.getElementById('rcB')?.remove();
+  if (k === 'nom') { gC = null; clearInterval(gT); $('inKod').value = ''; } if (k === 'kod') { $('gNom').textContent = nice(gPh); $('inKod').value = ''; gSay(); } if (fok) $(k === 'nom' ? 'inNom' : k === 'kod' ? 'inKod' : 'inAdY').focus(); }
+function gSay() { let n = 60; const b = $('bYeni'), d = () => { b.disabled = n > 0; b.textContent = n > 0 ? 'Yeni kod: ' + n + ' san' : 'Kod gəlmədi? Yenidən göndər'; if (n-- <= 0) clearInterval(gT); }; clearInterval(gT); d(); gT = setInterval(d, 1000); }
+const gEr = t => { const e = $('eLogin'); e.textContent = t; e.hidden = !t; };
+async function gKod(b) { gEr(''); b.disabled = true; const t = b.textContent; b.textContent = 'Göndərilir…'; try { gC = await api.kod(gPh); b.disabled = false; b.textContent = t; gAddim('kod'); } catch (x) { console.warn('[giris]', x?.code); b.disabled = false; b.textContent = t; gEr(errTxt(x)); } }
+$('fNom').addEventListener('submit', e => { e.preventDefault(); const p = normPhone($('inNom').value); if (!p) return gEr('Nömrəni 9 rəqəmlə yazın. Məsələn: 50 123 45 67'); gPh = p; gKod($('bKod')); });
+$('bYeni').onclick = () => gKod($('bYeni')); $('bNomD').onclick = () => gAddim('nom');
+$('fKod').addEventListener('submit', async e => { e.preventDefault(); const k = $('inKod').value.replace(/\D/g, ''), b = $('bGir2'); if (b.disabled) return; if (k.length !== 6) return gEr('SMS-dəki 6 rəqəmi yazın.'); gEr(''); b.disabled = true; try { await gC.confirm(k); } catch (x) { $('inKod').value = ''; gEr(errTxt(x)); } finally { b.disabled = false; } });
+$('inKod').addEventListener('input', () => { if ($('inKod').value.replace(/\D/g, '').length === 6) $('fKod').requestSubmit(); });
+$('fAdY').addEventListener('submit', async e => { e.preventDefault(); const n = $('inAdY').value.replace(/\s+/g, ' ').trim(), b = $('bAdY'); if (n.length < 2) return gEr('Adınızı yazın.'); gEr(''); b.disabled = true;
+  try { await api.setName(n); const u = gYeni; if (!await api.meGet(u.uid)) await api.qeyd(u, n); try { u.displayName !== n && (u.displayName = n); } catch (x) { } gYeni = null; gAddim('nom', false); start(u); } catch (x) { gEr(errTxt(x)); } finally { b.disabled = false; } });
+/* telefonla girən: adı saytda yazılıbsa oradan götürülür, yoxdursa bir dəfə soruşulur; qeyd yoxdursa yaradılır */
+async function giris(u) { if (!u.phoneNumber) { start(u); return; }
+  try { const m = await api.meGet(u.uid); if (!u.displayName && m?.ad) await api.setName(m.ad); if (!u.displayName) { gYeni = u; show('vLogin'); gAddim('ad'); return; } if (!m) await api.qeyd(u, u.displayName); } catch (x) { if (!u.displayName) { gYeni = u; show('vLogin'); gAddim('ad'); return; } }
+  gAddim('nom', false); start(u); }
 $('bOut').onclick = async () => { lsS('lzPin', null); lsS('lzPinAsk', null); lsS('lzFp', null); $('kil').hidden = true; if (tokNow) { try { await api.tokDel(...tokNow); } catch (e) { } tokNow = null; } await pushOff(); await api.signOut(); if (DEMO) location.reload(); };
 
 /* ---------- bölmələr ---------- */
@@ -330,7 +343,7 @@ $('kC').onclick = closeK; $('kD').addEventListener('click', e => { if (e.target.
 const kOff = () => { try { const v = localStorage.getItem('lzKmpOff'); return IOS ? v !== '0:' + USER?.uid : v === '1'; } catch (e) { return false; } };
 async function kSub() { if (!FM || iosDemo) return; try { if ((await FM.checkPermissions()).receive !== 'granted') return; if (window.Capacitor.getPlatform() === 'android') await FM.createChannel({ id: 'kampaniya', name: 'Kampaniyalar', description: 'Endirim və kampaniya xəbərləri', importance: 4 }); if (kOff()) await FM.unsubscribeFromTopic({ topic: 'hami' }); else await FM.subscribeToTopic({ topic: 'hami' }); } catch (e) { console.warn('topic', e); } }
 
-/* tətbiqin kilidi: 4 rəqəmli PIN + telefonun barmaq izi / üz tanıması. PIN yalnız bu telefonda, qarışdırılmış (hash) saxlanır; unudulsa, yenidən Google ilə girilir */
+/* tətbiqin kilidi: 4 rəqəmli PIN + telefonun barmaq izi / üz tanıması. PIN yalnız bu telefonda, qarışdırılmış (hash) saxlanır; unudulsa, yenidən SMS kodu ilə girilir */
 const KLD = window.Capacitor?.isNativePlatform?.() && window.Capacitor.Plugins?.Kilid;
 const bio = t => window.Capacitor?.getPlatform?.() === 'ios' ? t.replace(/[Bb]armaq izi və ya üz tanıma(?= ilə)|[Bb]armaq izi və ya üz(?= ilə)|[Bb]armaq izi(?!ni)/g, 'Face ID').replace(/[Bb]armaq izini/g, 'Face ID-ni') : t; // iPhone-da "barmaq izi" əvəzinə
 const lsG = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, lsS = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { } };
@@ -366,7 +379,7 @@ const pinOffer = () => setTimeout(() => { if (kilMust || IOS || lsG('lzPin') || 
 $('kilK').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) b.dataset.k === 'f' ? kilBio() : kilKey(b.dataset.k); });
 document.addEventListener('keydown', e => { if ($('kil').hidden) return; if (/^\d$/.test(e.key)) kilKey(e.key); else if (e.key === 'Backspace') kilKey('x'); });
 $('kilS').addEventListener('click', e => { const b = e.target.closest('[data-fp]'); if (b) fpAns(b.dataset.fp === '1'); });
-$('kilN').onclick = async () => { if (kilM !== 'ac') { if (IOS) lsS('lzPinAsk', '1'); $('kil').hidden = true; return; } const b = $('kilN'); if (!b.dataset.s) { b.dataset.s = '1'; b.textContent = IOS ? 'PIN silinsin, hesabımla yenidən girim' : 'PIN silinsin, Google ilə yenidən girim'; return; } await $('bOut').onclick(); };
+$('kilN').onclick = async () => { if (kilM !== 'ac') { if (IOS) lsS('lzPinAsk', '1'); $('kil').hidden = true; return; } const b = $('kilN'); if (!b.dataset.s) { b.dataset.s = '1'; b.textContent = IOS ? 'PIN silinsin, hesabımla yenidən girim' : 'PIN silinsin, nömrəmlə yenidən girim'; return; } await $('bOut').onclick(); };
 kilShow();
 document.addEventListener('visibilitychange', () => { if (document.hidden) { kilT = Date.now(); return; } if (kilT && Date.now() - kilT > 6e4 && !kilB) { try { sessionStorage.removeItem('lzUn'); } catch (e) { } kilShow(); } });
 
@@ -480,7 +493,7 @@ $('cX').onclick = closeCar; $('cD').addEventListener('click', e => { if (e.targe
 let GUEST = false;
 const qReset = () => { CAT = null; catAt = 0; SHOWN = []; $('cats').innerHTML = $('prods').innerHTML = ''; $('more').hidden = true; KMP = []; $('pPrice').textContent = $('kT').textContent = $('kX').textContent = $('cBody').innerHTML = ''; $('pWa').removeAttribute('href'); }; // qiymətli siyahı qonağa, qiymətsiz siyahı müştəriyə keçməsin
 const qUi = g => { GUEST = g; ssS('lzQonaq', g ? '1' : null); $('bGir').hidden = !g; $('bMenu').hidden = g; qReset(); };
-function qonaq() { qUi(true); $('bSale').hidden = $('mKmp').hidden = $('bKmp').hidden = true; $('fReq').hidden = $('fPl').hidden = $('wait').hidden = $('rem').hidden = true; $('who').textContent = 'Xoş gəldiniz'; $('bAv').textContent = '👤';
+function qonaq() { qUi(true); $('bSale').hidden = $('mKmp').hidden = $('bKmp').hidden = true; $('fPl').hidden = $('wait').hidden = $('rem').hidden = true; $('who').textContent = 'Xoş gəldiniz'; $('bAv').textContent = '👤';
   $('cars').innerHTML = '<div class="card"><p style="margin:0">Servis tarixçəniz və servisə yazılmaq üçün daxil olun.</p><button type="button" class="pri" data-gir>Daxil ol</button></div>'; homeTip(); show('vMain'); if (!$('tShop').hidden) loadShop(); }
 const qLog = () => { if (pOpen) closeP(); qUi(false); show('vLogin'); window.scrollTo({ top: 0 }); };
 $('bQonaq').onclick = qonaq;
@@ -601,13 +614,6 @@ let USER = null, unMe = null, ME = null;
 const myPl = () => { let L = []; try { L = JSON.parse(localStorage.getItem('lzPl_' + USER.uid) || '[]'); } catch (e) { } return [...new Set([...(ME && ME.pl || []), ...L])]; };
 const setPl = L => { try { localStorage.setItem('lzPl_' + USER.uid, JSON.stringify(L)); } catch (e) { }
   if (ME && JSON.stringify(ME.pl || []) !== JSON.stringify(L) && api.savePl) api.savePl(USER.uid, L).catch(() => { }); };
-/* qeydiyyatdan keçmiş, tarixçəsi hələ açılmayan müştəri: nişanını yazır, telefonla birlikdə bazadakı ilə düz gəlirsə tarixçə dərhal açılır. Nömrəsi dəyişibsə, WhatsApp mesajı (öz nömrəsindən) ilə dükan açır */
-const waKod = () => String(Math.abs([...String(USER.uid + ME.ph)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)) % 9000 + 1000);
-function waitUi() {
-  const w = $('wait'), P = myPl(), tx = 'Lubezone tətbiqi: ' + nice(ME.ph) + ' nömrəsi mənimdir.' + (P.length ? ' Maşınım: ' + P.join(', ') + '.' : '') + ' Kod: ' + waKod(); w.hidden = false; $('fPl').hidden = false; $('plH').hidden = false;
-  w.innerHTML = `<h3>Qeydiyyatdan keçdiniz ✓</h3><p>Nömrəniz: <b>${esc(nice(ME.ph))}</b></p><p class="mut">Məhsullara və qiymətlərə baxa, vaxt seçib yazıla bilərsiniz.${P.length ? ' <b>' + esc(P.join(', ')) + '</b> maşınının tarixçəsi ilk servisdən sonra burada açılacaq.' : ''}</p><details class="wd"><summary>Servisdə olmusunuz, amma tarixçə açılmır?</summary><p class="mut">Orada başqa nömrə yazdırmış ola bilərsiniz. Bizə yazın, yoxlayaq.</p><a class="wa" href="${waUrl(tx)}" target="_blank" rel="noopener">WhatsApp-da yazın</a></details><button type="button" class="lnk" id="wPh">Nömrəni dəyiş</button>`;
-}
-$('wait').addEventListener('click', e => { if (e.target.id === 'wPh') { $('fReq').hidden = false; $('inPhone').focus(); } });
 let ldT = 0;
 /* təsdiqdən sonra dükanın göndərdiyi maşınlar gələn kimi siyahı özü açılır (müştəri nişan yazmır) */
 let unCar = null, carU = '', carS = null, carBit = false;
@@ -621,7 +627,6 @@ async function loadAll() {
   let L = [];
   await yzLoad();
   try { const b = await api.bonus(); BON = b || BON0; } catch (x) { BON = null; }
-  if (ME.st !== 'tesdiq') { for (const pl of (ME.pl || []).slice(0, 5)) try { if (await api.oto(USER.uid, pl, ME.pl)) return; } catch (x) { break; } CARS = []; drawCars([]); waitUi(); pinOffer(); return; }
   try {
     L = await api.cars(USER.uid); const yox = !L; L = L || [];
     const have = new Set(L.map(c => normPl(c.plate))), keep = [];
@@ -639,7 +644,7 @@ const menuOff = () => { $('menu').hidden = true; $('bMenu').setAttribute('aria-e
 $('bMenu').onclick = e => { e.stopPropagation(); const o = $('menu').hidden; $('menu').hidden = !o; $('bMenu').setAttribute('aria-expanded', String(o)); };
 document.addEventListener('click', e => { if (!$('menu').hidden && (!e.target.closest('#menu') || e.target.closest('button'))) menuOff(); });
 const carList = () => { $('mInfo').innerHTML = CARS.map((c, i) => `<div class="crow"><span class="plate">${esc(c.plate || c.id)}</span><span>${esc([c.mk, c.md].filter(Boolean).join(' '))}</span><button type="button" class="ghost" data-rm="${i}">Çıxart</button></div>`).join('') || '<p class="mut">Siyahıda maşın yoxdur.</p>'; };
-/* profil şəkli: yalnız bu telefonda saxlanılır; seçilməyibsə Google hesabının şəkli */
+/* profil şəkli: yalnız bu telefonda saxlanılır; seçilməyibsə adın ilk hərfi (sahibdə Google şəkli) */
 const avGet = () => { try { return localStorage.getItem('lzAv_' + USER.uid) || ''; } catch (e) { return ''; } };
 const avIn = b => { const t = String(USER.displayName || USER.email || '?').trim().charAt(0).toLocaleUpperCase('az'), src = avGet() || (/^https:\/\//.test(USER.photoURL || '') ? USER.photoURL : ''); b.textContent = t;
   if (src) { const im = new Image(); im.alt = ''; im.referrerPolicy = 'no-referrer'; im.onload = () => b.replaceChildren(im); im.src = src; } };
@@ -692,19 +697,19 @@ function avSave() { const k = avK; if (!k) return; const er = $('avE'), f = k.b 
   catch (x) { if (er) { er.textContent = 'Şəkil yadda saxlanmadı.'; er.hidden = false; } } history.back(); }
 /* Profilim → Hesabı sil */
 const OWNR = () => !$('bSale').hidden;
-$('mInfo').addEventListener('click', async e => { if (e.target.id === 'hsB') { $('hsD').innerHTML = `<div class="card hsq"><b>Hesabınız silinsin?</b><p class="mut">${ME?.st === 'redd' ? 'Hesabınız, profil şəkliniz və yazılmalarınız həmişəlik silinəcək. Nömrəniz təsdiqlənmədiyi üçün adınız, e-poçtunuz və telefon nömrəniz dükanın qeydində qalacaq. Onları da silmək üçün bizə yazın.' : 'Adınız, e-poçtunuz, telefon nömrəniz, profil şəkliniz və yazılmalarınız həmişəlik silinəcək.'} Servis tarixçəsi dükanın öz qeydlərində qalır, sizə daha görünməyəcək.${IOS ? ' Orada telefon nömrəniz də ola bilər.' : ''} Təsdiq üçün hesabınıza bir də daxil olmağınız istənəcək.</p><p class="err" id="hsE" hidden></p><button type="button" class="hsy" id="hsY">Bəli, həmişəlik sil</button><button type="button" class="ghost" id="hsN">Yox, qalsın</button></div>`; $('hsN').focus(); return; }
+$('mInfo').addEventListener('click', async e => { if (e.target.id === 'hsB') { $('hsD').innerHTML = `<div class="card hsq"><b>Hesabınız silinsin?</b><p class="mut">${ME?.st === 'redd' ? 'Hesabınız, profil şəkliniz və yazılmalarınız həmişəlik silinəcək. Girişiniz bağlandığı üçün adınız və telefon nömrəniz dükanın qeydində qalacaq. Onları da silmək üçün bizə yazın.' : 'Adınız, telefon nömrəniz, profil şəkliniz və yazılmalarınız həmişəlik silinəcək.'} Servis tarixçəsi dükanın öz qeydlərində qalır, sizə daha görünməyəcək.${IOS ? ' Orada telefon nömrəniz də ola bilər.' : ''} Təsdiq üçün nömrənizə SMS kodu göndərəcəyik.</p><div id="hsK" hidden><label for="hsC">SMS-dəki 6 rəqəm</label><input id="hsC" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6"></div><p class="err" id="hsE" hidden></p><button type="button" class="hsy" id="hsY">Bəli, kod göndər</button><button type="button" class="ghost" id="hsN">Yox, qalsın</button></div>`; $('hsN').focus(); return; }
   if (e.target.id === 'hsN') { openM('prof', true); return; } if (e.target.id !== 'hsY') return;
-  const b = e.target, u = USER.uid; b.disabled = $('hsN').disabled = true; b.textContent = 'Silinir…'; let sil = 'Hesabınız silindi.';
-  try { if (LN) { try { const n = (await LN.getPending()).notifications; if (n.length) await LN.cancel({ notifications: n }); } catch (x) { } } await api.delAcc(YZ && !YZ.off && YZ.t > Date.now() ? YZ.t : 0, ME?.st === 'redd').then(async r => { await pushOff(); if (r?.apl) sil += ' Apple ilə bağlantını özünüz silin: iPhone-un ayarlarında adınıza basın, "Sign in with Apple" bölməsində Lubezone seçib silin.'; }); ['lzPin', 'lzPinAsk', 'lzFp', 'lzAv_' + u, 'lzAvB_' + u, 'lzAvP_' + u, 'lzKm_' + u].forEach(k => lsS(k, null)); tokNow = null; sessionStorage.clear(); alert(sil); location.reload(); }
-  catch (x) { const er = $('hsE'); if (!er) return; b.disabled = $('hsN').disabled = false; b.textContent = 'Bəli, həmişəlik sil'; er.textContent = /cancel|1001|popup-closed/i.test(String(x?.message || x?.code || '')) ? 'Təsdiqlənmədi, hesab silinmədi.' : x?.code === 'auth/user-mismatch' ? 'Başqa hesab seçildi. Bu tətbiqə girdiyiniz hesabı seçin.' : errTxt(x); er.hidden = false; } });
+  const b = e.target, u = USER.uid, bt = b.textContent, k0 = $('hsC').value.replace(/\D/g, ''); $('hsE').hidden = true; if (b._c && k0.length !== 6) { $('hsE').textContent = 'SMS-dəki 6 rəqəmi yazın.'; $('hsE').hidden = false; return; } b.disabled = $('hsN').disabled = true; b.textContent = b._c ? 'Silinir…' : 'Göndərilir…'; const sil = 'Hesabınız silindi.';
+  try { if (!b._c) { b._c = await api.kod(USER.phoneNumber, true); $('hsK').hidden = false; $('hsC').focus(); b.disabled = $('hsN').disabled = false; b.textContent = 'Təsdiqlə və həmişəlik sil'; return; } if (!b._k) { await b._c.confirm(k0); b._k = 1; } if (LN) { try { const n = (await LN.getPending()).notifications; if (n.length) await LN.cancel({ notifications: n }); } catch (x) { } } await api.delAcc(YZ && !YZ.off && YZ.t > Date.now() ? YZ.t : 0, ME?.st === 'redd'); await pushOff(); ['lzPin', 'lzPinAsk', 'lzFp', 'lzAv_' + u, 'lzAvB_' + u, 'lzAvP_' + u, 'lzKm_' + u].forEach(k => lsS(k, null)); tokNow = null; sessionStorage.clear(); alert(sil); location.reload(); }
+  catch (x) { const er = $('hsE'); if (!er) return; b.disabled = $('hsN').disabled = false; b.textContent = bt; er.textContent = errTxt(x); er.hidden = false; } });
 let mOpen = '', kmCar = null;
 function openM(k, in_) { // in_ = açıq pəncərənin içində keçid (profildən)
   const reg = ME && ME.st !== 'redd';
-  if (k !== 'prof' && k !== 'rem' && k !== 'kmp' && k !== 'pin' && k !== 'km' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); if (!$('fReq').hidden) $('inPhone').focus(); return; }
+  if (k !== 'prof' && k !== 'rem' && k !== 'kmp' && k !== 'pin' && k !== 'km' && !reg) { document.querySelector('.bar [data-t=tCars]').click(); return; }
   mOpen = k; $('mInfo').innerHTML = ''; $('mT').textContent = { prof: 'Profilim', phone: 'Nömrəni dəyiş', cars: 'Maşınlarım', rem: 'Bildirişlər', kmp: 'Kampaniyalar', km: 'İndiki yürüş', pin: bio('PIN və barmaq izi') }[k]; if (k === 'pin') pinDraw();
   if (k === 'km') { const d = due(kmCar); $('mInfo').innerHTML = `<form id="fKm" class="login" novalidate><p class="mut">${esc(d.plate)}: spidometrdə yazılan rəqəm. Son servisdə ${fmtKm(d.v.km, d.v.ku)} idi.</p><label for="inKm">Yürüş, ${d.v.ku === 'mi' ? 'mil' : 'km'}</label><input id="inKm" type="text" inputmode="numeric" autocomplete="off" maxlength="9"><p class="err" id="eKm" hidden></p><button class="pri" type="submit">Yadda saxla</button></form>`; } if (k === 'rem') remDraw();
-  if (k === 'prof') { const row = (l, v, k) => `<div class="w${k ? ' wed' : ''}"${k === 'ad' ? ' id="adR"' : ''}><span>${l}</span>${k ? `<button type="button" class="edb" data-ed="${k}" aria-label="${l}: dəyiş">✏️</button>` : ''}${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="avb"><button type="button" class="av big" data-av aria-label="Profil şəklini aç"></button><div><div id="avQ" hidden><b>Şəkil silinsin?</b> <button type="button" class="ghost" id="avX">Sil</button> <button type="button" class="ghost" id="avN">Yox</button></div></div></div><p class="err" id="avE" hidden></p><div class="cg">${row('Ad', USER.displayName, 'ad')}${row('E-poçt', USER.email)}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '', 'phone')}</div><div id="hsD"><button type="button" class="lnk hsl" id="hsB">Hesabı sil</button></div><p class="mut" style="text-align:center"><a href="privacy.html" target="_blank" rel="noopener">Məxfilik siyasəti</a></p>`; avDraw(); if (OWNR()) $('hsD').remove(); }
-  if (k === 'phone') { $('mInfo').innerHTML = `<p class="mut">İndiki nömrə: <b>${esc(nice(ME.ph))}</b></p>`; $('mForm').append($('fReq')); $('fReq').hidden = false; }
+  if (k === 'prof') { const row = (l, v, k) => `<div class="w${k ? ' wed' : ''}"${k === 'ad' ? ' id="adR"' : ''}><span>${l}</span>${k ? `<button type="button" class="edb" data-ed="${k}" aria-label="${l}: dəyiş">✏️</button>` : ''}${v ? `<b>${esc(v)}</b>` : '<i>yazılmayıb</i>'}</div>`; $('mInfo').innerHTML = `<div class="avb"><button type="button" class="av big" data-av aria-label="Profil şəklini aç"></button><div><div id="avQ" hidden><b>Şəkil silinsin?</b> <button type="button" class="ghost" id="avX">Sil</button> <button type="button" class="ghost" id="avN">Yox</button></div></div></div><p class="err" id="avE" hidden></p><div class="cg">${row('Ad', USER.displayName, 'ad')}${USER.email ? row('E-poçt', USER.email) : ''}${row('Telefon', ME && ME.ph ? nice(ME.ph) : '')}</div><div id="hsD"><button type="button" class="lnk hsl" id="hsB">Hesabı sil</button></div><p class="mut" style="text-align:center"><a href="privacy.html" target="_blank" rel="noopener">Məxfilik siyasəti</a></p>`; avDraw(); if (OWNR()) $('hsD').remove(); }
+  
   if (k === 'kmp') $('mInfo').innerHTML = KMP.map((x, i) => `<button type="button" class="pr" data-kmp="${i}"><div><div class="n">${esc(x.t)}</div>${x.u ? `<small>${kFmt(x.u)} tarixinədək</small>` : ''}</div><div class="r">›</div></button>`).join('') || '<p class="mut">Hazırda kampaniya yoxdur.</p>';
   if (k === 'cars') { carList(); $('mForm').append($('fPl')); $('fPl').hidden = false; $('ePl').hidden = true; }
   $('mD').hidden = false; document.body.style.overflow = 'hidden'; $('mX').focus(); if (!in_) history.pushState({ m: 1 }, '');
@@ -713,7 +718,6 @@ const whoDraw = () => { const ad = String(USER && USER.displayName || '').trim()
 function profEd(k) { if (k === 'ad') { $('adR').outerHTML = `<form id="fAd" class="w ade" novalidate><label for="inAd">Ad</label><input id="inAd" type="text" maxlength="40" autocomplete="name" value="${esc(USER.displayName || '')}"><p class="err" id="eAd" hidden></p><button class="pri" type="submit">Yadda saxla</button></form>`; const i = $('inAd'); i.focus(); i.setSelectionRange(i.value.length, i.value.length); return; }
   if (!ME || ME.st === 'redd') { closeM(); goT('tCars'); return; } openM(k, true); }
 const hideM = () => { const k = mOpen; mOpen = ''; $('mD').hidden = true; document.body.style.overflow = '';
-  if (k === 'phone') { $('tCars').prepend($('fReq')); $('fReq').hidden = !!(ME && ME.st !== 'redd'); }
   if (k === 'cars') { $('tCars').insertBefore($('fPl'), $('cars')); $('fPl').hidden = CARS.length > 0; } };
 const closeM = () => { if (mOpen) history.back(); };
 $('menu').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) openM(b.dataset.m); });
@@ -753,17 +757,17 @@ function start(u) {
   const view = v => { open = true; show(v); if (reT) { goT(reT); reT = ''; } };
   if (own === 1) ownUi(); if (must || own === 0) view('vMain'); else if (own === 1) view('vOwner'); else { ['vLogin', 'vMain', 'vOwner'].forEach(v => $(v).hidden = true); $('load').hidden = false; setTimeout(() => { if (!open && USER === u) view('vMain'); }, 5000); }
   api.isOwner().then(o => { if (USER !== u) return; if (o === null) o = own === 1; else lsS('lzOwn', (o ? '1:' : '0:') + u.uid);
+    if (!o && o !== null && !u.phoneNumber) { gNote = 'Giriş indi telefon nömrəsi ilədir. Nömrənizi yazın, SMS ilə kod göndərəcəyik.'; $('bOut').onclick(); return; }
     if (o) ownUi(); else { $('bSale').hidden = true; if (!$('vOwner').hidden) show('vMain'); } if (!open) view(o ? 'vOwner' : 'vMain'); let ask = !!o; if (!o && !IOS) { try { ask = !localStorage.getItem('lzAsk'); localStorage.setItem('lzAsk', '1'); } catch (e) { } } pushReg(!!o, ask).then(() => { kSub(); if (!o) remind().catch(() => { }); }); if (!o) kLoad(); }); if (unMe) unMe();
   unMe = api.watchMe(u.uid, me => {
-    const req = $('fReq'), w = $('wait'), box = $('cars'), add = $('fPl');
-    if (me === undefined) { req.hidden = true; w.hidden = true; add.hidden = true; box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
+    const w = $('wait'), box = $('cars'), add = $('fPl');
+    if (me === undefined) { w.hidden = true; add.hidden = true; box.innerHTML = '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
     ME = me; fotoSync();
-    if (!me || me.st === 'redd') {
-      box.innerHTML = ''; add.hidden = true; w.hidden = !me; if (me) w.innerHTML = '<p class="err">' + esc(nice(me.ph)) + ' nömrəsi təsdiqlənmədi. Düzgün nömrəni yazın və ya dükana zəng edin.</p>';
-      req.hidden = false; CARS = []; homeTip(); return;
+    if (!me || me.st !== 'tesdiq') { // sahibin öz qeydi olmaya bilər; bağlanmış müştəri
+      box.innerHTML = ''; add.hidden = true; w.hidden = false; w.innerHTML = me ? '<p class="err">Girişiniz bağlıdır. Dükana zəng edin: <a href="tel:+' + WA + '">051 848 44 44</a></p>' : '<p class="mut">Bu hesabın servis tarixçəsi yoxdur.</p>'; CARS = []; homeTip(); return;
     }
-    if (mOpen !== 'phone') req.hidden = true; w.hidden = true;
-    if (me.st === 'tesdiq') carWatch(); loadAll();
+    w.hidden = true;
+    carWatch(); loadAll();
   });
 }
 $('fPl').addEventListener('submit', async e => {
@@ -771,8 +775,6 @@ $('fPl').addEventListener('submit', async e => {
   if (pl.length < 4 || pl === '10AA123') { er.textContent = 'Nömrə nişanını yazın. Məsələn: 10-AA-123'; er.hidden = false; return; }
   const b = $('bPl'); b.disabled = true;
   try {
-    if (ME.st !== 'tesdiq') { const P = myPl(); if (await api.oto(USER.uid, pl, P)) { $('inPl').value = ''; if (mOpen) closeM(); return; }
-      if (!P.includes(pl) && P.length < 10) setPl([...P, pl]); er.textContent = pl + ' nişanı ' + nice(ME.ph) + ' nömrəsi ilə servis qeydində tapılmadı. İlk dəfə gəlirsinizsə, narahat olmayın: servisdən sonra tarixçə özü açılacaq.'; er.hidden = false; return; }
     const c = await api.carByPlate(pl);
     if (!c) { er.textContent = 'Bu nişanlı maşın ' + nice(ME.ph) + ' nömrəsi ilə tapılmadı. Servisdə yazdırdığınız nömrəni yoxlayın. İlk dəfə gəlirsinizsə, aşağıdan yazılın.'; er.hidden = false; return; }
     const L = myPl(); if (!L.includes(pl)) L.push(pl); setPl(L); setHid(hidPl().filter(x => x !== pl)); $('inPl').value = ''; closeM(); loadAll();
@@ -782,7 +784,7 @@ $('fPl').addEventListener('submit', async e => {
   try { api = DEMO ? demoApi() : await firebaseApi(); }
   catch (x) { if (IOS && window.lzTekrar) { lzTekrar(); return; } $('load').innerHTML = '<div class="empty">Tətbiq açılmadı. İnterneti yoxlayıb yenidən açın.</div>'; return; }
   if (DEMO) { const d = document.createElement('div'); d.className = 'demo'; d.textContent = 'SINAQ REJİMİ'; document.body.append(d); }
-  api.onUser(u => { if (!u) { USER = null; CARS = []; if (unCar) unCar(); unCar = null; carU = ''; YZ = null; yzOnv(); yzDraw(); if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(x => ({ id: x.id })) })).catch(() => { }); ME = null; menuOff(); if (ssG('lzQonaq') === '1') qonaq(); else show('vLogin'); return; } start(u); });
+  api.onUser(u => { if (!u) { USER = null; CARS = []; if (unCar) unCar(); unCar = null; carU = ''; YZ = null; yzOnv(); yzDraw(); if (LN) LN.getPending().then(p => p.notifications.length && LN.cancel({ notifications: p.notifications.map(x => ({ id: x.id })) })).catch(() => { }); ME = null; menuOff(); if (ssG('lzQonaq') === '1') qonaq(); else { show('vLogin'); if (gYeni) { gYeni = null; gAddim('nom', false); } if (gNote) { gEr(gNote); gNote = ''; } } return; } giris(u); });
 })();
 /* özü yenilənmə: açılanda və ön plana qayıdanda yeni versiya varsa, açıq pəncərə yoxdursa səhifə təzələnir (hər versiya üçün bir dəfə) */
 const verNow = +(new URL(import.meta.url).searchParams.get('v') || 0); let verT = 0, inT = 0; document.addEventListener('input', () => { inT = Date.now(); }, true);
