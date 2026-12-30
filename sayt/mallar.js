@@ -34,7 +34,7 @@ function ciz() {
   const h = B === 'hisse'; $('ax').hidden = $('say').hidden = $('gr').hidden = $('gf').hidden = h; $('bos').hidden = !h; $('dh').hidden = true;
   if (h) { $('bos').innerHTML = `<h2>Hissəni bizdən soruşun</h2><p>Əyləc, asqı, sükan, stupitsa, kəmər, şam və digər hissələrin siyahısı hazırlanır. Maşının markasını, ilini və ya hissənin kodunu yazın, olub-olmadığını və qiymətini deyək.</p><a class="d" target="_blank" rel="noopener" href="${wa('Salam! Bu hissəni axtarıram: ')}">WhatsApp-da soruşun</a>`; return; }
   const L = sec(), S = L.slice(0, N); $('dh').hidden = L.length <= N;
-  $('say').textContent = L.length ? L.length + ' məhsul' : '';
+  $('say').textContent = '';
   if (!L.length) { const q = $('q').value.trim(), o = h ? 'yag' : 'hisse', b = B; B = o; const c = C, r = R; C = R = ''; const n = sec().length; B = b; C = c; R = r;
     $('bos').hidden = false; $('bos').innerHTML = `<h2>Tapılmadı</h2><p>${n ? `Bu axtarışla "${o === 'yag' ? 'Yağ, filtr və mayelər' : 'Ehtiyat hissələri'}" bölməsində ${n} məhsul var.` : 'Siyahıda yoxdursa da, bizə yazın, baxıb deyək.'}</p>${n ? `<button class="d" style="border:0" data-b="${o}">Oraya keçin</button>` : `<a class="d" target="_blank" rel="noopener" href="${wa('Salam! Bu məhsulu axtarıram: ' + q)}">WhatsApp-da soruşun</a>`}`; }
   const kr = A => A.map(g => { const i = G.indexOf(g); return `<li><button class="k" data-k="${i}"><span class="sk" data-g="${i}">${pic(g) ? '' : '<span>Şəkli yoxdur</span>'}</span><span class="ad">${nb(g.ad)}</span><span class="br">${esc([g.c, g.f && g.m].filter(Boolean).join(', '))}</span>${qk(g)}${g.h ? `<span class="hc">${g.L.map(p => `<span${p.v ? '' : ' class="yx"'}>${litT(p)}</span>`).join('')}</span>` : stT(g.v)}</button></li>`; }).join('');
