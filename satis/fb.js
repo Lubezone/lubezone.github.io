@@ -352,7 +352,7 @@
   async function ysGo(f){const l=await(await fetch('img/ys/l.json',{cache:'no-cache'})).json(),d=await f.Fs.getDocFromServer(f.Fs.doc(f.db,'katalog','sekiller')),x=d.exists()?d.data():{},I=x.ids||{};if((x.y||0)>=l.v)return;
     for(let i=0;i<20&&!Object.keys(LZ.products||{}).length;i++)await new Promise(r=>setTimeout(r,1500));
     const nn=s=>String(s||'').toUpperCase().replace(/\(1 ?L\)/,'').replace(/\s+/g,' ').trim();if(!Object.keys(LZ.products||{}).length)return;
-    for(const [id,n] of Object.entries(l.m)){const p=LZ.products[id];if(!p||nn(p.n)!==nn(n)||(I[id]||0)>=l.v)continue;const r=await fetch('img/ys/'+id+'.jpg?v='+l.v);if(!r.ok)throw 0;await picSave(id,await picShrink(await r.blob()),l.v)}
+    for(const [id,n] of Object.entries(l.m)){const p=LZ.products[id];if(!p||nn(p.n)!==nn(n)||(I[id]||0)>=l.v||(I[id]&&l.n&&!l.n.includes(id)))continue;/* l.n: bu dəfəki yeni şəkillər; köhnələr təkrar yazılmır */const r=await fetch('img/ys/'+id+'.jpg?v='+l.v);if(!r.ok)throw 0;await picSave(id,await picShrink(await r.blob()),l.v)}
     await f.Fs.setDoc(f.Fs.doc(f.db,'katalog','sekiller'),{y:l.v},{merge:true})}
   async function picDel(id){const f=await authed,b=f.Fs.writeBatch(f.db);b.delete(f.Fs.doc(f.db,'katalog','s_'+id));b.set(f.Fs.doc(f.db,'katalog','sekiller'),{ids:{[id]:f.Fs.deleteField()}},{merge:true});await b.commit()}
   function mtPics(){const w=document.getElementById('mtW');if(!w)return;const lw=s=>String(s).toLowerCase().replace(/ı|i\u0307/g,'i'),R=w.querySelector('#mtPr'),q=lw(w.querySelector('#mtPq').value).trim().split(/\s+/).filter(Boolean),I=LZ.pics||{},A=Object.entries(LZ.products||{}).filter(([,p])=>p&&p.n&&+p.p>0),n=A.filter(([i])=>I[i]).length;
