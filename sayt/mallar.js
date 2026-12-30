@@ -2,7 +2,7 @@
 (() => {
 const U = 'https://firestore.googleapis.com/v1/projects/lubezone-4aeb1/databases/(default)/documents/', K = '?key=AIzaSyD_QzAItO-O6zAludXfAsSfINKRwwPXtKM';
 const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-const nb = s => esc(s).replace(/\d{1,2}W-?\d{2}/g, '<span style="white-space:nowrap">$&</span>');
+const nb = s => esc(s).replace(/\d{1,2}W-?\d{2}|\d+(?:[.,]\d+)?\s*(?:ML|LT|L)\b/gi, '<span style="white-space:nowrap">$&</span>');
 const val = v => v.mapValue ? obj(v.mapValue.fields) : v.arrayValue ? (v.arrayValue.values || []).map(val) : Object.values(v)[0], obj = f => Object.fromEntries(Object.entries(f || {}).map(([k, v]) => [k, val(v)]));
 const get = async p => { const r = await fetch(U + p + K); if (!r.ok) throw r.status; return obj((await r.json()).fields); };
 const wa = t => 'https://wa.me/994518484444?text=' + encodeURIComponent(t);
@@ -13,11 +13,11 @@ const qm = p => { const x = +(p && p.p); return x > 0 ? x.toLocaleString('de-DE'
 /* kartda qiymət: ən böyük həcmin (var olanın) qiyməti */
 const qk = g => { const p = g.L.find(x => x.v && +x.p > 0) || g.L.find(x => +x.p > 0); return p ? `<span class="qm">${qm(p)}${g.h && g.L.length > 1 ? `<small> / ${litT(p)}</small>` : ''}</span>` : ''; };
 let G = [], PH = {}, SP = null, B = 'yag', C = '', R = '', N = 24;
-/* eyni malın həcmləri bir kartdır */
+/* hər malın (hər həcmin) öz kartı var; eyni malın təkrar yazısı bir kartdır */
 function grp(L) {
   const M = new Map();
-  for (const p of L) { if (!p.n || !p.c) continue; const v = !isF(p) && vRe.test(p.n), ad = v ? p.n.replace(new RegExp(vRe, 'gi'), ' ').replace(/\s+/g, ' ').trim() : p.n, k = v ? p.c + '|' + ad.toUpperCase() : p.i; const g = M.get(k) || M.set(k, { ad, c: p.c, br: p.br || '', m: p.m || '', f: isF(p), h: v, L: [] }).get(k); g.L.push(p); }
-  return [...M.values()].map(g => { if (g.h) { const D = new Map(); for (const p of g.L) { const l = lit(p), o = D.get(l); if (!o || (!o.v && p.v)) D.set(l, p); } g.L = [...D.values()].sort((a, b) => lit(b) - lit(a)); } g.v = g.L.some(p => p.v); g.w = norm([g.ad, g.br, g.c, g.m].join(' ')); g.z = pack(g.L.map(p => p.n + ' ' + (p.o || '')).join(' ')); return g; })
+  for (const p of L) { if (!p.n || !p.c) continue; const v = !isF(p) && vRe.test(p.n), ad = v ? p.n.replace(new RegExp(vRe, 'gi'), ' ').replace(/\s+/g, ' ').trim() : p.n, k = v ? p.c + '|' + ad.toUpperCase() + '|' + lit(p) : p.i; const g = M.get(k) || M.set(k, { ad: p.n, c: p.c, br: p.br || '', m: p.m || '', f: isF(p), h: false, L: [] }).get(k); g.L.push(p); }
+  return [...M.values()].map(g => { if (g.L.length > 1) g.L = [g.L.find(p => p.v) || g.L[0]]; g.ad = g.L[0].n; g.v = g.L.some(p => p.v); g.w = norm([g.ad, g.br, g.c, g.m].join(' ')); g.z = pack(g.L.map(p => p.n + ' ' + (p.o || '')).join(' ')); return g; })
     .sort((a, b) => b.v - a.v || ord(a.c) - ord(b.c) || a.br.localeCompare(b.br) || a.ad.localeCompare(b.ad, 'az', { numeric: true }));
 }
 const pic = g => g.L.find(p => p.v && PH[p.i]) || g.L.find(p => PH[p.i]);
