@@ -20,6 +20,7 @@ async function fbApi() {
     async sebetYaz(uid, L) { await F.setDoc(d('sebet', uid), { L, t: Date.now() }); },
     async sifaris(o) { const id = (await F.addDoc(F.collection(db, 'sifaris'), o)).id; fetch('https://script.google.com/macros/s/AKfycbySUHkih-kw8ORXdLa7mXv8R1PzuJVhaU4WWcKmp4-Ovznh_Doi2k_sIeZq0X7rFFyamw/exec?t=' + Date.now(), { mode: 'no-cors', keepalive: true, cache: 'no-store' }).catch(() => { }); return id; }, // dükana bildiriş dərhal getsin
     async sifarisler(uid) { return (await F.getDocs(F.query(F.collection(db, 'sifaris'), F.where('uid', '==', uid)))).docs.map(x => ({ id: x.id, ...x.data() })).sort((a, b) => b.t - a.t).slice(0, 20); },
+    izle: (uid, cb) => F.onSnapshot(F.query(F.collection(db, 'sifaris'), F.where('uid', '==', uid)), s => { if (!s.metadata.fromCache) cb(s.docs.map(x => ({ id: x.id, ...x.data() }))); }, () => { }),
     async legv(id) { await F.updateDoc(d('sifaris', id), { st: 'legv' }); },
     cix: () => A.signOut(au)
   };
@@ -29,12 +30,12 @@ const errT = e => ERR[e && e.code] || (/billing|operation-not-allowed|quota|regi
 let apP = null; const apiGet = () => apP || (apP = (window.LZ_API ? Promise.resolve(window.LZ_API) : fbApi()).then(a => new Promise(ok => { api = a; let ilk = true; a.onUser(async u => { await girdi(u); if (ilk) { ilk = false; ok(a); } }); })).catch(e => { apP = null; throw e; }));
 
 async function girdi(u) {
-  if ((u && u.uid) === (U && U.uid) && (U || !u)) { if (!u) { U = ME = null; ls.s('lzGiris', null); } return bas(); }
+  if ((u && u.uid) === (U && U.uid) && (U || !u)) { if (!u) { U = ME = null; ls.s('lzGiris', null); izle(); } return bas(); }
   U = u; ME = null; ls.s('lzGiris', u ? '1' : null);
   if (u) { try { ME = await api.me(u.uid); } catch (e) { }
     /* başqa cihazdakı səbətlə birləşir: eyni malda çox olan say qalır */
     try { const K = await api.sebet(u.uid), n = S.length; for (const x of K) { const y = S.find(z => z.i === x.i); y ? y.q = Math.max(y.q, x.q) : S.push(x); } if (S.length || K.length) saxla(n > 0); } catch (e) { } }
-  bas(); if (cur) ciz(cur);
+  bas(); if (cur) ciz(cur); izle();
 }
 let sT = 0; function saxla(yaz = true) { ls.s('lzSebet', JSON.stringify(S)); bas(); if (yaz && U && api) { clearTimeout(sT); const u = U.uid; sT = setTimeout(() => api.sebetYaz(u, S.map(({ i, n, p, q }) => ({ i, n, p, q }))).catch(() => { }), 600); } }
 const cem = () => S.reduce((a, x) => a + x.p * x.q, 0), say = () => S.reduce((a, x) => a + x.q, 0);
@@ -59,7 +60,12 @@ const en = document.querySelector('.bas .en'); en.querySelector('.tl').insertAdj
 document.body.insertAdjacentHTML('beforeend', '<dialog id="hs" aria-labelledby="hsB"><div></div></dialog><div id="hsRc"></div>');
 const D = document.getElementById('hs'), W = D.firstElementChild, $ = q => W.querySelector(q);
 function bas() { const n = U ? say() : 0, i = document.querySelector('#hbS i'); i.textContent = n > 99 ? '99+' : n; i.hidden = !n; document.getElementById('hbS').setAttribute('aria-label', 'Səbət' + (n ? ': ' + n + ' mal' : '')); document.getElementById('hbH').classList.toggle('on', !!U); }
-function bildir(t) { document.getElementById('hsT')?.remove(); const o = document.createElement('div'); o.id = 'hsT'; o.setAttribute('role', 'status'); o.innerHTML = `<span>${esc(t)}</span><button type="button">Səbətə bax</button>`; (document.querySelector('dialog[open]') || document.body).append(o); o.querySelector('button').onclick = () => { o.remove(); ac('sebet'); }; setTimeout(() => o.remove(), 5000); }
+/* dükan sifarişin vəziyyətini dəyişəndə (qəbul, hazır, ləğv) saytda yazı çıxır; sayt bağlı idisə, növbəti girişdə */
+const SX = { ok: 'Sifarişiniz qəbul olundu', hazir: 'Sifarişiniz hazırdır, gəlib götürə bilərsiniz', redd: 'Sifarişiniz ləğv olundu. Sualınız varsa, zəng edin: 051 848 44 44' };
+let izS = null;
+function izle() { if (izS) { izS(); izS = null; } if (!U || !api || !api.izle) return; const k = 'lzSfSt' + U.uid;
+  izS = api.izle(U.uid, L => { let o = {}; try { o = JSON.parse(ls.g(k) || '{}'); } catch (e) { } const n = {}; let son = null; for (const x of L.sort((a, b) => a.t - b.t).slice(-30)) { n[x.id] = x.st; if (o[x.id] && o[x.id] !== x.st && SX[x.st]) son = x.st; } ls.s(k, JSON.stringify(n)); if (son) bildir(SX[son], 'hesab', 15000); if (cur === 'hesab' && D.open && JSON.stringify(o) !== JSON.stringify(n)) ciz('hesab'); }); }
+function bildir(t, v = 'sebet', ms = 5000) { document.getElementById('hsT')?.remove(); const o = document.createElement('div'); o.id = 'hsT'; o.setAttribute('role', 'status'); o.innerHTML = `<span>${esc(t)}</span><button type="button">${v === 'hesab' ? 'Bax' : 'Səbətə bax'}</button>`; (document.querySelector('dialog[open]') || document.body).append(o); o.querySelector('button').onclick = () => { o.remove(); ac(v); }; setTimeout(() => o.remove(), ms); }
 
 const bsl = t => `<button class="x" type="button" data-x aria-label="Bağla">✕</button><h2 id="hsB">${t}</h2>`, er = '<p class="er" role="alert" hidden></p>';
 const xeta = t => { const e = $('.er'); if (e) { e.textContent = t; e.hidden = !t; } };
