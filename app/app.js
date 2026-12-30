@@ -231,10 +231,10 @@ const XID = [
   { i: '⚙️', t: 'Sürətlər qutusunun yağının dəyişilməsi', x: 'Qutunun yağı və filtri. Maşınınıza hansı yağın uyğun olduğunu deyirik.', c: 'Sürət qutusu yağı' },
   { i: '🌬️', t: 'Filtrlərin dəyişilməsi', x: 'Hava, salon və yanacaq filtrləri.', c: 'Hava filtri' },
   { i: '❄️', t: 'Antifrizin dəyişilməsi', x: 'Mühərrik yayda qızmasın, qışda donmasın.', c: 'Antifriz' },
-  { i: '🔩', t: 'Ehtiyat hissələrinin satışı', x: 'Yağlar, filtrlər, antifriz və digər mallar. Axtardığınızı tapmasanız, bizə yazın.', c: 'Hamısı', w: 'Salam! Maşınıma ehtiyat hissəsi axtarıram: ' },
+  { i: '🔩', t: 'Ehtiyat hissələrinin satışı', x: 'Yağlar, filtrlər, antifriz və digər məhsullar. Axtardığınızı tapmasanız, bizə yazın.', c: 'Hamısı', w: 'Salam! Maşınıma ehtiyat hissəsi axtarıram: ' },
 ];
 function xidDraw() {
-  $('xid').innerHTML = XID.map((s, i) => `<div class="card xd"><span class="xi" aria-hidden="true">${s.i}</span><div><h3>${s.t}</h3><p>${s.x}</p><div class="xb">${!s.w ? '' : `<a class="wa" href="${waUrl(s.w)}" target="_blank" rel="noopener">WhatsApp</a>`}<button type="button" class="ghost" data-xc="${i}">Mallara bax</button></div></div></div>`).join('');
+  $('xid').innerHTML = XID.map((s, i) => `<div class="card xd"><span class="xi" aria-hidden="true">${s.i}</span><div><h3>${s.t}</h3><p>${s.x}</p><div class="xb">${!s.w ? '' : `<a class="wa" href="${waUrl(s.w)}" target="_blank" rel="noopener">WhatsApp</a>`}<button type="button" class="ghost" data-xc="${i}">Məhsullara bax</button></div></div></div>`).join('');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goT(b.dataset.go); });
 const homeTip = () => { $('hTip').hidden = !!(ME && ME.st !== 'redd' && CARS.length); };
@@ -440,7 +440,7 @@ const clTabs = () => { const p = CARS.filter(c => c.pk).length; if (!carTb) carT
 const clHtml = () => `${carBoth() ? clTabs() : `<p class="mut clh">${CARS.every(c => c.pk) ? 'Park: ' : ''}${CARS.length} maşın. Tarixçəni görmək üçün maşına basın.</p>`}${CARS.length > 6 ? `<input id="clQ" type="search" autocomplete="off" placeholder="Nömrə və ya marka ilə axtar" value="${esc(carQ)}">` : ''}<div class="cll" id="clL">${clRows()}</div>`;
 const carGo = id => { carSel = id; visOp = null; drawCars(CARS); scrollTo(0, 0); };
 function carHtml(c, ci) {
-  const V = vSort(c), last = V[0], first = V[V.length - 1], du = due(c), uyB = (c.uy || []).length ? `<button type="button" class="uyb" data-uy="${ci}"><span>Maşınıma uyğun mallar</span><i>›</i></button>` : '';
+  const V = vSort(c), last = V[0], first = V[V.length - 1], du = due(c), uyB = (c.uy || []).length ? `<button type="button" class="uyb" data-uy="${ci}"><span>Maşınıma uyğun məhsullar</span><i>›</i></button>` : '';
   const kv = V.find(v => v.km), sum = V.reduce((a, v) => a + (+v.tot || 0), 0), KP = V.length ? [['Gəliş sayı', V.length + ' dəfə'], ['İlk gəliş', fmtD(first.t)], ['Son gəliş', fmtD(last.t)], kv && ['Son yürüş', koL(kv.ko) + fmtKm(kv.km, kv.ku)], last.nx && ['Növbəti dəyişmə', koL(last.nko) + fmtKm(last.nx, last.nu)], sum > 0 && ['Ümumi xərc', m(sum)]].filter(Boolean) : [];
   return `<div class="card car"><button type="button" class="hd" data-car="${ci}" aria-label="Maşının bütün məlumatları"><span class="plate">${esc(c.plate || c.id)}</span><span class="md">${esc([c.mk, c.md].filter(Boolean).join(' '))}<small>Məlumatlara bax ›</small></span></button>
       ${KP.length ? `<div class="cks">${KP.map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('')}</div>` : ''}
@@ -490,7 +490,7 @@ const catLoad = async () => { if (CAT && Date.now() - catAt < 6e4) return; const
 /* maşına uyğun mallar: son servisdə qoyulan mal, stokda olan özü və ya OEM kodu eyni olan əvəzi */
 let UYL = []; const r2u = x => Math.round(x * 10) / 10, SPU = 'spec.json?v=18';
 async function openUy(c) {
-  const head = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><div class="vhd"><b>Uyğun mallar</b><span>${esc([c.mk, c.md].filter(Boolean).join(' '))}</span></div>`;
+  const head = `<div class="cplate"><span class="plate" id="cName">${esc(c.plate || c.id)}</span></div><div class="vhd"><b>Uyğun məhsullar</b><span>${esc([c.mk, c.md].filter(Boolean).join(' '))}</span></div>`;
   $('cBody').innerHTML = head + '<div class="empty">Yüklənir…</div>'; cOpen = c; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
   try { await catLoad(); } catch (x) { if (cOpen === c) $('cBody').innerHTML = head + '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
   if (!SPEC) try { SPEC = await (await fetch(SPU)).json(); } catch (x) { }
