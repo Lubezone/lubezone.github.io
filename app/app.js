@@ -246,7 +246,7 @@ const DAY = 864e5, toKm = (v, u) => v == null || v === '' ? null : +v * (u === '
 const kmAll = () => { try { return JSON.parse(localStorage.getItem('lzKm_' + USER.uid) || '{}'); } catch (e) { return {}; } };
 const kmMy = (c, v) => { const x = USER && kmAll()[normPl(c.plate || c.id)]; return x && x.v === v.t ? x : null; }; // yalnız həmin gəlişdən sonrakı yürüş sayılır
 function due(c) {
-  const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), v = V.find(x => x.km && x.nx); if (!v || v !== V.find(x => x.nx) || (v.ko === 'hev') !== (v.nko === 'hev')) return null;
+  const V = [...(c.visits || [])].sort((a, b) => b.t - a.t), v = V.find(x => x.km && x.nx); if (!v || v !== V.find(x => x.nx) || (v.ko === 'hev') !== (v.nko === 'hev') || V.some(x => x.t > v.t && (x.items || []).some(i => (i.c || '') === 'Mühərrik yağı' || /^Mühərrik yağı/.test(i.n || i)))) return null; // sonra yağ dəyişilib, amma növbəti yazılmayıb: köhnə rəqəmlə xatırlatma getməsin
   const k = toKm(v.km, v.ku), n = toKm(v.nx, v.nu || v.ku); if (!(n > k) || n - k > 40000) return null;
   const o = V.find(x => x.km && (x.ko === 'hev') === (v.ko === 'hev') && toKm(x.km, x.ku) < k && v.t - x.t >= 20 * DAY && v.t - x.t < 730 * DAY);
   let q = o ? (k - toKm(o.km, o.ku)) / ((v.t - o.t) / DAY) : 0; if (!(q >= 8 && q <= 300)) q = 77;
