@@ -32,7 +32,7 @@ function sec() { const q = $('q').value.trim(), W = norm(q).split(/\s+/).filter(
 function ciz() {
   document.querySelectorAll('.tb button').forEach(b => b.setAttribute('aria-selected', b.dataset.b === B));
   const h = B === 'hisse'; $('ax').hidden = $('say').hidden = $('gr').hidden = $('gf').hidden = h; $('bos').hidden = !h; $('dh').hidden = true;
-  if (h) { $('bos').innerHTML = `<h2>Hissəni bizdən soruşun</h2><p>Əyləc, asqı, sükan, stupitsa, kəmər, şam və digər hissələrin siyahısı hazırlanır. Maşının markasını, ilini və ya hissənin kodunu yazın, olub-olmadığını və qiymətini deyək.</p><a class="d" target="_blank" rel="noopener" href="${wa('Salam! Bu hissəni axtarıram: ')}">WhatsApp-da soruşun</a>`; return; }
+  if (h) { $('bos').innerHTML = `<h2>Hissəni bizdən soruşun</h2><p>Əyləc, asqı, sükan, stupitsa, kəmər, şam və digər hissələrin siyahısı hazırlanır. Maşının VIN nömrəsini və ya hissənin OEM kodunu yazın, olub-olmadığını və qiymətini deyək.</p><a class="d" target="_blank" rel="noopener" href="${wa('Salam! Bu hissəni axtarıram: ')}">WhatsApp-da soruşun</a>`; return; }
   const L = sec(), S = L.slice(0, N); $('dh').hidden = L.length <= N;
   $('say').textContent = '';
   if (!L.length) { const q = $('q').value.trim(), o = h ? 'yag' : 'hisse', b = B; B = o; const c = C, r = R; C = R = ''; const n = sec().length; B = b; C = c; R = r;
