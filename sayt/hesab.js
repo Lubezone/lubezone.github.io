@@ -39,7 +39,7 @@ async function fbApi() {
 }
 const ERR = { 'auth/invalid-phone-number': 'Nömrə düzgün deyil. Məsələn: 50 123 45 67', 'auth/too-many-requests': 'Çox cəhd edildi. Bir az sonra yenidən yoxlayın.', 'auth/invalid-verification-code': 'Kod düzgün deyil. SMS-dəki 6 rəqəmi yazın.', 'auth/code-expired': 'Kodun vaxtı bitib. Yenisini istəyin.', 'auth/network-request-failed': 'İnternet yoxdur. Yoxlayıb yenidən cəhd edin.', 'auth/credential-already-in-use': 'Bu nömrə ilə başqa hesab var.', 'auth/account-exists-with-different-credential': 'Bu nömrə ilə başqa hesab var.', 'auth/requires-recent-login': 'Təhlükəsizlik üçün hesabdan çıxıb yenidən girin, sonra nömrəni dəyişin.', 'permission-denied': 'Hesabınız bağlıdır. Dükana zəng edin: 051 848 44 44' };
 const errT = e => ERR[e && e.code] || (/billing|operation-not-allowed|quota|region|-39/.test(e && e.code || '') ? 'SMS hazırda göndərilmir. Bizə WhatsApp-da yazın və ya zəng edin: 051 848 44 44' : 'Alınmadı. Bir az sonra yenidən cəhd edin.');
-let apP = null; const apiGet = () => apP || (apP = (window.LZ_API ? Promise.resolve(window.LZ_API) : fbApi()).then(a => new Promise(ok => { api = a; let ilk = true; a.onUser(async u => { await girdi(u); if (ilk) { ilk = false; ok(a); } }); })).catch(e => { apP = null; throw e; }));
+let apP = null, hz = false; /* hz: girilib-girilmədiyi artıq bəllidir; o vaxta qədər "girməyib" sayılmır */ const apiGet = () => apP || (apP = (window.LZ_API ? Promise.resolve(window.LZ_API) : fbApi()).then(a => new Promise(ok => { api = a; let ilk = true; a.onUser(async u => { await girdi(u); if (ilk) { ilk = false; hz = true; ok(a); } }); })).catch(e => { apP = null; throw e; }));
 
 async function girdi(u) {
   if ((u && u.uid) === (U && U.uid) && (U || !u)) { if (!u) { U = ME = null; ls.s('lzGiris', null); izle(); } return bas(); }
@@ -109,11 +109,11 @@ const bsl = t => `<button class="x" type="button" data-x aria-label="Bağla">✕
 const xeta = t => { const e = $('.er'); if (e) { e.textContent = t; e.hidden = !t; } };
 function ac(v) { document.querySelectorAll('dialog[open]').forEach(x => x !== D && x.close()); cur = v; ciz(v); if (!D.open) { D.showModal(); document.documentElement.style.overflow = 'hidden'; } }
 D.addEventListener('close', () => { if (D.open) return; /* bağlanıb dərhal yenidən açılıb */ cur = ''; clearInterval(wT); document.documentElement.style.overflow = ''; }); D.addEventListener('click', e => { if (e.target === D || e.target.closest('[data-x]')) { after = null; D.close(); } });
-async function basla(v) { W.innerHTML = bsl(v === 'sebet' ? 'Səbət' : v === 'yz' ? 'Servisə yazılın' : 'Hesabım') + '<p>Yüklənir…</p>'; }
+async function basla(v) { W.innerHTML = bsl(v === 'sebet' ? 'Səbət' : v === 'yz' ? 'Servisə yazılın' : v === 'sif' ? 'Sifarişlərim' : 'Hesabım') + '<p>Yüklənir…</p>'; }
 
 function ciz(v) {
   cur = v; clearInterval(wT);
-  if (['sebet', 'hesab', 'sif', 'yz', 'yzl', 'prof'].includes(v) && !U) { if (!api) { basla(v); apiGet().then(() => { if (cur === v) ciz(v); }, () => { W.innerHTML = bsl('Alınmadı') + '<p>İnterneti yoxlayıb yenidən cəhd edin.</p>'; }); return; } return ciz('giris'); }
+  if (['sebet', 'hesab', 'sif', 'yz', 'yzl', 'prof'].includes(v) && (!U || !hz)) { if (!hz) { basla(v); apiGet().then(() => { if (cur === v) ciz(v); }, () => { W.innerHTML = bsl('Alınmadı') + '<p>İnterneti yoxlayıb yenidən cəhd edin.</p>'; }); return; } return ciz('giris'); }
   if (U && !(ME && ME.ad) && v !== 'ad' && v !== 'giris' && v !== 'kod') return ciz('ad');
   if (v === 'giris') { telM = false;
     W.innerHTML = bsl('Giriş və qeydiyyat') + `<p>Telefon nömrənizi yazın, SMS ilə kod göndərək. Sifariş vermək və servisə yazılmaq üçün lazımdır.</p><form novalidate><label for="hsN">Telefon nömrəsi</label><div class="tn"><b>+994</b><input id="hsN" type="tel" inputmode="numeric" autocomplete="tel-national" placeholder="50 123 45 67" maxlength="14" value="${esc(ph ? nice(ph).slice(1) : '')}"></div>${er}<button class="d">Kod göndər</button></form><p style="margin:14px 0 0;font-size:15px">Davam etməklə <a href="https://lubezone.github.io/app/sertler.html" target="_blank" rel="noopener">istifadə şərtlərini</a> və <a href="https://lubezone.github.io/app/privacy.html" target="_blank" rel="noopener">məxfilik siyasətini</a> qəbul edirsiniz.</p>`;
@@ -161,10 +161,10 @@ W.addEventListener('click', async e => { const g = k => e.target.closest(`[data-
 document.getElementById('hbH').onclick = () => ac('hesab'); document.getElementById('hbS').onclick = () => ac('sebet');
 
 /* xidmetler.html: "Yağ dəyişməyə yazılın" */
-document.addEventListener('click', async e => { const b = e.target.closest('[data-yaz]'); if (!b) return; if (ls.g('lzGiris') && !api) { ac('yz'); return; } if (U && ME && ME.ad) return ac('yz'); after = () => ac('yz'); ac(U ? 'ad' : 'giris'); });
+document.addEventListener('click', async e => { const b = e.target.closest('[data-yaz]'); if (!b) return; if (ls.g('lzGiris') && !hz) { ac('yz'); return; } if (U && ME && ME.ad) return ac('yz'); after = () => ac('yz'); ac(U ? 'ad' : 'giris'); });
 /* mallar.js: "Səbətə at". Hesab yoxdursa, əvvəl giriş açılır, sonra mal özü səbətə düşür */
 function at(p) { const x = S.find(y => y.i === p.i); if (x) { x.q = Math.min(99, x.q + 1); x.p = +p.p; x.y = 0; } else { if (S.length >= 50) return bildir('Səbətdə ən çoxu 50 məhsul ola bilər'); S.push({ i: p.i, n: p.n, p: +p.p, q: 1 }); } saxla(); bildir('Səbətə əlavə olundu'); }
-addEventListener('lz-at', async e => { const p = e.detail; if (U && ME && ME.ad) return at(p); if (ls.g('lzGiris') && !api) try { await apiGet(); } catch (x) { } if (U && ME && ME.ad) return at(p); after = () => at(p); ac(U ? 'ad' : 'giris'); });
+addEventListener('lz-at', async e => { const p = e.detail; if (U && ME && ME.ad) return at(p); if (ls.g('lzGiris') && !hz) try { await apiGet(); } catch (x) { } if (U && ME && ME.ad) return at(p); after = () => at(p); ac(U ? 'ad' : 'giris'); });
 /* siyahı gələndə səbətdəki qiymətlər təzələnir */
 addEventListener('lz-mal', e => { const M = e.detail; let d = false; for (const x of S) { const p = M.get(x.i); if (p && +p.p > 0 && +p.p !== x.p) { x.p = +p.p; d = true; } const y = !p || !p.v ? 1 : 0; if ((x.y || 0) !== y) { x.y = y; d = true; } } if (d) saxla(); });
 if (ls.g('lzGiris')) apiGet().catch(() => { }); else bas();
