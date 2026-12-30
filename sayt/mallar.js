@@ -12,7 +12,7 @@ const norm = s => String(s || '').toLocaleUpperCase('az').replace(/[İI]/g, 'I')
 const qm = p => { const x = +(p && p.p); return x > 0 ? x.toLocaleString('de-DE', { minimumFractionDigits: x % 1 ? 2 : 0, maximumFractionDigits: 2 }).replace('.', ' ') + ' ₼' : ''; };
 /* kartda qiymət: ən böyük həcmin (var olanın) qiyməti */
 const qk = g => { const p = g.L.find(x => x.v && +x.p > 0) || g.L.find(x => +x.p > 0); return p ? `<span class="qm">${qm(p)}${g.h && g.L.length > 1 ? `<small> / ${litT(p)}</small>` : ''}</span>` : ''; };
-let G = [], PH = {}, SP = null, B = 'yag', C = '', R = '', N = 24;
+let G = [], PH = {}, SP = null, B = 'yag', Q = '', C = '', R = '', N = 24;
 /* hər malın (hər həcmin) öz kartı var; eyni malın təkrar yazısı bir kartdır */
 function grp(L) {
   const M = new Map();
@@ -28,9 +28,14 @@ async function sekil(p) { const t = PH[p.i], key = 'sk/' + p.i + '/' + t; let c 
 function qoy(el, p, ad) { sekil(p).then(d => { const i = new Image(); i.alt = ad; i.src = d; el.replaceChildren(i); }, () => { el.innerHTML = '<span>Şəkli yoxdur</span>'; }); }
 const io = new IntersectionObserver(E => { for (const e of E) if (e.isIntersecting) { io.unobserve(e.target); const g = G[+e.target.dataset.g], p = pic(g); p && qoy(e.target, p, g.ad); } }, { rootMargin: '300px' });
 const bol = () => 'yag' /* proqramdakı yağ dəyişmə malları; ehtiyat hissələrinin siyahısı sonra gələcək */, stT = v => `<span class="st${v ? '' : ' no'}">${v ? 'Var' : 'Hazırda yoxdur'}</span>`;
-function sec() { const q = $('q').value.trim(), W = norm(q).split(/\s+/).filter(Boolean), z = pack(q); return G.filter(g => (q ? W.every(w => g.w.includes(w)) || (z.length > 3 && g.z.includes(z)) : true) && bol(g) === B && (!C || g.c === C) && (!R || g.br === R)); }
+/* Yağ, filtr və mayelər bölməsinin menyusu */
+const QN = { yaglar: 'Yağlar', filtrler: 'Filtrlər', mayeler: 'Mayelər' }, qg = g => g.f ? 'filtrler' : /yağı$/i.test(g.c) ? 'yaglar' : 'mayeler';
+const menyu = v => { $('yw').classList.toggle('aq', v); $('yb').setAttribute('aria-expanded', v); };
+function sec() { const L = sec0(Q); return L.length || !Q ? L : sec0(''); } // seçilən növdə tapılmasa, hamısında axtarır
+function sec0(k) { const q = $('q').value.trim(), W = norm(q).split(/\s+/).filter(Boolean), z = pack(q); return G.filter(g => (q ? W.every(w => g.w.includes(w)) || (z.length > 3 && g.z.includes(z)) : true) && bol(g) === B && (!k || qg(g) === k) && (!C || g.c === C) && (!R || g.br === R)); }
 function ciz() {
-  document.querySelectorAll('.tb button').forEach(b => b.setAttribute('aria-selected', b.dataset.b === B));
+  document.querySelectorAll('.tb [data-b]').forEach(b => b.setAttribute('aria-selected', b.dataset.b === B));
+  $('hb').textContent = B === 'yag' && Q ? QN[Q] : 'Məhsullar'; document.querySelectorAll('[data-q]').forEach(b => b.setAttribute('aria-current', B === 'yag' && b.dataset.q === Q));
   const h = B === 'hisse'; $('ax').hidden = $('say').hidden = $('gr').hidden = $('gf').hidden = h; $('bos').hidden = !h; $('dh').hidden = true;
   if (h) { $('bos').innerHTML = `<h2>Hissəni bizdən soruşun</h2><p>Əyləc, asqı, sükan, stupitsa, kəmər, şam və digər hissələrin siyahısı hazırlanır. Maşının VIN nömrəsini və ya hissənin OEM kodunu yazın, olub-olmadığını və qiymətini deyək.</p><a class="d" target="_blank" rel="noopener" href="${wa('Salam! Bu hissəni axtarıram: ')}">WhatsApp-da soruşun</a>`; return; }
   const L = sec(), S = L.slice(0, N); $('dh').hidden = L.length <= N;
@@ -42,8 +47,8 @@ function ciz() {
   const Y = S.filter(g => !g.f), F = S.filter(g => g.f); $('gr').innerHTML = kr(Y); $('gf').innerHTML = kr(F); $('gr').hidden = !Y.length; $('gf').hidden = !F.length;
   $('gr').querySelectorAll('.sk').forEach(e => pic(G[+e.dataset.g]) && io.observe(e));
 }
-const yaz = () => { try { history.replaceState(history.state, '', '#' + B + (C ? '/' + encodeURIComponent(C) : '')); } catch (e) { } };
-const oxu = () => { let [b] = location.hash.slice(1).split('/'); if (b === 'filtr') b = 'yag'; if (/^(yag|hisse)$/.test(b)) { B = b; C = ''; } };
+const yaz = () => { try { history.replaceState(history.state, '', '#' + (B === 'yag' && Q || B)); } catch (e) { } };
+const oxu = () => { let b = location.hash.slice(1).split('/')[0]; if (b === 'filtr') b = 'filtrler'; if (QN[b]) { B = 'yag'; Q = b; } else if (/^(yag|hisse)$/.test(b)) { B = b; Q = ''; } };
 /* mal pəncərəsi */
 async function ac(g, k) {
   if (!SP) try { SP = await (await fetch('https://lubezone.github.io/app/spec.json')).json(); } catch (e) { }
@@ -58,9 +63,11 @@ $('dg').addEventListener('close', () => { document.documentElement.style.overflo
 addEventListener('popstate', () => { if ($('dg').open) $('dg').close(); });
 addEventListener('hashchange', () => { oxu(); N = 24; ciz(); });
 document.addEventListener('click', e => { const b = e.target.closest('[data-b]'), k = e.target.closest('[data-k]');
-  if (b) { B = b.dataset.b; C = R = ''; N = 24; yaz(); ciz(); } else if (k) ac(G[+k.dataset.k]); });
+  const qb = e.target.closest('[data-q]'), acq = $('yw').classList.contains('aq'); if (!(b && b.id === 'yb')) menyu(false);
+  if (qb) { B = 'yag'; Q = qb.dataset.q; $('q').value = ''; N = 24; yaz(); ciz(); qb.blur(); $('yw').classList.add('bg'); setTimeout(() => $('yw').classList.remove('bg'), 400); } else if (b) { if (b.id === 'yb' && (e.detail === 0 || !matchMedia('(hover:hover)').matches)) menyu(!acq); B = b.dataset.b; Q = ''; C = R = ''; N = 24; yaz(); ciz(); } else if (k) ac(G[+k.dataset.k]); });
 $('dh').onclick = () => { N += 24; ciz(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('yw').classList.contains('aq')) { menyu(false); $('yb').focus(); } });
 let T; $('q').oninput = () => { clearTimeout(T); T = setTimeout(() => { C = R = ''; N = 24; ciz(); }, 150); };
-oxu(); document.querySelectorAll('.tb button').forEach(b => b.setAttribute('aria-selected', b.dataset.b === B));
+oxu(); document.querySelectorAll('.tb [data-b]').forEach(b => b.setAttribute('aria-selected', b.dataset.b === B));
 Promise.all([get('katalog_aciq/hamisi'), get('katalog/sekiller').catch(() => ({}))]).then(([k, s]) => { G = grp(k.items || []); PH = s.ids || {}; ciz(); dispatchEvent(new CustomEvent('lz-mal', { detail: new Map((k.items || []).map(p => [p.i, p])) })); }, () => { $('say').textContent = 'Siyahı açılmadı. İnterneti yoxlayıb səhifəni yeniləyin.'; });
 })();
