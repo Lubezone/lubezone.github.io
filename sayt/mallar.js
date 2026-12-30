@@ -33,10 +33,6 @@ function ciz() {
   document.querySelectorAll('.tb button').forEach(b => b.setAttribute('aria-selected', b.dataset.b === B));
   const h = B === 'hisse'; $('ax').hidden = $('say').hidden = $('gr').hidden = $('gf').hidden = h; $('bos').hidden = !h; $('dh').hidden = true;
   if (h) { $('bos').innerHTML = `<h2>Hissəni bizdən soruşun</h2><p>Əyləc, asqı, sükan, stupitsa, kəmər, şam və digər hissələrin siyahısı hazırlanır. Maşının markasını, ilini və ya hissənin kodunu yazın, olub-olmadığını və qiymətini deyək.</p><a class="d" target="_blank" rel="noopener" href="${wa('Salam! Bu hissəni axtarıram: ')}">WhatsApp-da soruşun</a>`; return; }
-  const cs = [...new Set(G.filter(g => bol(g) === B).map(g => g.c))].sort((a, b) => ord(a) - ord(b) || a.localeCompare(b, 'az'));
-  $('fl').innerHTML = ['', ...cs].map(c => `<button data-c="${esc(c)}" aria-pressed="${c === C}">${esc(c || 'Hamısı')}</button>`).join('');
-  const bc = {}; G.forEach(g => { if (!g.f && g.br && (!C || g.c === C)) bc[g.br] = (bc[g.br] || 0) + 1; }); if (R && !bc[R]) R = '';
-  const bs = Object.keys(bc).sort((a, b) => bc[b] - bc[a]); $('fb').hidden = bs.length < 2; $('fb').innerHTML = ['', ...bs].map(b => `<button data-r="${esc(b)}" aria-pressed="${b === R}">${esc(b || 'Bütün brendlər')}</button>`).join('');
   const L = sec(), S = L.slice(0, N); $('dh').hidden = L.length <= N;
   $('say').textContent = L.length ? L.length + ' məhsul' : '';
   if (!L.length) { const q = $('q').value.trim(), o = h ? 'yag' : 'hisse', b = B; B = o; const c = C, r = R; C = R = ''; const n = sec().length; B = b; C = c; R = r;
@@ -47,7 +43,7 @@ function ciz() {
   $('gr').querySelectorAll('.sk').forEach(e => pic(G[+e.dataset.g]) && io.observe(e));
 }
 const yaz = () => { try { history.replaceState(history.state, '', '#' + B + (C ? '/' + encodeURIComponent(C) : '')); } catch (e) { } };
-const oxu = () => { let [b, c] = location.hash.slice(1).split('/'); if (b === 'filtr') b = 'yag'; if (/^(yag|hisse)$/.test(b)) { B = b; try { C = decodeURIComponent(c || ''); } catch (e) { C = ''; } } };
+const oxu = () => { let [b] = location.hash.slice(1).split('/'); if (b === 'filtr') b = 'yag'; if (/^(yag|hisse)$/.test(b)) { B = b; C = ''; } };
 /* mal pəncərəsi */
 async function ac(g, k) {
   if (!SP) try { SP = await (await fetch('https://lubezone.github.io/app/spec.json')).json(); } catch (e) { }
@@ -61,8 +57,8 @@ async function ac(g, k) {
 $('dg').addEventListener('close', () => { document.documentElement.style.overflow = ''; if (history.state && history.state.d) history.back(); });
 addEventListener('popstate', () => { if ($('dg').open) $('dg').close(); });
 addEventListener('hashchange', () => { oxu(); N = 24; ciz(); });
-document.addEventListener('click', e => { const b = e.target.closest('[data-b]'), c = e.target.closest('[data-c]'), k = e.target.closest('[data-k]'), r = e.target.closest('[data-r]');
-  if (r) { R = r.dataset.r; N = 24; const x = $('fb').scrollLeft; ciz(); $('fb').scrollLeft = x; } else if (b) { B = b.dataset.b; C = R = ''; N = 24; yaz(); ciz(); } else if (c) { C = c.dataset.c; N = 24; yaz(); const x = $('fl').scrollLeft; ciz(); $('fl').scrollLeft = x; } else if (k) ac(G[+k.dataset.k]); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-b]'), k = e.target.closest('[data-k]');
+  if (b) { B = b.dataset.b; C = R = ''; N = 24; yaz(); ciz(); } else if (k) ac(G[+k.dataset.k]); });
 $('dh').onclick = () => { N += 24; ciz(); };
 let T; $('q').oninput = () => { clearTimeout(T); T = setTimeout(() => { C = R = ''; N = 24; ciz(); }, 150); };
 oxu(); document.querySelectorAll('.tb button').forEach(b => b.setAttribute('aria-selected', b.dataset.b === B));
