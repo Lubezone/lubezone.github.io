@@ -10,7 +10,7 @@ let S = []; try { S = JSON.parse(ls.g('lzSebet') || '[]').filter(x => x && x.i &
 
 async function fbApi() {
   const B = 'https://www.gstatic.com/firebasejs/11.0.2/', [{ initializeApp }, A, F] = await Promise.all(['app', 'auth', 'firestore'].map(x => import(B + 'firebase-' + x + '.js')));
-  const app = initializeApp(CFG), au = A.getAuth(app), db = F.getFirestore(app), d = (...p) => F.doc(db, ...p); au.languageCode = 'az'; let rc = null;
+  const app = initializeApp(CFG, 'sayt'), au = A.getAuth(app), db = F.getFirestore(app), d = (...p) => F.doc(db, ...p); au.languageCode = 'az'; let rc = null;
   return {
     onUser: cb => A.onAuthStateChanged(au, u => cb(u && u.phoneNumber ? { uid: u.uid, ph: u.phoneNumber } : null)),
     async kod(p) { if (!rc) rc = new A.RecaptchaVerifier(au, 'hsRc', { size: 'invisible' }); try { return await A.signInWithPhoneNumber(au, p, rc); } catch (e) { try { rc.clear(); } catch (x) { } rc = null; const o = document.getElementById('hsRc'); if (o) o.replaceWith(Object.assign(document.createElement('div'), { id: 'hsRc' })); throw e; } },
@@ -25,7 +25,7 @@ async function fbApi() {
   };
 }
 const ERR = { 'auth/invalid-phone-number': 'Nömrə düzgün deyil. Məsələn: 50 123 45 67', 'auth/too-many-requests': 'Çox cəhd edildi. Bir az sonra yenidən yoxlayın.', 'auth/invalid-verification-code': 'Kod düzgün deyil. SMS-dəki 6 rəqəmi yazın.', 'auth/code-expired': 'Kodun vaxtı bitib. Yenisini istəyin.', 'auth/network-request-failed': 'İnternet yoxdur. Yoxlayıb yenidən cəhd edin.', 'permission-denied': 'Hesabınız bağlıdır. Dükana zəng edin: 051 848 44 44' };
-const errT = e => ERR[e && e.code] || (/billing|operation-not-allowed|quota|region/.test(e && e.code || '') ? 'SMS hazırda göndərilmir. Bizə WhatsApp-da yazın və ya zəng edin: 051 848 44 44' : 'Alınmadı. Bir az sonra yenidən cəhd edin.');
+const errT = e => ERR[e && e.code] || (/billing|operation-not-allowed|quota|region|-39/.test(e && e.code || '') ? 'SMS hazırda göndərilmir. Bizə WhatsApp-da yazın və ya zəng edin: 051 848 44 44' : 'Alınmadı. Bir az sonra yenidən cəhd edin.');
 let apP = null; const apiGet = () => apP || (apP = (window.LZ_API ? Promise.resolve(window.LZ_API) : fbApi()).then(a => new Promise(ok => { api = a; let ilk = true; a.onUser(async u => { await girdi(u); if (ilk) { ilk = false; ok(a); } }); })).catch(e => { apP = null; throw e; }));
 
 async function girdi(u) {
