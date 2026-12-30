@@ -524,7 +524,7 @@ async function loadShop() {
   drawShop();
 }
 /* hər həcm ayrıca kartdır; eyni malın həcmləri yan-yana, böyükdən kiçiyə: 5 L, 4 L, 1 L */
-const vRe = /\s*\(?(\d+(?:[.,]\d+)?)\s*(ML|LT|L)\b\)?/i, vBase = p => vRe.test(p.n) && !/filtri?$/i.test(p.c || '') ? String(p.n).replace(new RegExp(vRe, 'gi'), ' ').replace(/\s+/g, ' ').trim() : '',
+const vRe = /\s*\(?(\d+(?:[.,]\d+)?)\s*(ML|LT|L|KQ)\b\)?/i, vBase = p => vRe.test(p.n) && !/filtri?$/i.test(p.c || '') ? String(p.n).replace(new RegExp(vRe, 'gi'), ' ').replace(/\s+/g, ' ').trim() : '',
   vLit = p => { const x = String(p.n).match(vRe); return x ? +x[1].replace(',', '.') / (/ml/i.test(x[2]) ? 1000 : 1) : 0; }, vTx = p => String(+vLit(p).toFixed(3)).replace('.', ',') + ' L', vKey = p => (p.c || '') + '|' + vBase(p).toUpperCase();
 const vAll = p => [p];
 /* malın yeri birinci tapılan həcminə görədir; eyni həcm iki dəfə yazılıbsa, stokda olanı qalır */
