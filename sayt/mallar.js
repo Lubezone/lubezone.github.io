@@ -7,7 +7,7 @@ const val = v => v.mapValue ? obj(v.mapValue.fields) : v.arrayValue ? (v.arrayVa
 const get = async p => { const r = await fetch(U + p + K); if (!r.ok) throw r.status; return obj((await r.json()).fields); };
 const wa = t => 'https://wa.me/994518484444?text=' + encodeURIComponent(t);
 const OIL = 'Mühərrik yağı', isF = p => /filtr|prokladka/i.test(p.c || ''), ORD = [OIL, 'Sürət qutusu yağı', 'Antifriz', 'Yağ filtri', 'Hava filtri', 'Salon filtri', 'Yanacaq filtri', 'Sürət qutusu filtri'], ord = c => { const i = ORD.indexOf(c); return i < 0 ? 99 : i; };
-const vRe = /\s*\(?(\d+(?:[.,]\d+)?)\s*(ML|LT|L|KQ)\b\)?/i, lit = p => { const x = p.n.match(vRe); return x ? +x[1].replace(',', '.') / (/ml/i.test(x[2]) ? 1000 : 1) : 0; }, litT = p => String(+lit(p).toFixed(3)).replace('.', ',') + ' L';
+const vRe = /\s*\(?(\d+(?:[.,]\d+)?)\s*(ML|LT|L|KQ)\b\)?/i, lit = p => { const x = p.n.match(vRe); return x ? +x[1].replace(',', '.') / (/ml/i.test(x[2]) ? 1000 : 1) : 0; }, litT = p => String(+lit(p).toFixed(3)).replace('.', ',') + (/\d\s*KQ\b/i.test(p.n) ? ' kq' : ' L');
 const norm = s => String(s || '').toLocaleUpperCase('az').replace(/[İI]/g, 'I').replace(/Ə/g, 'E').replace(/Ü/g, 'U').replace(/Ö/g, 'O').replace(/Ğ/g, 'G').replace(/Ş/g, 'S').replace(/Ç/g, 'C'), pack = s => norm(s).replace(/[^A-Z0-9]/g, '');
 const qm = p => { const x = +(p && p.p); return x > 0 ? x.toLocaleString('de-DE', { minimumFractionDigits: x % 1 ? 2 : 0, maximumFractionDigits: 2 }).replace('.', ' ') + ' ₼' : ''; };
 /* kartda qiymət: ən böyük həcmin (var olanın) qiyməti */
