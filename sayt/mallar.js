@@ -16,9 +16,11 @@ let G = [], PH = {}, SP = null, B = 'yag', C = '', R = '', N = 24;
 /* hər malın (hər həcmin) öz kartı var; eyni malın təkrar yazısı bir kartdır */
 function grp(L) {
   const M = new Map();
-  for (const p of L) { if (!p.n || !p.c) continue; const v = !isF(p) && vRe.test(p.n), ad = v ? p.n.replace(new RegExp(vRe, 'gi'), ' ').replace(/\s+/g, ' ').trim() : p.n, k = v ? p.c + '|' + ad.toUpperCase() + '|' + lit(p) : p.i; const g = M.get(k) || M.set(k, { ad: p.n, c: p.c, br: p.br || '', m: p.m || '', f: isF(p), h: false, L: [] }).get(k); g.L.push(p); }
-  return [...M.values()].map(g => { if (g.L.length > 1) g.L = [g.L.find(p => p.v) || g.L[0]]; g.ad = g.L[0].n; g.v = g.L.some(p => p.v); g.w = norm([g.ad, g.br, g.c, g.m].join(' ')); g.z = pack(g.L.map(p => p.n + ' ' + (p.o || '')).join(' ')); return g; })
-    .sort((a, b) => b.v - a.v || ord(a.c) - ord(b.c) || a.br.localeCompare(b.br) || a.ad.localeCompare(b.ad, 'az', { numeric: true }));
+  for (const p of L) { if (!p.n || !p.c) continue; const v = !isF(p) && vRe.test(p.n), ad = v ? p.n.replace(new RegExp(vRe, 'gi'), ' ').replace(/\s+/g, ' ').trim() : p.n, k = v ? p.c + '|' + ad.toUpperCase() + '|' + lit(p) : p.i; const g = M.get(k) || M.set(k, { ad: p.n, b0: ad, l: v ? lit(p) : 0, c: p.c, br: p.br || '', m: p.m || '', f: isF(p), h: false, L: [] }).get(k); g.L.push(p); }
+  const H = new Set(), hk = g => g.c + '|' + g.b0.toUpperCase();
+  return [...M.values()].map(g => { if (g.L.length > 1) g.L = [g.L.find(p => p.v) || g.L[0]]; g.ad = g.L[0].n; g.v = g.L.some(p => p.v); if (g.v) H.add(hk(g)); g.w = norm([g.ad, g.br, g.c, g.m].join(' ')); g.z = pack(g.L.map(p => p.n + ' ' + (p.o || '')).join(' ')); return g; })
+    /* bir həcmi olan mal irəlidədir; eyni malın həcmləri yan-yana, böyükdən kiçiyə: 5, 4, 1 */
+    .map(g => (g.hv = H.has(hk(g)), g)).sort((a, b) => b.hv - a.hv || ord(a.c) - ord(b.c) || a.br.localeCompare(b.br) || a.b0.localeCompare(b.b0, 'az', { numeric: true }) || b.l - a.l);
 }
 const pic = g => g.L.find(p => p.v && PH[p.i]) || g.L.find(p => PH[p.i]);
 async function sekil(p) { const t = PH[p.i], key = 'sk/' + p.i + '/' + t; let c = null; try { c = await caches.open('sekil'); const h = await c.match(key); if (h) return await h.text(); } catch (e) { }
