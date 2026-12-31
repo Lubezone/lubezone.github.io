@@ -131,6 +131,9 @@
   /* hesabsız qonaqlar üçün katalog_aciq/hamisi: ad, növ, brend, avtomarka, OEM kodları, satış qiyməti, var/yoxdur (say, maya, müştəri YOXDUR; qiymət sahibin sözü ilə 29.12.2026-dan, lubezone.az üçün). Ayrıca yazılır: alınmasa, yalnız jurnala düşür, qalan heç nəyi dayandırmır */
   let acB=false;function acRun(L){if(acB)return;try{const d={items:L.map(x=>({i:x.i,n:x.n,c:x.c,br:x.br,v:!!x.v,...(+x.p>0?{p:+x.p}:{}),...(x.m?{m:x.m}:{}),...(x.o?{o:x.o}:{})}))},h=hsh(d);if(localStorage.getItem('lz_ac')===h)return;acB=true;
     F.Fs.setDoc(F.Fs.doc(F.db,'katalog_aciq','hamisi'),d).then(()=>{try{localStorage.setItem('lz_ac',h)}catch(e){}},e=>console.warn('[fb] açıq kataloq',e&&e.code)).finally(()=>{acB=false})}catch(e){acB=false;console.warn('[fb] açıq kataloq',e)}}
+  /* ehtiyat hissələri sayt və tətbiq üçün: katalog_aciq/ehtiyat (ad, növ, brend, avtomarka, OEM, qiymət, var/yoxdur; say, maya, rəf, qeyd YOXDUR) */
+  let ehT=0;function ehKick(D){clearTimeout(ehT);ehT=setTimeout(()=>{try{if(!D.length)return;const items=D.map(x=>[x.id,x.data()]).filter(([,p])=>p&&p.n).map(([i,p])=>({i,n:String(p.n),c:p.c||'',br:p.br||'',v:+p.s>0,...(+p.p>0?{p:r2(p.p)}:{}),...(p.am?{m:String(p.am)}:{}),...(p.oem?{o:String(p.oem).slice(0,600)}:{})})).sort((a,b)=>a.n.localeCompare(b.n,'az')),h=hsh(items);if(localStorage.getItem('lz_ac_eh')===h)return;
+    F.Fs.setDoc(F.Fs.doc(F.db,'katalog_aciq','ehtiyat'),{items,t:Date.now()}).then(()=>{try{localStorage.setItem('lz_ac_eh',h)}catch(e){}},e=>console.warn('[fb] ehtiyat siyahısı',e&&e.code))}catch(e){console.warn('[fb] ehtiyat siyahısı',e)}},4000)}
   async function csRun(){if(EH||csBusy||!F)return;if(!['sales','hist','products','parks','parkcar','cfg','masinph','musteri'].every(c=>LZ[c]))return;csBusy=true;
     try{if(cvB)return;
       /* bir dəfəlik düzəliş (sahib istədi, 23.12.2026): həcm "3.78 ML" yox, "3.78 L" */
@@ -399,7 +402,7 @@
   const dbApi=f=>({
     bol:EH?'eh':'yd',
     collection:name=>({onSnapshot:(cb,err)=>{const er=e=>{console.error('[fb]',name,e);err&&err(e)};
-      if(EH){if(name!=='cfg')return f.Fs.onSnapshot(f.Fs.collection(f.db,colN(name)),{includeMetadataChanges:true},snap=>cb({metadata:{fromCache:snap.metadata.fromCache},docs:snapOf(snap)}),er);
+      if(EH){if(name!=='cfg')return f.Fs.onSnapshot(f.Fs.collection(f.db,colN(name)),{includeMetadataChanges:true},snap=>{const docs=snapOf(snap);if(name==='products'&&!snap.metadata.fromCache)ehKick(docs);cb({metadata:{fromCache:snap.metadata.fromCache},docs})},er);
         /* cfg: öz ayarları + ortaq parollar; hamısı gələndən sonra verilir ki, parolsuz açılmasın */
         let own=null;const pw={},go=()=>{if(!own||PWI.some(k=>!pw[k]))return;cb({metadata:{fromCache:own.c||PWI.some(k=>pw[k].c)},docs:[...own.d.filter(x=>!PWI.includes(x.id)),...PWI.filter(k=>pw[k].v).map(k=>({id:k,data:()=>pw[k].v}))]})};
         const u=[f.Fs.onSnapshot(f.Fs.collection(f.db,colN('cfg')),{includeMetadataChanges:true},snap=>{own={c:snap.metadata.fromCache,d:snapOf(snap)};go()},er)];

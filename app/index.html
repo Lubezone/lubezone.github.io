@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#00463c">
 <title>Lubezone</title>
-<link rel="stylesheet" href="app.css?v=112">
+<link rel="stylesheet" href="app.css?v=113">
 </head>
 <body>
 <div id="app">
@@ -91,7 +91,9 @@
       </div>
 
       <div id="tShop" class="tab" hidden>
-        <div class="shh"><h2>Məhsullar</h2><div class="sgv" role="group" aria-label="Görünüş"><button type="button" id="vK" aria-pressed="true">Şəkilli</button><button type="button" id="vS" aria-pressed="false">Siyahı</button></div></div>
+        <div class="shh"><h2>Məhsullar</h2><div class="sgv" id="sgv" role="group" aria-label="Görünüş"><button type="button" id="vK" aria-pressed="true">Şəkilli</button><button type="button" id="vS" aria-pressed="false">Siyahı</button></div></div>
+        <div class="bols" id="bolS" role="group" aria-label="Məhsul bölməsi"><button type="button" data-bl="yag" aria-pressed="true">Yağ, filtr və mayelər</button><button type="button" data-bl="eh" aria-pressed="false">Ehtiyat hissələri</button></div>
+        <a class="eht" id="ehT" href="tel:+994509994499" hidden>📞 Ehtiyat hissələri üçün zəng edin: <b>050 999 44 99</b></a>
         <input id="q" type="search" placeholder="Axtar: ad, marka, özlülük (5W-30)…" autocomplete="off">
         <div class="chips" id="cats"></div>
         <div id="prods"></div>
@@ -129,7 +131,7 @@
 
   <div class="pd" id="pD" role="dialog" aria-modal="true" aria-labelledby="pName" hidden><div class="pb">
     <button class="px" id="pX" type="button" aria-label="Bağla">✕</button>
-    <div class="pic" id="pPic"></div><h3 id="pName"></h3><div class="pv" id="pVol" role="group" aria-label="Həcm" hidden></div><div class="pp" id="pPrice"></div><div class="st pst" id="pSt"></div><div id="pSp" class="sp" hidden></div><a class="wa" id="pWa" target="_blank" rel="noopener">WhatsApp ilə soruş</a>
+    <div class="pic" id="pPic"></div><h3 id="pName"></h3><div class="pv" id="pVol" role="group" aria-label="Həcm" hidden></div><div class="pp" id="pPrice"></div><div class="st pst" id="pSt"></div><div id="pSp" class="sp" hidden></div><a class="zg" id="pZg" href="tel:+994509994499" hidden>📞 Zəng edin: 050 999 44 99</a><a class="wa" id="pWa" target="_blank" rel="noopener">WhatsApp ilə soruş</a>
   </div></div>
 
   <div class="pd kd" id="kD" role="dialog" aria-modal="true" aria-labelledby="kT" hidden><div class="pb">
@@ -147,7 +149,7 @@
 <script src="uygun.js?v=101"></script>
 <script src="bayram.js?v=102"></script>
 <script>function lzTekrar(){var l=document.getElementById('load');l.hidden=false;l.innerHTML='<div class="empty"><p>Tətbiq açılmadı. İnterneti yoxlayın.</p><button type="button" class="pri">Yenidən yoxla</button></div>';l.querySelector('button').onclick=function(){location.reload()}}</script>
-<script type="module" src="app.js?v=117" onerror="if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios')lzTekrar()"></script>
+<script type="module" src="app.js?v=118" onerror="if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios')lzTekrar()"></script>
 <script>(function(){var h=document.querySelector('.hero h2');if(!h||!window.ResizeObserver)return;new ResizeObserver(function(){h.style.fontSize='';var w=h.clientWidth,t=h.scrollWidth;if(w&&t>w)h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*w/t*.98)+'px'}).observe(h.parentElement)})()</script>
 </body>
 </html>

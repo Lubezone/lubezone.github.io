@@ -4,7 +4,8 @@ import { firebaseConfig } from './config.js';
 const DEMO = new URLSearchParams(location.search).has('demo') || sessionStorage.getItem('demoMode') === '1';
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const WA = '994518484444'; // müştərilərin yazdığı WhatsApp nömrəsi
+const WA = '994518484444'; // yağlar və yağ dəyişmə
+const EHN = '994509994499', EHT = '050 999 44 99'; // ehtiyat hissələri
 const m = n => (Math.round((+n || 0) * 100) / 100).toFixed(2) + ' ₼';
 // servis tarixçəsi: məhsullar, qiymətlər, işçilik, endirim, cəmi (ustaya verilən pul yoxdur)
 const visBody = v => {
@@ -100,6 +101,7 @@ async function firebaseApi() {
     async carByPlate(pl) { try { const d = await F.getDoc(F.doc(db, 'masinlar', pl)); return d.exists() ? d.data() : null; } catch (e) { if (e && e.code === 'permission-denied') return null; throw e; } },
     async catalog() { const d = await F.getDoc(F.doc(db, 'katalog', 'hamisi')); return d.exists() ? d.data() : { items: [] }; },
     async openCat() { const d = await F.getDoc(F.doc(db, 'katalog_aciq', 'hamisi')); return d.exists() ? d.data() : { items: [] }; }, // hesabsız: qiymətsiz siyahı
+    async ehCat() { const d = await F.getDoc(F.doc(db, 'katalog_aciq', 'ehtiyat')); return d.exists() ? (d.data().items || []) : []; }, // ehtiyat hissələri
     async photos() { try { const d = await F.getDoc(F.doc(db, 'katalog', 'sekiller')); return d.exists() ? (d.data().ids || {}) : {}; } catch (e) { return {}; } },
     async photo(id) { const d = await F.getDoc(F.doc(db, 'katalog', 's_' + id)); return d.exists() ? (d.data().d || '') : ''; },
     // sahib yoxlaması: bazanın qaydası yalnız sahibə icazə verir
@@ -152,6 +154,7 @@ function demoApi() {
         ['BOSCH F 026 400 220', 'Hava filtri', 'BOSCH', 22, 0], ['MANN CUK 2939', 'Salon filtri', 'MANN', 28, 1]];
       return { items: L.map(([n, c, br, p, v], i) => ({ i: 'd' + i, n, c, br, p, v })) };
     },
+    async ehCat() { return window.demoEh || []; },
     async openCat() { return { items: (await this.catalog()).items.map(({ i, n, c, br, v }) => ({ i, n, c, br, v: !!v })) }; },
     async foto(uid, k, d) { window.demoFoto = k ? { k, d } : null; },
     async photos() { return {}; }, ...(window.demoPark ? { parkMap: async () => window.demoPark } : {}),
@@ -231,15 +234,15 @@ const XID = [
   { i: '⚙️', t: 'Sürətlər qutusunun yağının dəyişilməsi', x: 'Qutunun yağı və filtri. Maşınınıza hansı yağın uyğun olduğunu deyirik.', c: 'Sürət qutusu yağı' },
   { i: '🌬️', t: 'Filtrlərin dəyişilməsi', x: 'Hava, salon və yanacaq filtrləri.', c: 'Hava filtri' },
   { i: '❄️', t: 'Antifrizin dəyişilməsi', x: 'Mühərrik yayda qızmasın, qışda donmasın.', c: 'Antifriz' },
-  { i: '🔩', t: 'Ehtiyat hissələrinin satışı', x: 'Yağlar, filtrlər, antifriz və digər məhsullar. Axtardığınızı tapmasanız, bizə yazın.', c: 'Hamısı', w: 'Salam! Maşınıma ehtiyat hissəsi axtarıram: ' },
+  { i: '🔩', t: 'Ehtiyat hissələrinin satışı', x: 'Əyləc, asqı, sükan, stupitsa, kəmər və digər hissələr. Axtardığınızı tapmasanız, zəng edin: 050 999 44 99', c: 'Hamısı', e: 1, w: 'Salam! Maşınıma ehtiyat hissəsi axtarıram: ' },
 ];
 function xidDraw() {
-  $('xid').innerHTML = XID.map((s, i) => `<div class="card xd"><span class="xi" aria-hidden="true">${s.i}</span><div><h3>${s.t}</h3><p>${s.x}</p><div class="xb">${!s.w ? '' : `<a class="wa" href="${waUrl(s.w)}" target="_blank" rel="noopener">WhatsApp</a>`}<button type="button" class="ghost" data-xc="${i}">Məhsullara bax</button></div></div></div>`).join('');
+  $('xid').innerHTML = XID.map((s, i) => `<div class="card xd"><span class="xi" aria-hidden="true">${s.i}</span><div><h3>${s.t}</h3><p>${s.x}</p><div class="xb">${!s.w ? '' : `<a class="wa" href="${waUrl(s.w, 1)}" target="_blank" rel="noopener">WhatsApp</a>`}<button type="button" class="ghost" data-xc="${i}">Məhsullara bax</button></div></div></div>`).join('');
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goT(b.dataset.go); });
 const homeTip = () => { $('hTip').hidden = !!(ME && ME.st !== 'redd' && CARS.length); };
 $('xid').addEventListener('click', e => { const q = s => e.target.closest(s); let b;
-  if ((b = q('[data-xc]'))) { const c = XID[+b.dataset.xc].c; cat = c; N = 40; $('q').value = ''; const had = $('cats').children.length; goT('tShop'); if (had) { [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === c)); drawShop(); } } });
+  if ((b = q('[data-xc]'))) { const c = XID[+b.dataset.xc].c; bolQoy(XID[+b.dataset.xc].e ? 'eh' : 'yag'); cat = c; N = 40; $('q').value = ''; const had = $('cats').children.length; goT('tShop'); if (had) { [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === c)); drawShop(); } } });
 
 /* yağ dəyişmə vaxtının təxmini: əvvəlki gəlişlərə görə gündəlik yürüş (azı 20 gün fərqli iki gəliş), yoxdursa gündə 77 km (köhnə tarixçənin medianı); müştəri indiki yürüşü yazıbsa, ondan */
 const DAY = 864e5, toKm = (v, u) => v == null || v === '' ? null : +v * (u === 'mi' ? 1.609344 : 1);
@@ -484,9 +487,11 @@ $('bQonaq').onclick = qonaq;
 document.addEventListener('click', e => { if (GUEST && e.target.closest('[data-gir]')) qLog(); });
 const GIR = 'Qiymət üçün daxil olun';
 /* kataloq */
+let BL = 'yag', HAM = null; // BL: yag — yağ, filtr və mayelər, eh — ehtiyat hissələri; HAM: hər ikisi
 let CAT = null, cat = 'Hamısı', N = 40, PH = {}, SHOWN = [];
 let catAt = 0; // qiymət və stok: 1 dəqiqədən köhnədirsə yenidən oxunur
-const catLoad = async () => { if (CAT && Date.now() - catAt < 6e4) return; const g = GUEST, [k, ph, ys, fl] = await Promise.all([g ? api.openCat() : api.catalog(), api.photos(), Object.keys(YSL).length ? YSL : fetch('img/ys/l.json').then(r => r.json()).catch(() => ({})), Object.keys(FLT).length ? FLT : fetch('img/f/l.json').then(r => r.json()).catch(() => ({}))]); YSL = ys; FLT = fl; if (g !== GUEST) return catLoad(); CAT = k.items || []; PH = ph; catAt = Date.now(); };
+const bolQoy = v => { if (BL === v) return; BL = v; if (HAM) CAT = HAM[v]; $('cats').innerHTML = ''; $('bolS').querySelectorAll('[data-bl]').forEach(x => x.setAttribute('aria-pressed', x.dataset.bl === v)); $('ehT').hidden = v !== 'eh'; $('q').placeholder = v === 'eh' ? 'Axtar: ad, növ, avtomarka, OEM kodu…' : 'Axtar: ad, marka, özlülük (5W-30)…'; };
+const catLoad = async () => { if (CAT && Date.now() - catAt < 6e4) return; const g = GUEST, [k, eh, ph, ys, fl] = await Promise.all([g ? api.openCat() : api.catalog(), api.ehCat().catch(() => HAM ? HAM.eh : []), api.photos(), Object.keys(YSL).length ? YSL : fetch('img/ys/l.json').then(r => r.json()).catch(() => ({})), Object.keys(FLT).length ? FLT : fetch('img/f/l.json').then(r => r.json()).catch(() => ({}))]); YSL = ys; FLT = fl; if (g !== GUEST) return catLoad(); HAM = { yag: k.items || [], eh: eh.map(p => ({ ...p, e: 1 })) }; CAT = HAM[BL]; PH = ph; catAt = Date.now(); };
 /* maşına uyğun mallar: son servisdə qoyulan mal, stokda olan özü və ya OEM kodu eyni olan əvəzi */
 let UYL = []; const r2u = x => Math.round(x * 10) / 10, SPU = 'spec.json?v=19';
 async function openUy(c) {
@@ -494,7 +499,7 @@ async function openUy(c) {
   $('cBody').innerHTML = head + '<div class="empty">Yüklənir…</div>'; cOpen = c; $('cD').hidden = false; document.body.style.overflow = 'hidden'; $('cX').focus(); history.pushState({ c: 1 }, '');
   try { await catLoad(); } catch (x) { if (cOpen === c) $('cBody').innerHTML = head + '<div class="empty">Məlumat yüklənmədi. İnterneti yoxlayın.</div>'; return; }
   if (!SPEC) try { SPEC = await (await fetch(SPU)).json(); } catch (x) { }
-  if (cOpen !== c) return; const by = new Map(CAT.map(p => [p.i, p])); UYL = [];
+  if (cOpen !== c) return; const by = new Map(HAM.yag.map(p => [p.i, p])); UYL = [];
   const row = (p, w) => `<button type="button" class="pr" data-up="${UYL.push(p) - 1}"><div><div class="n">${esc(p.n).replace(/\d{1,2}W-\d{2}/, x => `<span class="nb">${x}</span>`)}</div>${w || PH[p.i] ? `<small>${[w && '✓ ' + esc(w), PH[p.i] && '📷 şəkil'].filter(Boolean).join(' · ')}</small>` : ''}</div><div class="r"><div class="p">${m(p.p)}</div></div></button>`;
   $('cBody').innerHTML = head + c.uy.map(u => { let L = (u.i || []).map(i => by.get(i)).filter(p => p && p.v), H = L.map(p => row(p)).join(''), n = L.length, tk = '';
     if (u.c === OIL && window.LZUY) { const U = LZUY, vL = v => (v.items || []).filter(x => (x.c || '') === OIL || /^Mühərrik yağı/.test(x.n || '')).reduce((a, x) => { const nm = x.m || x.n, q = String(x.x || ''), k = parseFloat(q.replace(',', '.')) || 0; return a + (/L/.test(q) ? k : (/əd/.test(q) ? k : 1) * U.lit(nm)); }, 0),
@@ -502,7 +507,7 @@ async function openUy(c) {
         vol = [...vSort(c).filter(v => v.t <= u.t).map(vL)].find(x => x >= 2.5) || U.lit(u.m), /* siyahıda yalnız ad; həcm malın pəncərəsində seçilir, tökülən litrə uyğun qab birinci açılır */
         pick = A => { const M = new Map(); for (const x of A) { const p = x[0] || x, k = vKey(p), o = M.get(k); if (!o || (!U.fits(vol, vLit(o[0] || o)) && U.fits(vol, vLit(p)))) M.set(k, x); } return [...M.values()]; }, has = new Set(L.map(p => p.i));
       const old = vSort(c).filter(v => v.t <= u.t).flatMap(v => (v.items || []).filter(x => (x.c || '') === OIL || /^Mühərrik yağı/.test(x.n || '')).map(x => x.m || String(x.n).replace(/^[^:]*:\s*/, ''))),
-        bs = SPEC ? U.known(SPEC.s, [u.m, ...old]) || u.m : u.m, W = SPEC ? CAT.filter(p => p.v && p.c === OIL && !has.has(p.i)).map(p => [p, U.match(SPEC.s, bs, p.n, c.mk)]).filter(x => x[1]) : [], v0 = U.vis(bs), g = v => W.filter(x => U.vis(x[0].n) === v).sort((a, b) => a[0].p - b[0].p).map(x => row(...x)).join('');
+        bs = SPEC ? U.known(SPEC.s, [u.m, ...old]) || u.m : u.m, W = SPEC ? HAM.yag.filter(p => p.v && p.c === OIL && !has.has(p.i)).map(p => [p, U.match(SPEC.s, bs, p.n, c.mk)]).filter(x => x[1]) : [], v0 = U.vis(bs), g = v => W.filter(x => U.vis(x[0].n) === v).sort((a, b) => a[0].p - b[0].p).map(x => row(...x)).join('');
       if (SPEC) for (const x of W.filter(x => U.same(SPEC.s, u.m, x[0].n))) { L.push(x[0]); W.splice(W.indexOf(x), 1); } /* köhnə adla yazılmış həmin yağ */
       L = pick(L); { const K = new Set(L.map(vKey)), Z = pick(W).filter(x => !K.has(vKey(x[0]))); W.length = 0; W.push(...Z); }
       const vs = [v0, ...[...new Set(W.map(x => U.vis(x[0].n)))].filter(v => v !== v0).sort()];
@@ -520,7 +525,8 @@ async function loadShop() {
   $('prods').innerHTML = '<div class="empty">Yüklənir…</div>';
   try { await catLoad(); } catch (x) { $('prods').innerHTML = '<div class="empty">Məlumat yüklənmədi.</div>'; CAT = null; return; }
   const cs = ['Hamısı', ...[...new Set(CAT.map(p => p.c).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'az'))];
-  $('cats').innerHTML = cs.map(c => `<button type="button" data-c="${esc(c)}" class="${c === cat ? 'on' : ''}">${esc(c)}</button>`).join('');
+  if (BL === 'eh') { $('cats').innerHTML = `<select id="ehC" aria-label="Hissənin növü">${cs.map(c => `<option value="${esc(c)}"${c === cat ? ' selected' : ''}>${c === 'Hamısı' ? 'Bütün növlər' : esc(c)}</option>`).join('')}</select>`; }
+  else $('cats').innerHTML = cs.map(c => `<button type="button" data-c="${esc(c)}" class="${c === cat ? 'on' : ''}">${esc(c)}</button>`).join('');
   drawShop();
 }
 /* hər həcm ayrıca kartdır; eyni malın həcmləri yan-yana, böyükdən kiçiyə: 5 L, 4 L, 1 L */
@@ -530,7 +536,7 @@ const vAll = p => [p];
 /* malın yeri birinci tapılan həcminə görədir; eyni həcm iki dəfə yazılıbsa, stokda olanı qalır */
 const vGrp = L => { const M = new Map(); for (const p of L) { const k = vBase(p) ? vKey(p) : 'i|' + p.i, G = M.get(k) || M.set(k, []).get(k), i = vBase(p) ? G.findIndex(x => vLit(x) === vLit(p)) : -1; if (i < 0) G.push(p); else if (!G[i].v && p.v) G[i] = p; } return [...M.values()].flatMap(G => G.sort((a, b) => vLit(b) - vLit(a))); };
 /* şəkilli kartlar. Yağların kiçik şəkilləri img/ys-dədir (l.json: id → ad; ad fərqlidirsə, işlənmir), qalanları bazadan, yalnız ekrana yaxınlaşanda oxunur */
-let KART = true, YSL = {}, FLT = {} /* filtrlər: malın kodu → img/f şəkli (OEM koduna görə, qutusuz) */, kIO = null; try { KART = localStorage.getItem('lzGor') !== 's'; } catch (e) { }
+let KART0 = true, YSL = {}, FLT = {} /* filtrlər: malın kodu → img/f şəkli (OEM koduna görə, qutusuz) */, kIO = null; try { KART0 = localStorage.getItem('lzGor') !== 's'; } catch (e) { }
 const nmU = x => String(x || '').replace(/\s+/g, ' ').trim().toUpperCase(), nmS = x => nmU(x).split(' ').sort().join(' '), /* sözlərin sırası dəyişibsə də eyni maldır */ ysP = p => YSL[p.i] && nmS(YSL[p.i]) === nmS(p.n) ? 'img/ys/' + p.i + '.webp' : FLT[p.i] ? 'img/f/' + FLT[p.i] + '.webp' : '';
 /* öz şəkli olmayan mal: kateqoriyanın ümumi şəkli (markasız), üstündə "Təxmini şəkil" */
 const KSV = {
@@ -551,27 +557,31 @@ function kartDraw() {
   const W = $('prods').querySelectorAll('[data-ph]'); if (!window.IntersectionObserver) { W.forEach(alt); return; }
   kIO = new IntersectionObserver(E => E.forEach(x => { if (x.isIntersecting) { kIO.unobserve(x.target); get(x.target); } }), { rootMargin: '200px' }); W.forEach(x => kIO.observe(x));
 }
-const gorSet = k => { KART = k; try { localStorage.setItem('lzGor', k ? 'k' : 's'); } catch (e) { } if (CAT) drawShop(); };
+const gorSet = k => { KART0 = k; try { localStorage.setItem('lzGor', k ? 'k' : 's'); } catch (e) { } if (CAT) drawShop(); };
+$('bolS').addEventListener('click', e => { const b = e.target.closest('[data-bl]'); if (!b || b.dataset.bl === BL) return; bolQoy(b.dataset.bl); cat = 'Hamısı'; catT = false; N = 40; $('q').value = ''; loadShop(); });
 $('vK').onclick = () => gorSet(true); $('vS').onclick = () => gorSet(false);
 /* mallar bölməsini istənilən kateqoriya ilə açır (bannerlər) */
-const katGo = c => { cat = c; catT = true; N = 40; $('q').value = ''; const had = $('cats').children.length; goT('tShop'); if (had) { [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === c)); drawShop(); } };
+const katGo = c => { bolQoy('yag'); cat = c; catT = true; N = 40; $('q').value = ''; const had = $('cats').children.length; goT('tShop'); if (had) { [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === c)); drawShop(); } };
 document.addEventListener('click', e => { const b = e.target.closest('[data-kat]'); if (b) katGo(b.dataset.kat); });
 function drawShop() {
   const q = $('q').value; if (q.trim() && cat !== 'Hamısı' && !catT) { cat = 'Hamısı'; [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === cat)); $('cats').scrollLeft = 0; }
-  const base = CAT.filter(p => cat === 'Hamısı' || p.c === cat), L = vGrp(q.trim() ? search(q, base) : [...base].sort(lCmp));
+  if ($('ehC')) $('ehC').value = cat;
+  const base = CAT.filter(p => cat === 'Hamısı' || p.c === cat), L = (BL === 'eh' ? x => x : vGrp)(q.trim() ? search(q, base) : [...base].sort(lCmp));
   SHOWN = L.slice(0, N);
+  const KART = KART0 && BL !== 'eh'; $('sgv').hidden = BL === 'eh'; /* hissələrin şəkli yoxdur: həmişə siyahı */
   $('prods').className = KART ? 'pgr' : ''; $('vK').setAttribute('aria-pressed', KART); $('vS').setAttribute('aria-pressed', !KART);
   if (KART) { kartDraw(); $('more').hidden = L.length <= N; return; }
-  $('prods').innerHTML = SHOWN.map((p, i) => (p.c === OIL && p.br && (!i || SHOWN[i - 1].br !== p.br || SHOWN[i - 1].c !== p.c) ? `<h3 class="brh">${esc(p.br)}</h3>` : '') + `<button type="button" class="pr" data-p="${i}"><div><div class="n">${esc(p.n).replace(/\d{1,2}W-\d{2}/, x => `<span class="nb">${x}</span>`)}</div><small>${esc(p.c || '')}${vAll(p).some(x => PH[x.i]) ? ' · 📷 şəkil' : ''}</small></div><div class="r">${GUEST ? `<div class="qg" data-gir>${GIR}</div>` : `<div class="p">${m(p.p)}</div>`}${p.v ? '' : '<span class="yx">Stokda yoxdur</span>'}</div></button>`).join('') || '<div class="empty">Heç nə tapılmadı</div>';
+  $('prods').innerHTML = SHOWN.map((p, i) => (p.c === OIL && p.br && (!i || SHOWN[i - 1].br !== p.br || SHOWN[i - 1].c !== p.c) ? `<h3 class="brh">${esc(p.br)}</h3>` : '') + `<button type="button" class="pr" data-p="${i}"><div><div class="n">${esc(p.n).replace(/\d{1,2}W-\d{2}/, x => `<span class="nb">${x}</span>`)}</div><small>${esc([p.c, p.e && p.m].filter(Boolean).join(' · '))}${vAll(p).some(x => PH[x.i]) ? ' · 📷 şəkil' : ''}</small></div><div class="r">${GUEST ? `<div class="qg" data-gir>${GIR}</div>` : `<div class="p">${p.p > 0 ? m(p.p) : ''}</div>`}${p.v ? '' : '<span class="yx">Stokda yoxdur</span>'}</div></button>`).join('') || `<div class="empty">${BL !== 'eh' ? 'Heç nə tapılmadı' : HAM.eh.length ? 'Siyahıda tapılmadı. Zəng edin, baxıb deyək.' : 'Siyahı hazırlanır. Zəng edin, baxıb deyək.'}</div>`;
   $('more').hidden = L.length <= N;
 }
 let qT = 0, catT = false; // yazılanda bütün bölmələrdə axtarır; yazıdan sonra bölmə seçilsə, həmin bölmədə
 $('q').addEventListener('input', () => { N = 40; catT = false; clearTimeout(qT); qT = setTimeout(drawShop, 120); });
 $('cats').addEventListener('click', e => { const b = e.target.closest('[data-c]'); if (!b) return; cat = b.dataset.c; catT = true; N = 40; [...$('cats').children].forEach(x => x.classList.toggle('on', x === b)); drawShop(); });
+$('cats').addEventListener('change', e => { if (e.target.id !== 'ehC') return; cat = e.target.value; catT = true; N = 40; drawShop(); });
 $('more').onclick = () => { N += 40; drawShop(); };
 
 /* məhsulun pəncərəsi: şəkil, ad, satış qiyməti */
-const waUrl = t => 'https://wa.me/' + WA + (t ? '?text=' + encodeURIComponent(t) : '');
+const waUrl = (t, e) => 'https://wa.me/' + (e ? EHN : WA) + (t ? '?text=' + encodeURIComponent(t) : '');
 xidDraw();
 const PIC = {}; let pOpen = null;
 /* məhsul haqqında: spec.json — b: brendin ölkəsi, s: ad başlanğıcına görə rəsmi məlumat (istehsalçının saytından) */
@@ -591,11 +601,11 @@ async function specDraw(p) {
 }
 let pL = [];
 /* həcmi seç: şəkil lentində sağa-sola çəkmək və ya düymə ilə */
-function pSet(i) { const p = pL[i]; if (!p) return; pOpen = p; $('pWa').href = waUrl('Salam! Bu məhsul haqqında soruşmaq istəyirəm: ' + p.n + (GUEST ? '' : ' (' + m(p.p) + ')')); if (GUEST) $('pPrice').innerHTML = `<button type="button" class="qg" data-gir>${GIR}</button>`; else $('pPrice').textContent = m(p.p); $('pSt').textContent = p.v ? 'Stokda var' : 'Stokda yoxdur'; $('pSt').className = 'st pst ' + (p.v ? 'ok' : 'no');
+function pSet(i) { const p = pL[i]; if (!p) return; pOpen = p; $('pWa').href = waUrl('Salam! Bu məhsul haqqında soruşmaq istəyirəm: ' + p.n + (p.e && p.c ? ', ' + p.c : '') + (GUEST || !(p.p > 0) ? '' : ' (' + m(p.p) + ')'), p.e); $('pZg').hidden = !p.e; if (GUEST) $('pPrice').innerHTML = `<button type="button" class="qg" data-gir>${GIR}</button>`; else $('pPrice').textContent = p.p > 0 ? m(p.p) : 'Qiyməti soruşun'; $('pSt').textContent = p.v ? 'Stokda var' : 'Stokda yoxdur'; $('pSt').className = 'st pst ' + (p.v ? 'ok' : 'no');
   [...$('pVol').children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); }); }
 const pGo = (i, fast) => { const b = $('pPic'); b.scrollTo({ left: i * b.clientWidth, behavior: fast ? 'instant' : 'smooth' }); pSet(i); };
 function openP(p) {
-  const L = pL = vAll(p), i0 = Math.max(0, L.findIndex(x => x.i === p.i || (vBase(p) && vLit(x) === vLit(p)))), b = $('pPic'), has = x => x.i && (PH[x.i] || ysP(x)), any = true, own = L.some(has), g = L.length > 1;
+  const L = pL = vAll(p), i0 = Math.max(0, L.findIndex(x => x.i === p.i || (vBase(p) && vLit(x) === vLit(p)))), b = $('pPic'), has = x => x.i && (PH[x.i] || ysP(x)), any = !p.e, own = L.some(has), g = L.length > 1;
   $('pName').textContent = p.n; $('pVol').innerHTML = ''; $('pVol').hidden = true;
   $('pD').hidden = false; document.body.style.overflow = 'hidden'; $('pX').focus(); history.pushState({ p: 1 }, '');
   b.hidden = !any; b.classList.toggle('car', g); $('pD').classList.toggle('nop', !any); // heç birinin şəkli yoxdursa, şəkil yeri görünmür
@@ -618,7 +628,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') { if (kNow) 
 async function loadInfo() {
   let s = {}; try { s = await api.shop(); } catch (x) { }
   const tel = String(s.tel || '').replace(/[^\d+]/g, '');
-  $('shop').innerHTML = `<p><b>${esc(s.ad || 'Lubezone')}</b></p>${s.unvan ? `<p>📍 ${esc(s.unvan)}</p>` : ''}${s.saat ? `<p>🕘 ${esc(s.saat)}</p>` : ''}${tel ? `<p>📞 <a href="tel:${esc(tel)}">${esc(s.tel)}</a></p>` : ''}<p><svg class="wai" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> <a href="${waUrl('Salam!')}" target="_blank" rel="noopener">WhatsApp-a yaz</a></p>${s.xerite ? `<p><svg class="wai" viewBox="-55 0 367 367" aria-hidden="true"><path fill="#34a853" d="M70.585 271.865a371 371 0 0 1 28.911 42.642c7.374 13.982 10.448 23.463 15.837 40.31c3.305 9.308 6.292 12.086 12.714 12.086c6.998 0 10.173-4.726 12.626-12.035c5.094-15.91 9.091-28.052 15.397-39.525c12.374-22.15 27.75-41.833 42.858-60.75c4.09-5.354 30.534-36.545 42.439-61.156c0 0 14.632-27.035 14.632-64.792c0-35.318-14.43-59.813-14.43-59.813l-41.545 11.126l-25.23 66.451l-6.242 9.163l-1.248 1.66l-1.66 2.078l-2.914 3.319l-4.164 4.163l-22.467 18.304l-56.17 32.432z"/><path fill="#fbbc04" d="M12.612 188.892c13.709 31.313 40.145 58.839 58.031 82.995l95.001-112.534s-13.384 17.504-37.662 17.504c-27.043 0-48.89-21.595-48.89-48.825c0-18.673 11.234-31.501 11.234-31.501l-64.489 17.28z"/><path fill="#4285f4" d="M166.705 5.787c31.552 10.173 58.558 31.53 74.893 63.023l-75.925 90.478s11.234-13.06 11.234-31.617c0-27.864-23.463-48.68-48.81-48.68c-23.969 0-37.735 17.475-37.735 17.475v-57z"/><path fill="#1a73e8" d="M30.015 45.765C48.86 23.218 82.02 0 127.736 0c22.18 0 38.89 5.823 38.89 5.823L90.29 96.516H36.205z"/><path fill="#ea4335" d="M12.612 188.892S0 164.194 0 128.414c0-33.817 13.146-63.377 30.015-82.649l60.318 50.759z"/></svg> <a href="${esc(s.xerite)}">Xəritədə aç</a></p>` : ''}`;
+  $('shop').innerHTML = `<p><b>${esc(s.ad || 'Lubezone')}</b></p>${s.unvan ? `<p>📍 ${esc(s.unvan)}</p>` : ''}${s.saat ? `<p>🕘 ${esc(s.saat)}</p>` : ''}${tel ? `<h3 class="elh">Yağlar və yağ dəyişmə</h3><p>📞 <a href="tel:${esc(tel)}">${esc(s.tel)}</a></p>` : ''}<p><svg class="wai" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> <a href="${waUrl('Salam!')}" target="_blank" rel="noopener">WhatsApp-a yaz</a></p><h3 class="elh">Ehtiyat hissələri</h3><p>📞 <a href="tel:+${EHN}">${EHT}</a></p><p><svg class="wai" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg> <a href="${waUrl('Salam!', 1)}" target="_blank" rel="noopener">WhatsApp-a yaz</a></p>${s.xerite ? '<hr class="elr">' : ''}${s.xerite ? `<p><svg class="wai" viewBox="-55 0 367 367" aria-hidden="true"><path fill="#34a853" d="M70.585 271.865a371 371 0 0 1 28.911 42.642c7.374 13.982 10.448 23.463 15.837 40.31c3.305 9.308 6.292 12.086 12.714 12.086c6.998 0 10.173-4.726 12.626-12.035c5.094-15.91 9.091-28.052 15.397-39.525c12.374-22.15 27.75-41.833 42.858-60.75c4.09-5.354 30.534-36.545 42.439-61.156c0 0 14.632-27.035 14.632-64.792c0-35.318-14.43-59.813-14.43-59.813l-41.545 11.126l-25.23 66.451l-6.242 9.163l-1.248 1.66l-1.66 2.078l-2.914 3.319l-4.164 4.163l-22.467 18.304l-56.17 32.432z"/><path fill="#fbbc04" d="M12.612 188.892c13.709 31.313 40.145 58.839 58.031 82.995l95.001-112.534s-13.384 17.504-37.662 17.504c-27.043 0-48.89-21.595-48.89-48.825c0-18.673 11.234-31.501 11.234-31.501l-64.489 17.28z"/><path fill="#4285f4" d="M166.705 5.787c31.552 10.173 58.558 31.53 74.893 63.023l-75.925 90.478s11.234-13.06 11.234-31.617c0-27.864-23.463-48.68-48.81-48.68c-23.969 0-37.735 17.475-37.735 17.475v-57z"/><path fill="#1a73e8" d="M30.015 45.765C48.86 23.218 82.02 0 127.736 0c22.18 0 38.89 5.823 38.89 5.823L90.29 96.516H36.205z"/><path fill="#ea4335" d="M12.612 188.892S0 164.194 0 128.414c0-33.817 13.146-63.377 30.015-82.649l60.318 50.759z"/></svg> <a href="${esc(s.xerite)}">Xəritədə aç</a></p>` : ''}`;
 }
 
 /* ---------- başla ---------- */
