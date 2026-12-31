@@ -601,7 +601,7 @@ async function specDraw(p) {
 }
 let pL = [];
 /* həcmi seç: şəkil lentində sağa-sola çəkmək və ya düymə ilə */
-function pSet(i) { const p = pL[i]; if (!p) return; pOpen = p; $('pWa').href = waUrl('Salam! Bu məhsul haqqında soruşmaq istəyirəm: ' + p.n + (GUEST || !(p.p > 0) ? '' : ' (' + m(p.p) + ')'), p.e); $('pZg').hidden = !p.e; if (GUEST) $('pPrice').innerHTML = `<button type="button" class="qg" data-gir>${GIR}</button>`; else $('pPrice').textContent = p.p > 0 ? m(p.p) : 'Qiyməti soruşun'; $('pSt').textContent = p.v ? 'Stokda var' : 'Stokda yoxdur'; $('pSt').className = 'st pst ' + (p.v ? 'ok' : 'no');
+function pSet(i) { const p = pL[i]; if (!p) return; pOpen = p; $('pWa').href = waUrl('Salam! Bu məhsul haqqında soruşmaq istəyirəm: ' + p.n + (GUEST || !(p.p > 0) ? '' : ' (' + m(p.p) + ')'), p.e); $('pZg').hidden = !p.e; if (GUEST) $('pPrice').innerHTML = `<button type="button" class="qg" data-gir>${GIR}</button>`; else $('pPrice').textContent = p.p > 0 ? m(p.p) : 'Qiyməti soruşun'; $('pSt').hidden = true; /* var/yoxdur yalnız siyahıdakı kartda yazılır */
   [...$('pVol').children].forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-pressed', k === i); }); }
 const pGo = (i, fast) => { const b = $('pPic'); b.scrollTo({ left: i * b.clientWidth, behavior: fast ? 'instant' : 'smooth' }); pSet(i); };
 function openP(p) {
