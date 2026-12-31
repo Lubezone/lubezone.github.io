@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <script>document.documentElement.className="boot"</script><style>.boot,.boot body{background:#00463c!important}.boot header,.boot main{visibility:hidden}</style>
 <script>/* iki bölmə: 'yd' = Yağ dəyişmə (əsas baza), 'eh' = Ehtiyat hissələri (ayrıca baza: eh_*). BOLME=false edilsə, seçim yox olur, proqram əvvəlki kimi işləyir; eh_* məlumatı bazada qalır */
-const BOLME=true,BARKOD=true,QAIME=true,CAP=true,ETIKET=false;/* ETIKET=true: məhsul kartında mal etiketi düyməsi; CAP=false: printer (cap/cap.js) söndürülür; QAIME=false: qaimə oxuma (qaime/) söndürülür; BARKOD=false: barkod skaneri (bar/bar.js) söndürülür */window.lzBol='';try{window.lzBol=BOLME?sessionStorage.getItem('lzBol')||'':'yd'}catch(e){}if(BOLME&&!window.lzBol&&/^#(yazilma|musteri)$/.test(location.hash))window.lzBol='yd';window.EH=window.lzBol==='eh';if(window.EH)document.documentElement.classList.add('eh');if(!BOLME)document.documentElement.classList.add('nobl')</script><script src="fb.js?v=77"></script>
+const BOLME=true,BARKOD=true,QAIME=true,CAP=true,ETIKET=false;/* ETIKET=true: məhsul kartında mal etiketi düyməsi; CAP=false: printer (cap/cap.js) söndürülür; QAIME=false: qaimə oxuma (qaime/) söndürülür; BARKOD=false: barkod skaneri (bar/bar.js) söndürülür */window.lzBol='';try{window.lzBol=BOLME?sessionStorage.getItem('lzBol')||'':'yd'}catch(e){}if(BOLME&&!window.lzBol&&/^#(yazilma|musteri)$/.test(location.hash))window.lzBol='yd';window.EH=window.lzBol==='eh';if(window.EH)document.documentElement.classList.add('eh');if(!BOLME)document.documentElement.classList.add('nobl')</script><script src="fb.js?v=79"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lubezone satış proqramı</title>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/inter-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -123,7 +123,7 @@ td.num,th.num{text-align:end}
 .psr{margin:18px 0 14px}.psr label{font:700 18px "Inter Tight",sans-serif;display:block;margin-bottom:6px}.psr input{font-size:20px;min-height:56px;padding:0 16px}.psrow{display:flex;gap:10px;flex-wrap:wrap}.psrow input{flex:1 1 320px;min-width:0}.psrow select{flex:0 1 300px;min-height:56px;font-size:17px;padding:0 12px;cursor:pointer}.pqn{margin-top:6px;color:var(--mut);font-size:15px}.pqn b{color:var(--ink)}
 .menu .ver{display:block;padding:8px 14px;color:var(--mut);font-size:12px;border-top:1px solid var(--line)}
 .pcats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.pcats button{min-height:36px;padding:0 12px;font-size:14px;border-radius:999px}.pcats button small{color:var(--mut);margin-inline-start:4px}.pcats button.on{background:var(--g);color:#fff;border-color:var(--g)}.pcats button.on small{color:#cfe}.pcats button.emp{opacity:.6}
-.padd summary{cursor:pointer;font-weight:700;font-size:17px;min-height:32px;display:flex;align-items:center}.padd[open] summary{margin-bottom:12px}
+#pAdd{position:relative}#pAdd>button#pAddX{position:absolute!important;top:5px;right:8px;width:30px!important;height:30px!important;min-height:0!important;min-width:0!important;padding:0!important;margin:0!important;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;border-radius:8px}#pAdd:not([open])>button#pAddX{display:none}#pAdd[open]>summary{padding-right:40px}.padd summary{cursor:pointer;font-weight:700;font-size:17px;min-height:32px;display:flex;align-items:center}.padd[open] summary{margin-bottom:12px}
 .adl i{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.adl button{min-height:32px;padding:0 10px;font-size:14px}
 .fadj{grid-column:1/-1;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px 12px;margin:0}.fadj legend{font-weight:700;padding:0 6px}.fadj b{display:block;font-size:24px}.fadj label{margin:0}
 .vsv{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}.vsv button{flex:1 1 260px;min-height:60px;font-size:20px}.vsv small{display:block;font-size:13px;font-weight:400;margin-top:2px}
@@ -717,7 +717,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 31.12.2026 · 470 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 31.12.2026 · 472 · Firebase</small></div></div></div></div>
 </div><div id="ntOut" class="ntout" role="alert" hidden></div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -1003,7 +1003,7 @@ main input,main select{min-height:36px;font-size:15px}main button{min-height:36p
 
   <section id="v-prod" hidden>
     <div class="psr"><label for="pq">Məhsul axtar</label><div class="psrow"><input id="pq" type="search" placeholder=" " autocomplete="off"><select id="pCats" aria-label="Kateqoriyalar"></select></div><div id="pqN" class="pqn" aria-live="polite"></div></div>
-    <details class="card padd" id="pAdd"><summary>+ Yeni məhsul əlavə et</summary>
+    <details class="card padd" id="pAdd"><summary>+ Yeni məhsul əlavə et</summary><button type="button" id="pAddX" aria-label="Bağla" title="Bağla">✕</button>
     <div class="anadd" id="anAddB" hidden></div>
     <form class="sg" id="pf">
       <div class="oxw" style="grid-column:1/-1"><span class="oxl">Oxşar mal — adını və ya kodunu yazın: OEM, kateqoriya, avtomarka özü yazılır</span><input class="oxq" data-tg="fo" type="search" placeholder=" " autocomplete="off"><div class="rdd oxd" hidden></div><small class="oxs"></small></div>
@@ -1304,7 +1304,7 @@ const codes=p=>{const a=String(p.oem||'').split(/[,;\n]+/).map(nc).filter(Boolea
 const oemOf=p=>String(p.oem||'').split(/[,;\n]+/).map(x=>x.trim()).filter(Boolean);
 let AX=null,PLK=null;const axIdx=()=>{if(AX&&AX.P===P)return AX;const ix=new Map(),ord=new Map();let n=0;for(const i in P){ord.set(i,n++);for(const x of new Set(codes(P[i]))){let a=ix.get(x);if(!a)ix.set(x,a=[]);a.push(i)}}AX={P,ix,ord};setTimeout(()=>{AX=null},0);return AX};
 const ctK=p=>String(p.c||'').trim().toLowerCase(),mnOf=p=>p.mn!=null&&p.mn!==''?+p.mn||0:1,lowS=(p,q)=>EH?q<=0||q<mnOf(p):q<=5; /* EH: hər malın öz minimum qalığı */
-const analogs=id=>{const p=P[id];if(!p)return[];const c=new Set(codes(p));if(!c.size)return[];const {ix,ord}=axIdx(),r=new Set();c.forEach(x=>(ix.get(x)||[]).forEach(i=>{if(i!==id&&P[i]&&(!EH||ctK(P[i])===ctK(p)))r.add(i)}));return [...r].sort((a,b)=>ord.get(a)-ord.get(b)).map(i=>[i,P[i]])};
+const analogs=id=>{const p=P[id];if(!p)return[];const c=new Set(codes(p));if(!c.size)return[];const {ix,ord}=axIdx(),r=new Set();c.forEach(x=>(ix.get(x)||[]).forEach(i=>{if(i!==id&&P[i])r.add(i)}));return [...r].sort((a,b)=>ord.get(a)-ord.get(b)).map(i=>[i,P[i]])};
 const pn=p=>(p.br&&!p.n.toLowerCase().includes(p.br.toLowerCase())?p.br+' ':'')+p.n;
 const pmatch=(p,q)=>{if(!q)return true;if(sN(p.n+' '+(p.br||'')+' '+(p.c||'')+' '+(p.am||'')).includes(sN(q).trim())||(p.b||'')===q)return true;const qn=nc(q);return qn.length>=2&&codes(p).some(x=>x.includes(qn))};
 const sN=x=>String(x||'').toLowerCase().replace(/[әǝ]/g,'ə').replace(/ү/g,'u').replace(/ө/g,'o').replace(/һ/g,'h').replace(/ҹ/g,'c').replace(/ҝ/g,'g').replace(/i̇/g,'i').replace(/[ıİ]/g,'i').replace(/ə/g,'e').replace(/ü/g,'u').replace(/ö/g,'o').replace(/ğ/g,'g').replace(/ş/g,'s').replace(/ç/g,'c').replace(/[^\p{L}\p{N}\s]/gu,' ').replace(/\s+/g,' ');
@@ -1333,7 +1333,7 @@ function pMat(q){const ql=pLo(q).replace(/^\s+/,'');if(!ql.trim())return null;
   const fb=!dq&&qn.length>=4&&/\d/.test(qn)?p=>nc(p.n).includes(qn)||codes(p).some(x=>x===qn)||String(p.b||'').split(/[\s,;]+/).some(x=>nc(x)===qn):null;f.fb=fb;return f}
 /* tarixçədəki sətir (satış/qəbul): məhsul bazada varsa onun məlumatı ilə, yoxsa sətirdəki adla */
 const pMatI=(f,i)=>{if(!f)return false;const p=(i.id&&P[i.id])||{n:i.n};return f(p)||(!!f.fb&&f.fb(p))};
-function pLS(q,all){/* rəf nömrəsi: "rəf 22", "22/1" və ya 1–2 rəqəm */if(EH){const t=String(q).trim(),v=rfN(t).toLowerCase();if(v&&(/r[əe]f/i.test(t)||/^\d{1,3}\/\w+$/.test(v)||/^\d{1,2}$/.test(t))){const R=all.filter(([,p])=>p.rf&&(p.rf.toLowerCase()===v||p.rf.toLowerCase().startsWith(v+'/')));if(R.length||/r[əe]f/i.test(t))return R}}const ql=pLo(q).replace(/^\s+/,'');if(!ql.trim())return all;
+function pLS(q,all){/* rəf nömrəsi: "rəf 22" və ya "22/1" */if(EH){const t=String(q).trim(),v=rfN(t).toLowerCase();if(v&&(/r[əe]f/i.test(t)||/^\d{1,3}\/\w+$/.test(v))){const R=all.filter(([,p])=>p.rf&&(p.rf.toLowerCase()===v||p.rf.toLowerCase().startsWith(v+'/')));if(R.length||/r[əe]f/i.test(t))return R}}const ql=pLo(q).replace(/^\s+/,'');if(!ql.trim())return all;
   const f=pMat(q);
   const r=all.filter(([,p])=>f(p));
   if(!r.length){const qn=nc(q);if(qn.length>=4&&/\d/.test(qn))all.forEach(e=>{const p=e[1];if(nc(p.n).includes(qn)||codes(p).some(x=>x===qn)||nc(p.b)===qn)r.push(e)})}
@@ -1495,7 +1495,7 @@ function pLists(){if(PLK===P)return;PLK=P;
 let pN=100;
 /* axtarış yazılanda kateqoriya, "+ Yeni məhsul", izahlar gizlənir: nəticələr xananın düz altından başlayır (tapılmayanda qayıdır) */
 let pSqN=0;function pSq(){const on=(!!$('pq').value.trim()&&pSqN>0)||!!pAn;$('v-prod').classList.toggle('sq',on);$('v-prod').classList.toggle('an',!!pAn);$('pAdd').hidden=on&&!$('pAdd').open}
-$('pAdd').addEventListener('toggle',pSq);
+$('pAdd').addEventListener('toggle',pSq);$('pAddX').addEventListener('click',()=>{if(editId)resetForm();$('pAdd').open=false;pSq()});
 function prodUI(){
   const st={};const g=id=>st[id]=st[id]||{recv:0,sold:0,sups:{},last:0};
   Object.values(X.purchases).forEach(pu=>pu.items.forEach(i=>{if(!i.id)return;const o=g(i.id);o.recv+=(pu.ret?-1:1)*iq(i);const nm=(X.suppliers[pu.sup]||{}).n||pu.supN||'';if(nm)o.sups[nm]=Math.max(o.sups[nm]||0,pu.t);o.last=Math.max(o.last,pu.t)}));
