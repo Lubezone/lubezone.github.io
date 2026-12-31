@@ -209,7 +209,7 @@ document.querySelector('.bar').addEventListener('click', e => {
 });
 /* telefonun geriyə düyməsi (tətbiqdə): açıq pəncərə → əvvəlki bölmə → ana səhifə → (sahibdə) seçim pəncərəsi. false = tətbiq arxa plana keçir */
 const tabY = []; let tabN = false;
-let geriT = 0; const geriX = () => { if (Date.now() - geriT < 2500) return false; geriT = Date.now(); let d = $('geriM'); if (!d) { d = document.createElement('div'); d.id = 'geriM'; d.setAttribute('role', 'status'); d.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#10201c;color:#fff;border:1px solid #f4b400;padding:12px 18px;border-radius:12px;font-size:16px;z-index:999;white-space:nowrap'; d.textContent = 'Çıxmaq üçün bir də geriyə basın'; document.body.append(d); } d.hidden = false; clearTimeout(geriX.h); geriX.h = setTimeout(() => d.hidden = true, 2200); return true; };
+let evC = false; /* geriyə iki dəfə basıb çıxıb */ let geriT = 0; const geriX = () => { if (Date.now() - geriT < 2500) { evC = true; return false; } geriT = Date.now(); let d = $('geriM'); if (!d) { d = document.createElement('div'); d.id = 'geriM'; d.setAttribute('role', 'status'); d.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#10201c;color:#fff;border:1px solid #f4b400;padding:12px 18px;border-radius:12px;font-size:16px;z-index:999;white-space:nowrap'; d.textContent = 'Çıxmaq üçün bir də geriyə basın'; document.body.append(d); } d.hidden = false; clearTimeout(geriX.h); geriX.h = setTimeout(() => d.hidden = true, 2200); return true; };
 window.lzGeri = () => {
   if (!$('kil').hidden) return geriX();
   if (avK || avB || kNow || pOpen || cOpen || mOpen) { history.back(); return true; }
@@ -481,13 +481,14 @@ let GUEST = false;
 const qReset = () => { CAT = null; catAt = 0; SHOWN = []; $('cats').innerHTML = $('prods').innerHTML = ''; $('more').hidden = true; KMP = []; $('pPrice').textContent = $('kT').textContent = $('kX').textContent = $('cBody').innerHTML = ''; $('pWa').removeAttribute('href'); }; // qiymətli siyahı qonağa, qiymətsiz siyahı müştəriyə keçməsin
 const qUi = g => { GUEST = g; ssS('lzQonaq', g ? '1' : null); $('bGir').hidden = !g; $('bMenu').hidden = g; qReset(); };
 function qonaq() { qUi(true); $('bSale').hidden = $('mKmp').hidden = $('bKmp').hidden = true; $('fReq').hidden = $('fPl').hidden = $('wait').hidden = $('rem').hidden = true; $('who').textContent = 'Xoş gəldiniz'; $('bAv').textContent = '👤';
-  $('cars').innerHTML = '<div class="card"><p style="margin:0">Servis tarixçəniz və servisə yazılmaq üçün daxil olun.</p><button type="button" class="pri" data-gir>Daxil ol</button></div>'; homeTip(); show('vMain'); if (!$('tShop').hidden) loadShop(); }
+  $('cars').innerHTML = '<div class="card"><p style="margin:0">Servis tarixçəniz və servisə yazılmaq üçün daxil olun.</p><button type="button" class="pri" data-gir>Daxil ol</button></div>'; homeTip(); show('vMain'); if (reT) { goT(reT); reT = ''; } else if (!$('tShop').hidden) loadShop(); }
 const qLog = () => { if (pOpen) closeP(); qUi(false); show('vLogin'); window.scrollTo({ top: 0 }); };
 $('bQonaq').onclick = qonaq;
 document.addEventListener('click', e => { if (GUEST && e.target.closest('[data-gir]')) qLog(); });
 const GIR = 'Qiymət üçün daxil olun';
 /* kataloq */
 let BL = 'yag', HAM = null; // BL: yag — yağ, filtr və mayelər, eh — ehtiyat hissələri; HAM: hər ikisi
+let reY = 0; // yenilənmədən sonra siyahının qaldığı yer
 let CAT = null, cat = 'Hamısı', N = 40, PH = {}, SHOWN = [];
 let catAt = 0; // qiymət və stok: 1 dəqiqədən köhnədirsə yenidən oxunur
 const bolQoy = v => { if (BL === v) return; BL = v; if (HAM) CAT = HAM[v]; $('cats').innerHTML = ''; $('bolS').querySelectorAll('[data-bl]').forEach(x => x.setAttribute('aria-pressed', x.dataset.bl === v)); $('ehT').hidden = v !== 'eh'; $('q').placeholder = v === 'eh' ? 'Axtar: ad, növ, avtomarka, OEM kodu…' : 'Axtar: ad, marka, özlülük (5W-30)…'; };
@@ -527,7 +528,7 @@ async function loadShop() {
   const cs = ['Hamısı', ...[...new Set(CAT.map(p => p.c).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'az'))];
   if (BL === 'eh') { $('cats').innerHTML = `<select id="ehC" aria-label="Hissənin növü">${cs.map(c => `<option value="${esc(c)}"${c === cat ? ' selected' : ''}>${c === 'Hamısı' ? 'Bütün növlər' : esc(c)}</option>`).join('')}</select>`; }
   else $('cats').innerHTML = cs.map(c => `<button type="button" data-c="${esc(c)}" class="${c === cat ? 'on' : ''}">${esc(c)}</button>`).join('');
-  drawShop();
+  drawShop(); if (reY) { const y = reY; reY = 0; requestAnimationFrame(() => { $('cats').querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'center' }); scrollTo(0, y); }); }
 }
 /* hər həcm ayrıca kartdır; eyni malın həcmləri yan-yana, böyükdən kiçiyə: 5 L, 4 L, 1 L */
 const vRe = /\s*\(?(\d+(?:[.,]\d+)?)\s*(ML|LT|L|KQ)\b\)?/i, vBase = p => vRe.test(p.n) && !/filtri?$/i.test(p.c || '') ? String(p.n).replace(new RegExp(vRe, 'gi'), ' ').replace(/\s+/g, ' ').trim() : '',
@@ -826,17 +827,14 @@ async function verChk() {
   const go = async () => {
     const idle = document.hidden || !$('vMain').contains(document.activeElement) || Date.now() - inT > 2e4; // axtarış yerində qalan kursor yenilənməni saxlamasın
     if (mOpen || cOpen || pOpen || kNow || !$('kil').hidden || (!idle && /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || ''))) { setTimeout(go, 3000); return; }
-    try { sessionStorage.setItem('lzVer', String(n)); await fetch(location.href, { cache: 'reload' }); } catch (e) { return; } ssS('lzRe', JSON.stringify([document.querySelector('.bar .on')?.dataset.t, $('q').value])); location.reload();
+    try { sessionStorage.setItem('lzVer', String(n)); await fetch(location.href, { cache: 'reload' }); } catch (e) { return; } ssS('lzRe', JSON.stringify([document.querySelector('.bar .on')?.dataset.t, $('q').value, BL, cat, catT, N, scrollY])); location.reload();
   }; go();
 }
-{ let a = null; try { a = JSON.parse(ssG('lzRe') || 'null'); } catch (e) { } ssS('lzRe', null); if (a && a[1]) $('q').value = a[1]; } setTimeout(verChk, 300);
-/* tətbiqdən çıxıb qayıdanda ana səhifədən başlayır: açıq pəncərələr bağlanır, axtarış təmizlənir.
-   Toxunulmur: 3 saniyədən qısa çıxış, giriş ekranı, şəkil seçimi, barmaq izi, tətbiqin özündən WhatsApp/zəng/xəritəyə keçib 5 dəqiqəyə qayıtmaq */
-let evT = 0, evX = 0; document.addEventListener('click', e => { if (e.target.closest?.('#avF,a[target=_blank],a[href^="tel:"],a[href*="maps"]')) evX = Date.now(); }, true);
+{ let a = null; try { a = JSON.parse(ssG('lzRe') || 'null'); } catch (e) { } ssS('lzRe', null); if (a) { if (a[2]) { bolQoy(a[2]); cat = a[3] || 'Hamısı'; catT = !!a[4]; N = a[5] || 40; reY = a[0] === 'tShop' ? a[6] || 0 : 0; } if (a[1]) $('q').value = a[1]; } } setTimeout(verChk, 300);
+/* arxa fondan qayıdanda qaldığı yerdə açılır (bölmə, kateqoriya, axtarış, açıq pəncərə). Yalnız geriyə iki dəfə basıb çıxıbsa, ana səhifədən başlayır */
 function evGo(n = 0) { if ((avK || avB || kNow || pOpen || cOpen || mOpen || carSel !== null && CARS.length > 1) && n < 8) { history.back(); setTimeout(evGo, 90, n + 1); return; }
   menuOff(); if ($('q').value || cat !== 'Hamısı') { $('q').value = ''; cat = 'Hamısı'; catT = false; N = 40; if ($('cats').children.length) { [...$('cats').children].forEach(x => x.classList.toggle('on', x.dataset.c === cat)); $('cats').scrollLeft = 0; drawShop(); } }
   document.activeElement?.blur?.(); goT('tHome'); tabY.length = 0; }
-document.addEventListener('visibilitychange', () => { if (document.hidden) { evT = Date.now(); return; } const t = evT, x = evX; evT = evX = 0;
-  if (t && Date.now() - t > 3000 && !(x && t - x < 1e4 && Date.now() - t < 3e5) && !kilB && !$('vMain').hidden) evGo(); verChk(); }); setInterval(verChk, 3e5);
+document.addEventListener('visibilitychange', () => { if (document.hidden) return; const c = evC; evC = false; if (c && !$('vMain').hidden) evGo(); verChk(); }); setInterval(verChk, 3e5);
 /* iPhone: saat və batareya yazısı tünd yaşıl başlığın üstündə ağ, açıq fonda (giriş, PIN) sistemin öz rəngində */
 if (IOS && window.Capacitor.Plugins?.SystemBars) { let son = ''; const f = () => { const st = !$('vMain').hidden && $('kil').hidden ? 'DARK' : 'DEFAULT'; if (st !== son) { son = st; window.Capacitor.Plugins.SystemBars.setStyle({ style: st }).catch(() => { }); } }, o = new MutationObserver(f); ['vMain', 'kil'].forEach(i => o.observe($(i), { attributes: true, attributeFilter: ['hidden'] })); f(); }
