@@ -23,6 +23,6 @@ const B = { eh0728: 'Amortizator tozluğu' };
 /* axtarışda işlənən başqa yazılışlar */
 const S = [[/nakladka/i, 'naklatka naklad kolodka tormoz'], [/link/i, 'stoyka tyaga'], [/remen/i, 'kəmər'], [/podşipnik/i, 'padşipnik podshipnik'], [/sveça/i, 'sveca şam'], [/babin/i, 'bobin katuşka'], [/paduşka/i, 'poduşka'], [/stupitsa/i, 'supitsa'], [/prokladka/i, 'praklatka'], [/pılnik/i, 'pilnik pıynik'], [/qranat/i, 'şrus'], [/patrubka/i, 'patrupka'], [/pompa/i, 'nasos'], [/şotka/i, 'şyotka dvornik'], [/xamut/i, 'xomut'], [/benzin/i, 'yanacaq'], [/almacıq/i, 'yabloko rulevoy tyaga'], [/dinamo/i, 'generator']];
 window.ehAd = p => { const c = B[p.i] || A[p.c], t = String(p.n || '').replace(/^Plastmas knopka\s*/i, 'Plastik bərkidici ').replace(/^Zajim xamut\s*/i, 'Plastik sıxac ').replace(/^İzolent parça$/i, 'Parça izolyasiya lenti').replace(/^İzolent$/i, 'İzolyasiya lenti').replace(/BALACA RAZVALNI/i, 'KİÇİK OYMAQ').replace(/BÖYÜK RAZVALNI/i, 'BÖYÜK OYMAQ');
-  return { ...p, n: t, c: c || p.c, kc: p.c, k: [p.c, p.n !== t ? p.n : '', ...S.filter(x => x[0].test(p.c)).map(x => x[1])].filter(Boolean).join(' ') }; };
+  const y = c || p.c; return { ...p, n: t.toLocaleLowerCase('az').includes(y.toLocaleLowerCase('az')) ? t : y + ' ' + t, c: y, kc: p.c, k: [p.c, p.n !== t ? p.n : '', ...S.filter(x => x[0].test(p.c)).map(x => x[1])].filter(Boolean).join(' ') }; };
 window.ehAd.A = A;
 })();
