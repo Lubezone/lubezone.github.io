@@ -728,6 +728,26 @@ body:has(#v-svc:not([hidden]) :is(#sp-car:not([hidden]) #cq,#sp-date:not([hidden
 }
 /* məhsul qəbulu: səbətdə mal olanda yalnız axtarış və səbət qalır */
 #v-rec:has(#rRows .rl) :is(.rmode,.hcard){display:none!important}#v-rec:has(#rRows .rl)>.rmode{display:none!important}
+/* telefonda səbət yığcam: mal bir-iki sətir, qaimə adı, endirim və usta bir sətirdə */
+@media(max-width:1039px){
+#v-sale aside.cart{padding:10px 12px!important}#v-sale aside.cart>.row h2{font-size:18px;margin:0}#v-sale aside.cart>.row #clr{min-height:28px;height:28px;padding:0 8px;font-size:14px}
+#v-sale .li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:6px 0}
+#v-sale .li>.n{display:contents}#v-sale .li .lnn{order:1;flex:1 1 180px;min-width:0;font-size:14px;line-height:1.2}#v-sale .li>.n>.rf{order:1}
+#v-sale .li>.q{order:2;gap:2px;margin:0}#v-sale .li>.q button{width:28px;height:28px;min-height:28px;font-size:16px}#v-sale .li>.q span{min-width:20px;text-align:center;font-size:14px}
+#v-sale .li label.pl{order:3;margin:0}#v-sale .li label.pl .pll,#v-sale .li label.pl .pls{display:none}#v-sale .li label.pl input{width:70px;height:28px;min-height:28px;font-size:14px;padding:0 6px}#v-sale .li.ext label.pl{order:5}
+#v-sale .li>.lt{order:4;margin-left:auto;min-width:70px;text-align:end;font-size:14px}
+#v-sale .li::after{content:'';order:5;flex:0 0 100%;height:0}
+#v-sale .li .an{order:6;min-height:24px;height:24px;font-size:12px;padding:0 8px;margin:0!important}#v-sale .li .lit{order:6;margin:0;font-size:12px}#v-sale .li .lit label{font-size:12px}#v-sale .li .lit input[type=number]{height:26px;min-height:26px;width:54px}
+#v-sale .li .n small,#v-sale .li .lqw{order:7;display:inline!important;margin:0!important;font-size:12px!important;white-space:nowrap}#v-sale .li .n small[hidden]{display:none!important}#v-sale .li .lum{order:7}
+#cuW{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:0 10px;margin:4px 0!important;padding:6px 0!important}#cuW .custh{margin:0!important;font-size:13.5px;white-space:nowrap}#cuW .custh small,#cuW>.note{display:none!important}#cuW #cuN{height:30px;min-height:30px;margin:0;padding:0 10px}
+#v-sale aside.cart .tot{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;margin:0;padding:6px 0}#v-sale aside.cart .tot>.row{margin:0;gap:8px;font-size:14px;align-items:center}#v-sale aside.cart .tot>.row.big{font-size:17px;justify-self:end}#v-sale aside.cart .tot>.row.big span{font-size:17px}
+#v-sale aside.cart .tot .disc{gap:4px}#v-sale aside.cart .tot .disc input{width:74px!important;height:30px;min-height:30px;padding:0 6px;font-size:14px}
+#v-sale aside.cart .upw{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin:2px 0 0;padding:6px 0 0}
+#v-sale aside.cart .upw>.row:first-child{order:2;margin:0}#v-sale aside.cart .upw>.row:first-child>span:first-child{display:none}#v-sale aside.cart .upw #uA{width:96px!important}
+#v-sale aside.cart .upw>select{order:1;height:30px;min-height:30px;margin:0;padding:0 8px;font-size:14px}#v-sale aside.cart .upw>small{display:none}#v-sale aside.cart .upw>#uNetR{order:3;grid-column:1/-1;margin:0;font-size:13px}
+#v-sale aside.cart .pay{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:6px;margin-top:6px}#v-sale aside.cart .pay button{grid-column:auto!important;width:auto!important;min-height:40px!important;height:40px;font-size:15px!important;padding:0 4px!important;margin:0}
+}
+@media(max-width:480px){#v-sale aside.cart .tot{grid-template-columns:auto 1fr}#v-sale aside.cart .tot>.row.big{grid-column:1/-1;justify-self:stretch}#v-sale aside.cart .tot>.row:nth-child(2){justify-self:end}#v-sale .li .lnn{flex-basis:100%}}
 /* servis növləri: bir sütun, nazik sətirlər */
 #v-svc #sf .svt tr.emr>td{padding:1px 6px!important;background:var(--card)!important}
 #v-svc #sf .svt tr.emr>td.lbl{background:light-dark(#eef6f2,#222c28)!important}
@@ -755,7 +775,7 @@ body:has(#v-svc:not([hidden]) :is(#sp-car:not([hidden]) #cq,#sp-date:not([hidden
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><button type="button" id="ntOut" class="ntr" hidden></button><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 31.12.2026 · 488 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 31.12.2026 · 489 · Firebase</small></div></div></div></div>
 </div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -812,7 +832,7 @@ body:has(#v-svc:not([hidden]) :is(#sp-car:not([hidden]) #cq,#sp-date:not([hidden
         <div class="row"><span>Cəm</span><span id="sub">0,00 ₼</span></div>
         <div class="row"><span>Endirim</span><span class="disc"><input id="disc" type="number" min="0" step="0.01" inputmode="decimal" aria-label="Endirim, manatla" style="width:110px"><span style="align-self:center">₼</span></span></div>
         <div class="row big"><span>Cəmi</span><span id="tot">0,00 ₼</span></div>
-        <div class="upw"><div class="row"><span>Ustaya verilən pul</span><span class="disc"><input id="uA" type="number" min="0" step="0.01" inputmode="decimal" aria-label="Ustaya verilən pul, manatla" style="width:110px"><span style="align-self:center">₼</span></span></div>
+        <div class="upw"><div class="row"><span>Ustaya verilən pul</span><span class="disc"><input id="uA" type="number" min="0" step="0.01" inputmode="decimal" placeholder="məbləğ" aria-label="Ustaya verilən pul, manatla" style="width:110px"><span style="align-self:center">₼</span></span></div>
           <select id="uS" aria-label="Pul verilən usta"></select>
           <small>Bu pul satışın qazancından çıxılır, müştərinin çekinə yazılmır.</small>
           <div class="row" id="uNetR" hidden><span>Bu satışdan qazancım</span><b id="uNet"></b></div></div>
@@ -1823,7 +1843,7 @@ function xUI(){
   +(hit.length>H.length?`<tr class="spr"><td></td><td colspan="4" class="note" style="margin:0">Daha ${hit.length-H.length} məhsul var — axtarışı dəqiqləşdirin.</td></tr>`:''));
 }
 function uOpts(){if(document.activeElement===$('uS'))return;const v=$('uS').value;
-  $('uS').innerHTML='<option value="">— ustanı seçin —</option>'+Object.entries(X.masters).sort((a,b)=>a[1].n.localeCompare(b[1].n,'az')).map(([id,u])=>`<option value="${esc(id)}">${esc(u.n)}</option>`).join('')+'<option value="new">+ Yeni usta əlavə et</option>';
+  $('uS').innerHTML='<option value="">— usta seçin —</option>'+Object.entries(X.masters).sort((a,b)=>a[1].n.localeCompare(b[1].n,'az')).map(([id,u])=>`<option value="${esc(id)}">${esc(u.n)}</option>`).join('')+'<option value="new">+ Yeni usta əlavə et</option>';
   $('uS').value=X.masters[v]?v:''}
 function usOpts(keep){
   const v=keep!==undefined?keep:$('vUs').value,E=Object.entries(X.masters),anySv=E.some(([,u])=>u.sv);
