@@ -12,8 +12,9 @@ const visBody = v => {
   const L = (v.items || []).map(x => { if (typeof x === 'string') x = { n: x }; const nm = x.c ? (x.m || x.n) : x.n;
     return `<tr>${x.c ? `<td class="ct">${esc(x.c)}</td><td>` : '<td colspan="2">'}${esc(nm)}${x.x ? ` <small class="mut">${esc(x.x)}</small>` : ''}</td><td class="num">${x.s != null ? m(x.s) : ''}</td></tr>`; });
   if (v.lab) L.push(`<tr><td colspan="2">İşçilik</td><td class="num">${m(v.lab)}</td></tr>`);
+  if (v.dm && v.tot != null) L.push(`<tr><td colspan="2">Cəm məbləğ</td><td class="num">${m(+v.tot + +v.dm)}</td></tr>`);
   if (v.dm) L.push(`<tr class="dsc"><td colspan="2">Endirim</td><td class="num">− ${m(v.dm)}</td></tr>`);
-  if (v.tot != null) L.push(`<tr class="tot"><td colspan="2">Cəmi</td><td class="num">${m(v.tot)}</td></tr>`);
+  if (v.tot != null) L.push(`<tr class="tot"><td colspan="2">Yekun məbləğ</td><td class="num">${m(v.tot)}</td></tr>`);
   return `<table class="vt">${L.join('')}</table>`;
 };
 const fmtD = t => { const d = new Date(t); return String(d.getDate()).padStart(2, '0') + '.' + String(d.getMonth() + 1).padStart(2, '0') + '.' + d.getFullYear(); };
