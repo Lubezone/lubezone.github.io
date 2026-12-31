@@ -139,8 +139,10 @@
       /* bir dəfəlik düzəliş (sahib istədi, 23.12.2026): həcm "3.78 ML" yox, "3.78 L" */
       for(const [id,p] of Object.entries(LZ.products))if(p&&p.n==='AMSOIL EUROPEAN FS 5W-40 3.78 ML')await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n:'AMSOIL EUROPEAN FS 5W-40 3.78 L'});
       /* sahib istədi (30.12.2026): ad qabın üstündəki kimi yazılır: XL SERIES → EXTENDED LIFE, OE SERIES → OE MOTOR OIL. Köhnə alış-satışlara dəyilmir */
-      for(const [id,p] of Object.entries(LZ.products)){const o=String(p&&p.n||''),n=o.replace(/^(\s*GREENCOOL\b.*\d)\s*(?:L|LT)\s*$/i,'$1 KQ')/* qabda kq yazılıb (sahib, 30.12.2026) */.replace(/^(\s*AMSOIL\s+)XL SERIES\b/i,'$1EXTENDED LIFE').replace(/^(\s*AMSOIL\s+)OE SERIES\b/i,'$1OE MOTOR OIL');if(n!==o)await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n})}
+      for(const [id,p] of Object.entries(LZ.products)){const o=String(p&&p.n||''),n=o.replace(/^(\s*GREENCOOL\b.*\d)\s*(?:L|LT)\s*$/i,'$1 KQ')/* qabda kq yazılıb (sahib, 30.12.2026) */.replace(/^(\s*AMSOIL\s+)XL SERIES\b/i,'$1EXTENDED LIFE').replace(/^(\s*AMSOIL\s+)OE SERIES\b/i,'$1OE MOTOR OIL').replace(/^(\s*WOLF VITALTECH ATF) 3\b/i,'$1 D3')/* qabda ATF D III (sahib, 31.12.2026) */;if(n!==o)await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n})}
       {const p=LZ.products.pm0853;if(p&&/GAFV-06/i.test(p.n||'')&&p.c==='Yanacaq filtri')await F.Fs.updateDoc(F.Fs.doc(F.db,'products','pm0853'),{c:'Hava filtri'})} /* sahib istədi (31.12.2026): GAFV-06 hava filtridir */
+      /* sahib istədi (31.12.2026): RAVENOL VMP 5W-30 4L iki dəfə yazılıb: boş olan silinir, qalığı olan qalır */
+      {const V=['pm1069','my8fzrzcwbo7b'],vk=v=>v&&/^RAVENOL VMP 5W-30 4L$/i.test(String(v.n||'').trim()),P=V.map(i=>LZ.products[i]);if(P.every(vk)){const z=P.findIndex(v=>Math.abs(+v.s||0)<1e-6),o=P[1-z];if(z>=0&&+o.s>=1)await F.Fs.runTransaction(F.db,async t=>{const R=V.map(i=>F.Fs.doc(F.db,'products',i)),a=await t.get(R[z]),b=await t.get(R[1-z]);if(a.exists()&&b.exists()&&vk(a.data())&&vk(b.data())&&Math.abs(+a.data().s||0)<1e-6&&+b.data().s>=1)t.delete(R[z])})}}
       {const S0='PETRONAS SYNTIUM ',AD={pm1205:['PRIME 5W-40 E 4L','3000 E 5W-40 4L'],pm1206:['PRIME 5W-40 E 1L','3000 E 5W-40 1L'],pm1204:['3000 E 5W-40 5L','PRIME 5W-40 E 5L'],pm1192:['5000 XS 5W-30 5L','PRIME 5W-30 XS 5L'],pm1185:['HYBRID 0W-20 5L','7000 HYBRID 0W-20 5L'],pm1207:['800 EU 10W-40 5L','PRIME 10W-40 5L']/* sahib istədi, 25.12.2026 */};
         for(const [id,[o,n]] of Object.entries(AD)){const p=LZ.products[id];if(p&&p.n===S0+o)await F.Fs.updateDoc(F.Fs.doc(F.db,'products',id),{n:S0+n})}
         for(const [uid,m] of Object.entries(LZ.musteri))if(m&&m.st==='tesdiq'&&m.ph==='+994501234567')await F.Fs.updateDoc(F.Fs.doc(F.db,'musteri',uid),{st:'redd',ok:Date.now()});
@@ -356,7 +358,7 @@
   async function yeniSekil(f){if(ysOn)return;ysOn=true;try{await ysGo(f)}finally{ysOn=false}}
   async function ysGo(f){const l=await(await fetch('img/ys/l.json',{cache:'no-cache'})).json(),d=await f.Fs.getDocFromServer(f.Fs.doc(f.db,'katalog','sekiller')),x=d.exists()?d.data():{},I=x.ids||{};if((x.y||0)>=l.v)return;
     for(let i=0;i<20&&!Object.keys(LZ.products||{}).length;i++)await new Promise(r=>setTimeout(r,1500));
-    const nn=s=>String(s||'').toUpperCase().replace(/\(1 ?L\)/,'').replace(/\s+/g,' ').trim();if(!Object.keys(LZ.products||{}).length)return;
+    const nn=s=>String(s||'').toUpperCase().replace(/ATF D3\b/,'ATF 3').replace(/\(1 ?L\)/,'').replace(/\s+/g,' ').trim();if(!Object.keys(LZ.products||{}).length)return;
     for(const [id,n] of Object.entries(l.m)){const p=LZ.products[id];if(!p||nn(p.n)!==nn(n)||(I[id]||0)>=l.v||(I[id]&&l.n&&!l.n.includes(id)))continue;/* l.n: bu dəfəki yeni şəkillər; köhnələr təkrar yazılmır */const r=await fetch('img/ys/'+id+'.jpg?v='+l.v);if(!r.ok)throw 0;await picSave(id,await picShrink(await r.blob()),l.v)}
     await f.Fs.setDoc(f.Fs.doc(f.db,'katalog','sekiller'),{y:l.v},{merge:true})}
   async function picDel(id){const f=await authed,b=f.Fs.writeBatch(f.db);b.delete(f.Fs.doc(f.db,'katalog','s_'+id));b.set(f.Fs.doc(f.db,'katalog','sekiller'),{ids:{[id]:f.Fs.deleteField()}},{merge:true});await b.commit()}
