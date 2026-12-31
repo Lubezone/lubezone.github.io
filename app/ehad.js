@@ -26,3 +26,6 @@ window.ehAd = p => { const c = B[p.i] || A[p.c], t = String(p.n || '').replace(/
   const y = c || p.c; return { ...p, n: t.toLocaleLowerCase('az').includes(y.toLocaleLowerCase('az')) ? t : y + ' ' + t, c: y, kc: p.c, k: [p.c, p.n !== t ? p.n : '', ...S.filter(x => x[0].test(p.c)).map(x => x[1])].filter(Boolean).join(' ') }; };
 window.ehAd.A = A;
 })();
+/* axtarışsız siyahının sırası: əvvəl öz şəkli olan və stokda olan mallar, növlər bir-bir növbə ilə (eyni şəkillər yan-yana düşməsin) */
+window.ehDuz = (L, sk) => { const T = [[], [], []]; for (const p of L) T[!p.v ? 2 : sk(p) ? 0 : 1].push(p);
+  return T.flatMap(A => { const M = new Map(); for (const p of A) (M.get(p.c) || M.set(p.c, []).get(p.c)).push(p); const G = [...M.values()].sort((a, b) => b.length - a.length), o = []; for (let i = 0; o.length < A.length; i++) for (const g of G) if (g[i]) o.push(g[i]); return o; }); };

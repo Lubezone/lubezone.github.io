@@ -25,7 +25,7 @@ function grp(L) {
 }
 const pic = g => g.L.find(p => p.v && PH[p.i]) || g.L.find(p => PH[p.i]);
 /* filtrlərin şəkli OEM koduna görədir: app/img/f/l.json {malın kodu: şəklin adı}; qutusuz filtr, eyni OEM kodlu bütün mallarda eyni şəkil */
-let EP = {}; const EB = 'https://lubezone.github.io/app/img/eh/', FB = 'https://lubezone.github.io/app/img/f/', fsU = g => { if (pic(g)) return ''; const p = g.L.find(p => FL[p.i]); if (p) return FB + FL[p.i] + '.webp'; const e = g.e && EP.i && (EP.i[g.L[0].i] || EP.c[g.L[0].kc]); return e ? EB + e + '.webp' : ''; };
+let EP = {}; const EB = 'https://lubezone.github.io/app/img/eh/', FB = 'https://lubezone.github.io/app/img/f/', fsU = g => { if (pic(g)) return ''; const p = g.L.find(p => FL[p.i]); if (p) return FB + FL[p.i] + '.webp'; const e = g.e && EP.i && (EP.i[g.L[0].i] || EP.t && EP.t[g.L[0].i] || EP.c[g.L[0].kc]); return e ? EB + e + '.webp' : ''; };
 const qeyd = g => `<p class="qs">${!pic(g) && fsU(g) ? 'Şəkil nümunədir. ' : ''}${g.e ? 'Hissəni OEM koduna görə yoxlayın.' : 'Məhsulun qablaşdırması fərqli zamanlarda fərqli ola bilər.'}</p>`;
 const fqoy = (el, u, ad) => { const i = new Image(); i.alt = ad; i.onerror = () => { el.innerHTML = '<span>Şəkli yoxdur</span>'; }; i.src = u; el.replaceChildren(i); };
 async function sekil(p) { const t = PH[p.i], key = 'sk/' + p.i + '/' + t; let c = null; try { c = await caches.open('sekil'); const h = await c.match(key); if (h) return await h.text(); } catch (e) { }
@@ -46,7 +46,7 @@ function ciz() {
   if (h && !yx) { const nv = L => { const M = {}; L.forEach(x => { if (x) M[x] = (M[x] || 0) + 1; }); return Object.keys(M).sort((a, b) => a.localeCompare(b, 'az')); }, E = G.filter(g => g.e), sel = (id, t, L, v) => { $(id).innerHTML = `<option value="">${t}</option>` + L.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join(''); };
     sel('ehm', 'Bütün markalar', nv(E.flatMap(g => mrk(g.m))), M); }
   if (yx) { $('bos').innerHTML = `<h2>Hissəni bizdən soruşun</h2><p>Əyləc, asqı, sükan, stupitsa, kəmər, şam və digər hissələrin siyahısı hazırlanır. Maşının VIN nömrəsini və ya hissənin OEM kodunu yazın, olub-olmadığını və qiymətini deyək.</p><a class="d" target="_blank" rel="noopener" href="${wa('Salam! Bu hissəni axtarıram: ', 1)}">WhatsApp-da soruşun</a>`; return; }
-  const L = sec(), S = L.slice(0, N); $('dh').hidden = L.length <= N;
+  let L = sec(); if (h && !$('q').value.trim() && window.ehDuz) L = ehDuz(L.map(g => (g.i = g.L[0].i, g)), g => EP.i && EP.i[g.i]); const S = L.slice(0, N); $('dh').hidden = L.length <= N;
   $('say').textContent = '';
   if (!L.length) { const q = $('q').value.trim(), o = h ? 'yag' : 'hisse', b = B; B = o; const c = C, r = R; C = R = ''; const n = sec().length; B = b; C = c; R = r;
     $('bos').hidden = false; $('bos').innerHTML = `<h2>Tapılmadı</h2><p>${n ? `Bu axtarışla "${o === 'yag' ? 'Yağ, filtr və mayelər' : 'Ehtiyat hissələri'}" bölməsində ${n} məhsul var.` : 'Siyahıda yoxdursa da, bizə yazın, baxıb deyək.'}</p>${n ? `<button class="d" style="border:0" data-b="${o}">Oraya keçin</button>` : h ? ZNG + waE('Salam! Bu hissəni axtarıram: ' + q) : `<a class="d" target="_blank" rel="noopener" href="${wa('Salam! Bu məhsulu axtarıram: ' + q)}">WhatsApp-da soruşun</a>`}`; }
@@ -78,5 +78,5 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('yw').cl
 let T; $('q').oninput = () => { clearTimeout(T); T = setTimeout(() => { C = R = M = ''; N = 24; ciz(); }, 150); };
 $('ehm').onchange = e => { M = e.target.value; N = 24; ciz(); };
 oxu(); document.querySelectorAll('.tb [data-b]').forEach(b => b.setAttribute('aria-selected', b.dataset.b === B));
-Promise.all([get('katalog_aciq/hamisi'), get('katalog_aciq/ehtiyat').catch(() => ({})), get('katalog/sekiller').catch(() => ({})), fetch(FB + 'l.json').then(r => r.json()).catch(() => ({})), fetch(EB + 'l.json?v=3').then(r => r.json()).catch(() => ({}))]).then(([k, eh, s, f, ep]) => { FL = f || {}; EP = ep || {}; PH = s.ids || {}; G = grp([...(k.items || []), ...(eh.items || []).map(p => ({ ...(window.ehAd ? ehAd(p) : p), e: 1 }))]); ciz(); dispatchEvent(new CustomEvent('lz-mal', { detail: new Map((k.items || []).map(p => [p.i, p])) })); }, () => { $('say').textContent = 'Siyahı açılmadı. İnterneti yoxlayıb səhifəni yeniləyin.'; });
+Promise.all([get('katalog_aciq/hamisi'), get('katalog_aciq/ehtiyat').catch(() => ({})), get('katalog/sekiller').catch(() => ({})), fetch(FB + 'l.json').then(r => r.json()).catch(() => ({})), fetch(EB + 'l.json?v=4').then(r => r.json()).catch(() => ({}))]).then(([k, eh, s, f, ep]) => { FL = f || {}; EP = ep || {}; PH = s.ids || {}; G = grp([...(k.items || []), ...(eh.items || []).map(p => ({ ...(window.ehAd ? ehAd(p) : p), e: 1 }))]); ciz(); dispatchEvent(new CustomEvent('lz-mal', { detail: new Map((k.items || []).map(p => [p.i, p])) })); }, () => { $('say').textContent = 'Siyahı açılmadı. İnterneti yoxlayıb səhifəni yeniləyin.'; });
 })();
