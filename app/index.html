@@ -93,7 +93,6 @@
       <div id="tShop" class="tab" hidden>
         <div class="shh"><h2>Məhsullar</h2><div class="sgv" id="sgv" role="group" aria-label="Görünüş"><button type="button" id="vK" aria-pressed="true">Şəkilli</button><button type="button" id="vS" aria-pressed="false">Siyahı</button></div></div>
         <div class="bols" id="bolS" role="group" aria-label="Məhsul bölməsi"><button type="button" data-bl="yag" aria-pressed="true">Yağ, filtr və mayelər</button><button type="button" data-bl="eh" aria-pressed="false">Ehtiyat hissələri</button></div>
-        <a class="eht" id="ehT" href="tel:+994509994499" hidden>📞 Ehtiyat hissələri üçün zəng edin: <b>050 999 44 99</b></a>
         <input id="q" type="search" placeholder="Axtar: ad, marka, özlülük (5W-30)…" autocomplete="off">
         <div class="chips" id="cats"></div>
         <div id="prods"></div>
@@ -150,7 +149,7 @@
 <script src="ehad.js?v=3"></script>
 <script src="bayram.js?v=103"></script>
 <script>function lzTekrar(){var l=document.getElementById('load');l.hidden=false;l.innerHTML='<div class="empty"><p>Tətbiq açılmadı. İnterneti yoxlayın.</p><button type="button" class="pri">Yenidən yoxla</button></div>';l.querySelector('button').onclick=function(){location.reload()}}</script>
-<script type="module" src="app.js?v=125" onerror="if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios')lzTekrar()"></script>
+<script type="module" src="app.js?v=126" onerror="if(window.Capacitor&&Capacitor.getPlatform&&Capacitor.getPlatform()==='ios')lzTekrar()"></script>
 <script>(function(){var h=document.querySelector('.hero h2');if(!h||!window.ResizeObserver)return;new ResizeObserver(function(){h.style.fontSize='';var w=h.clientWidth,t=h.scrollWidth;if(w&&t>w)h.style.fontSize=(parseFloat(getComputedStyle(h).fontSize)*w/t*.98)+'px'}).observe(h.parentElement)})()</script>
 </body>
 </html>
