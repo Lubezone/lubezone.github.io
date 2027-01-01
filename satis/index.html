@@ -810,7 +810,7 @@ input.qin{width:34px!important;min-width:0!important;height:28px!important;min-h
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><button type="button" id="ntOut" class="ntr" hidden></button><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 01.01.2027 · 498 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 01.01.2027 · 499 · Firebase</small></div></div></div></div>
 </div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -1814,10 +1814,10 @@ function svQm(s){const lab=s.items.filter(isLab).reduce((a,i)=>a+i.p*i.q,0);
   ${lab>0?`<tr><td><b>İşçilik</b></td><td>${svKn(s)?'<small class="sp noshot">kənar usta, bizə düşmür</small>':''}</td><td></td><td></td><td class="num">${m(lab)}</td></tr>`:''}
   ${+s.dm?`<tr><td><b>Cəm məbləğ</b></td><td></td><td></td><td></td><td class="num">${m(s.sub)}</td></tr><tr><td><b>Endirim</b></td><td></td><td></td><td></td><td class="num">− ${m(s.dm)}</td></tr>`:''}
   <tr class="me"><td><b>Yekun məbləğ</b></td><td></td><td></td><td></td><td class="num"><b>${m(s.total)}</b></td></tr></tbody></table>`}
-function svActs(id){if(S[id]&&S[id].imp)return `<div class="acts"><button type="button" class="pri" data-sved="${esc(id)}">Redaktə et</button><button type="button" data-r="${esc(id)}">Çek</button><button type="button" class="shot" data-shot="${esc(id)}" ><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Paylaş</button><button type="button" class="dan" data-svdel="${esc(id)}">Sil</button></div>`;return `<div class="acts"><button type="button" class="pri" data-sved="${esc(id)}">Redaktə et</button><button type="button" data-r="${esc(id)}">Çek</button><button type="button" class="shot" data-shot="${esc(id)}" ><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Paylaş</button><button type="button" class="dan" data-svdel="${esc(id)}">Sil</button>${(()=>{const ls=svSold(S[id]);return ls?`<span class="sold">✓ Satışa vurulub · № ${esc(ls.no||'')} · ${m(ls.total)}</span><button type="button" data-svun="${esc(id)}">Satışdan geri al</button>`:`<button type="button" class="sell" data-svsell="${esc(id)}">✓ Satışı təsdiqlə</button>`})()}</div>`}
+function svActs(id){if(S[id]&&S[id].imp)return `<div class="acts"><button type="button" class="pri" data-sved="${esc(id)}">Redaktə et</button><button type="button" data-r="${esc(id)}">Çek</button><button type="button" class="shot" data-shot="${esc(id)}" ><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Paylaş</button><button type="button" class="dan" data-svdel="${esc(id)}">Sil</button></div>`;return `<div class="acts"><button type="button" class="pri" data-sved="${esc(id)}">Redaktə et</button><button type="button" data-r="${esc(id)}">Çek</button><button type="button" class="shot" data-shot="${esc(id)}" ><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg> Paylaş</button><button type="button" class="dan" data-svdel="${esc(id)}">Sil</button>${(()=>{const ls=svSold(S[id]);return ls?`<span class="sold">✓ Satışa vurulub · № ${esc(ls.no||'')} · ${m(ls.total)}</span><button type="button" data-svun="${esc(id)}">Satışdan geri al</button>`:S[id].okT?`<span class="sold">✓ Təsdiqlənib</span><button type="button" data-svun="${esc(id)}">Satışdan geri al</button>`:`<button type="button" class="sell" data-svsell="${esc(id)}">✓ Satışı təsdiqlə</button>`})()}</div>`}
 /* açıq maşın çərçivəsində sağda Lubezone yazısı (Paylaş şəklinə də düşür) */
 /* satışa vurulan maşının sətrində, məbləğdən sağda yaşıl quş */
-const svTk=s=>svSold(s)?`<span class="stk" role="img" aria-label="Satışa vurulub" title="Satışa vurulub"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></span>`:'';
+const svTk=s=>svKT(s)?`<span class="stk" role="img" aria-label="Satışa vurulub" title="Satışa vurulub"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.6 4.6L19 7.5"/></svg></span>`:'';
 const LZB=`<span class="lzb"><svg class="lzbi" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#f4b400"/><circle cx="24" cy="24" r="17.5" fill="#00463c"/><g fill="#f4b400"><rect x="22" y="1.5" width="4" height="6" rx="1" transform="rotate(0 24 24)"/><rect x="22" y="1.5" width="4" height="6" rx="1" transform="rotate(45 24 24)"/><rect x="22" y="1.5" width="4" height="6" rx="1" transform="rotate(90 24 24)"/><rect x="22" y="1.5" width="4" height="6" rx="1" transform="rotate(135 24 24)"/><rect x="22" y="1.5" width="4" height="6" rx="1" transform="rotate(180 24 24)"/><rect x="22" y="1.5" width="4" height="6" rx="1" transform="rotate(225 24 24)"/><rect x="22" y="1.5" width="4" height="6" rx="1" transform="rotate(270 24 24)"/><rect x="22" y="1.5" width="4" height="6" rx="1" transform="rotate(315 24 24)"/></g><path d="M24 11c-1 2.6-7 9.6-7 15a7 7 0 0 0 14 0c0-5.4-6-12.4-7-15z" fill="#ffd34d"/><path d="M20.6 26.5a3.6 3.6 0 0 0 3 3.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round" opacity=".85"/></svg>Lubezone</span>`;
 const svInf=s=>`<div class="inf">${s.svc.cn?`<span>Müştəri: <b>${esc(s.svc.cn)}</b></span>`:''}${s.svc.ph?`<span>Telefon: <b><a href="tel:${esc(String(s.svc.ph).replace(/[^\d+]/g,''))}">${esc(s.svc.ph)}</a></b></span>`:''}${s.svc.yr?`<span>Buraxılış ili: <b>${esc(s.svc.yr)}</b></span>`:''}${s.svc.vin?`<span>VIN: <b>${esc(s.svc.vin)}</b></span>`:''}${s.svc.km?`<span>Yürüş: <b>${koL(s.svc.ko)+km(s.svc.km,s.svc.ku)}</b></span>`:''}${s.svc.next?`<span>Növbəti dəyişmə: <b>${koL(s.svc.nko)+km(s.svc.next,nuOf(s.svc))}</b></span>`:''}${s.svc.ustaN?`<span>Usta: <b>${esc(s.svc.ustaN)}</b></span>`:''}${s.svc.park&&X.parks[s.svc.park]?`<span>Park: <b>${esc(X.parks[s.svc.park].n)}</b></span>`:''}<span class="noshot">Ödəniş: <b>${payL(s)}</b></span>${+s.rf>0||s.rfN?`<span class="noshot">Müştəri göndərən: <b>${esc(s.rfN||'—')}</b>${+s.rf>0?' · '+m(s.rf):''}</span>`:''}${+s.up>0?`<span class="noshot">Ustaya verilən pul: <b>${m(s.up)}</b>${s.upN?' ('+esc(s.upN)+')':''}</span>`:''}${s.svc.note?`<span>Qeyd: <b>${esc(s.svc.note)}</b></span>`:''}</div>`;
 const normPl=v=>v.toUpperCase().replace(/[\s-]/g,'');
@@ -2209,14 +2209,14 @@ async function svcPay(type){
   {const up=r2(Math.max(0,+$('vUp').value||0));if(up>0){sale.up=up;sale.upU=sale.svc.usta;sale.upN=sale.svc.ustaN}}
   {const rf=r2(Math.max(0,+$('vRf').value||0)),rn=$('vRfN').value.trim();if(rf>0||rn){if(rf>0)sale.rf=rf;if(rn)sale.rfN=rn}}
   if(old)sale.edited=Date.now();
-  if(old&&old.rfT&&+sale.rf>0)sale.rfT=old.rfT;if(old&&old.sold)sale.sold=old.sold;if(old&&type==='nisye'&&old.nis){sale.nis=old.nis;if(old.nisx)sale.nisx=true}
+  if(old&&old.rfT&&+sale.rf>0)sale.rfT=old.rfT;if(old&&old.okT)sale.okT=old.okT;if(old&&old.sold)sale.sold=old.sold;if(old&&type==='nisye'&&old.nis){sale.nis=old.nis;if(old.nisx)sale.nisx=true}
   if(!old&&cpSrc&&S[cpSrc])sale.from=cpSrc;
   if(old&&!$('vUs').value&&!+$('vUp').value&&old.svc.ustaN&&!X.masters[old.svc.usta]){sale.svc.usta=old.svc.usta||null;sale.svc.ustaN=old.svc.ustaN}
   {const cs=!old&&cpSrc&&S[cpSrc];if(cs&&!$('vUs').value&&cs.svc.ustaN&&!X.masters[cs.svc.usta]){sale.svc.usta=cs.svc.usta||null;sale.svc.ustaN=cs.svc.ustaN}}
   const sid=old&&!old.imp?editSvc:uid(),dq={};if(old&&!old.ns)Object.entries(oq).forEach(([id,q])=>dq[id]=q);
   await save('sales',sid,sale);if(old&&old.imp){const ids=[...hDel(),editSvc];delete S[editSvc];await save('cfg','hdel',{ids})}
   for(const [id,d] of Object.entries(dq)){const p=P[id];if(p&&d)await save('products',id,{...p,s:Math.max(0,r3(p.s+d))})}
-  if(old&&svSold(S[sid]))await svSell(sid,true);
+  if(old&&svKT(S[sid]))await svSell(sid,true);
   svcReset();svTab=old?svBack:'';svBack='';cvOpen=tcOpen=tdOpen=null; /* saxlayandan sonra kart açılmır: qaralmış fon qalmasın (sahibin istəyi, 26.12) */
   render();dimUpd();if(old)toast('Dəyişiklik yadda saxlandı');else if(items.length)showRc(sale);else toast(plate+' yadda saxlandı');
 }
@@ -2549,12 +2549,14 @@ function svcEdit(id){
 }
 /* --- servisdən satışa (yalnız məhsullar, işçiliksiz) --- */
 const svSold=s=>s&&s.sold&&S[s.sold]?S[s.sold]:null;
+/* servisin kassaya düşdüyü vaxt: satışa vurulan an (okT); vurulmayıbsa 0 — kassada sayılmır */
+const svKT=s=>{const l=svSold(s);return s.okT||(l?l.t:0)};
 async function svSell(sid,quiet){const s=n5s(S[sid]);if(!s||!s.svc)return;
   const old=svSold(s),oq={};if(old)old.items.forEach(i=>{if(i.id)oq[i.id]=(oq[i.id]||0)+iq(i)});
   const u={},items=svOrd(s.items).filter(i=>!isLab(i)&&!isOwn(i)&&+i.q>0).map(i0=>{let i=i0;if(!i.id&&!i.ext){const mid=pMatch(i);if(mid){i={...i,id:mid};const pv=+P[mid].vol||0;if(i.lit!=null){if(pv>0){i.p=r2((+i.p||0)*(+i.q||1)*pv/(+i.lit||pv));i.q=r6(+i.lit/pv);i.vol=pv}else{i.p=r2((+i.p||0)*(+i.q||1));i.q=1;delete i.lit;delete i.vol}}}}const q=+i.q,p=+i.p||0;
     if(i.id&&P[i.id]){let c=editCost(i.id,q,true,qq=>fifoCost(i.id,qq,(u[i.id]||0)-(oq[i.id]||0)));if(!(+c>0)&&+i.c>0)c=+i.c;u[i.id]=(u[i.id]||0)+q;const o={id:i.id,n:i.n||P[i.id].n,p,q,c};if(i.lit!=null){o.lit=+i.lit;o.vol=+i.vol}return o}
     const oc=+i.c>0?+i.c:((old&&old.items.find(x=>!x.id&&x.n===i.n&&+x.c>0))||{}).c;const o={id:null,ext:true,n:i.n,p,q,c:r2(+oc||0)};if(i.ext&&i.k)o.cat=ghLb(i.k);if(i.lit!=null){o.lit=+i.lit;o.vol=+i.vol}return o});
-  if(!items.length){if(old)await svUnsell(sid,true);if(!quiet)toast('Bu servisdə satılacaq məhsul yoxdur (işçilik satışa düşmür)');return}
+  if(!items.length){if(old)await svUnsell(sid,true);if(!quiet){render();toast('Təsdiqləndi, kassaya yazıldı (məhsul yoxdur, yalnız işçilik)')}return}
   const sub=r2(items.reduce((a,i)=>a+i.p*i.q,0)),dm=r2(Math.min(Math.max(0,+s.dm||0),sub)),total=r2(sub-dm);
   const id=old?s.sold:uid(),sale={t:old?old.t:Date.now(),items,sub,d:0,dm,total,pay:s.pay||'cash',no:old?(old.no||qNo(s.sold)):nextNo(),nm:'Servis · '+s.svc.plate+(s.svc.car?' · '+s.svc.car:''),fromSvc:sid};
   if(+s.up>0){sale.up=+s.up;sale.upU=s.upU||null;sale.upN=s.upN||''}
@@ -2569,14 +2571,14 @@ async function svSell(sid,quiet){const s=n5s(S[sid]);if(!s||!s.svc)return;
 }
 /* servis satışını təsdiqləyəndə ödəniş növü soruşulur; nisyə borcu servisin özündə (işçiliklə birgə tam məbləğ) saxlanır */
 let spId=null,nisSv=null;
-function spOpen(id){const s=S[id];if(!s||svSold(s))return;spId=id;$('spT').textContent=s.svc.plate+(s.svc.car?' · '+s.svc.car:'')+' · '+m(svNet(s))+(svKn(s)&&labRaw(s)>0?' (kənar ustanın işçiliyi '+m(labRaw(s))+' sayılmır)':'');$('spD').classList.add('on')}
+function spOpen(id){const s=S[id];if(!s||svKT(s))return;spId=id;$('spT').textContent=s.svc.plate+(s.svc.car?' · '+s.svc.car:'')+' · '+m(svNet(s))+(svKn(s)&&labRaw(s)>0?' (kənar ustanın işçiliyi '+m(labRaw(s))+' sayılmır)':'');$('spD').classList.add('on')}
 $('spX').onclick=()=>$('spD').classList.remove('on');
 $('spD').addEventListener('click',e=>{if(e.target.id==='spD')return $('spD').classList.remove('on');const b=e.target.closest('[data-sp]');if(!b||!spId)return;const id=spId,s=S[id];spId=null;$('spD').classList.remove('on');if(!s)return;
   if(b.dataset.sp==='nisye')return nisAsk(svNet(s),{n:(s.nis&&s.nis.n)||s.svc.cn||'',ph:(s.nis&&s.nis.ph)||s.svc.ph||''},id);svPaid(id,b.dataset.sp)});
-async function svPaid(id,pay,nis){const o={...S[id],pay};delete o.nis;delete o.nisx;if(nis)o.nis=nis;await save('sales',id,o);await svSell(id);if(nis){render();toast('Nisyə borclular dəftərinə yazıldı')}}
+async function svPaid(id,pay,nis){const o={...S[id],pay,okT:Date.now()};delete o.nis;delete o.nisx;if(nis)o.nis=nis;await save('sales',id,o);await svSell(id);if(nis){render();toast('Nisyə borclular dəftərinə yazıldı')}}
 async function svUnsell(sid,quiet){const s=S[sid],ls=svSold(s);
   if(ls){for(const i of ls.items){const p=i.id&&P[i.id];if(p)await save('products',i.id,{...p,s:Math.round(((+p.s||0)+iq(i))*1000)/1000})}await del('sales',s.sold)}
-  if(s&&s.sold){const o={...S[sid]};delete o.sold;if(!quiet&&o.pay==='nisye'){o.pay='cash';delete o.nis;delete o.nisx}await save('sales',sid,o)}
+  if(s&&(s.sold||s.okT)){const o={...S[sid]};delete o.sold;if(!quiet)delete o.okT;if(!quiet&&o.pay==='nisye'){o.pay='cash';delete o.nis;delete o.nisx}await save('sales',sid,o)}
   if(!quiet){render();toast('Satış geri alındı')}
 }
 async function svcDel(id){const s=S[id];if(!s)return;
@@ -2628,7 +2630,7 @@ function umEdit(k){const u=n5s((X.cfg||{})[k]);if(!u)return;closeCards();if(slMo
   saleMode();cartUI();document.querySelector('#v-sale aside.cart').scrollIntoView({behavior:'smooth'})}
 async function saleDel(id){const s=S[id];if(!s)return;
   for(const i of s.items){const p=i.id&&P[i.id];if(p)await save('products',i.id,{...p,s:r3(p.s+iq(i))})}
-  await del('sales',id);{const v=s.fromSvc&&S[s.fromSvc];if(v&&v.sold===id){const o={...v};delete o.sold;if(o.pay==='nisye'){o.pay='cash';delete o.nis;delete o.nisx}await save('sales',s.fromSvc,o)}}if(editSale===id)saleReset();if(editSvc===id)svcReset();render();toast('Satış silindi, məhsullar anbara qaytarıldı')}
+  await del('sales',id);{const v=s.fromSvc&&S[s.fromSvc];if(v&&v.sold===id){const o={...v};delete o.sold;delete o.okT;if(o.pay==='nisye'){o.pay='cash';delete o.nis;delete o.nisx}await save('sales',s.fromSvc,o)}}if(editSale===id)saleReset();if(editSvc===id)svcReset();render();toast('Satış silindi, məhsullar anbara qaytarıldı')}
 const sureB=(b,txt)=>{if(b.dataset.sure)return true;b.dataset.sure=1;const o=b.textContent;b.textContent=txt||'Əminsiniz? Bir də basın';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=o}},3500);return false};
 const legacyNo=()=>{const L=Object.entries(S).filter(([,s])=>isSale(s)&&!s.no).sort((a,b)=>a[1].t-b[1].t),o={};L.forEach(([id],i)=>o[id]=i+1);return o};
 function qNo(id){const s=S[id];if(!s)return'';if(s.no)return s.no;return legacyNo()[id]||''}
@@ -3315,12 +3317,12 @@ function render(){carAp();if(typeof slMode!=='undefined'&&slMode==='list')setTim
 /* --- kassa --- */
 const KSI={sale:'Satış',svc:'Servis',nis:'Nisyə borcların ödənişi',atr:'Atrobotka'},KSO={sup:'Təchizatçılara ödəniş',xrc:'Xərclər',emek:'Ustalara əmək haqqı',qida:'Qidalanma',diger:'Digər xərc',up:'Ustalara verilən pul (satış və servis)',rf:'Müştəri göndərənlərə verilən pul',tx:'Taksiyə verilən pul'};
 /* göndərənin pulu: nisyə servisdə yalnız "Verdim" basılan gün kassadan çıxır, qalanlarında servis günü */
-const rfAt=s=>s.rfT||(s.pay==='nisye'&&s.nis?0:s.t);
+const rfAt=s=>s.rfT||(s.pay==='nisye'&&s.nis?0:s.svc?svKT(s):s.t);
 function ksGUI(a,b){const L=Object.entries(S).filter(([,s])=>s.svc&&!s.imp&&+s.rf>0&&s.pay==='nisye'&&s.nis&&(!s.rfT||(s.rfT>=a&&s.rfT<b))).sort((x,y)=>(!!x[1].rfT-!!y[1].rfT)||y[1].t-x[1].t),D=nisData();$('ksGW').hidden=!L.length;
   $('ksG').innerHTML=L.map(([id,s])=>{const o=D.find(x=>x.sales.some(([k])=>k===id)),al=s.nisx||!o||o.debt<=0.004;return `<div class="ksgr"><span><b>${esc(s.rfN||'Ad yazılmayıb')}</b><small>${esc(s.svc.plate)} · ${fmtD(s.t)} · ${s.nisx?'borc siyahıdan silinib':al?'nisyə alınıb':'nisyə hələ alınmayıb: '+esc(s.nis.n)}</small></span><b>${m(s.rf)}</b>${s.rfT?`<span class="ksgv">✓ Verildi ${fmtD(s.rfT).slice(0,5)}</span><button type="button" data-rfb="${esc(id)}">Geri al</button>`:`<button type="button" class="${al?'pri':''}" data-rfv="${esc(id)}">Verdim</button>`}</div>`}).join('')}
 $('ksG').addEventListener('click',async e=>{const v=e.target.closest('[data-rfv]'),g=e.target.closest('[data-rfb]'),k=v?v.dataset.rfv:g&&g.dataset.rfb,s=k&&S[k];if(!s||!sureB(v||g,v?'Verildi? Bir də basın':'Bir də basın'))return;(v||g).disabled=true;const o={...s};if(v)o.rfT=Date.now();else delete o.rfT;await save('sales',k,o);render();ksUI();toast(v?m(s.rf)+' kassadan çıxdı':'Geri alındı, pul kassaya qayıtdı')});
 function ksEv(){const E=[],ad=(t,v,k)=>{v=+v||0;if(v)E.push({t,v,k})};
-  Object.values(S).forEach(s=>{if(!s||s.adj||s.imp)return;if(+s.tx>0)ad(s.t,-s.tx,'tx');if(s.fromSvc)return;if(s.pay!=='nisye')ad(s.t,s.svc?svNet(s):s.total,s.svc?'svc':'sale');if(+s.up>0)ad(s.t,-s.up,'up');if(+s.rf>0&&rfAt(s))ad(rfAt(s),-s.rf,'rf')});
+  Object.values(S).forEach(s=>{if(!s||s.adj||s.imp)return;if(+s.tx>0)ad(s.t,-s.tx,'tx');if(s.fromSvc)return;const t=s.svc?svKT(s):s.t;if(!t)return;if(s.pay!=='nisye')ad(t,s.svc?svNet(s):s.total,s.svc?'svc':'sale');if(+s.up>0)ad(t,-s.up,'up');if(+s.rf>0&&rfAt(s))ad(rfAt(s),-s.rf,'rf')});
   Object.values(X.nispay||{}).forEach(p=>ad(p.t,p.amount,'nis'));
   Object.values(X.payments||{}).forEach(p=>{if(!isDz(p))ad(p.t,-p.amount,'sup')});
   Object.values(X.expenses||{}).forEach(e=>{const v=+e.amount||0;if(e.k==='atr')ad(e.t,v,'atr');else if(isWg(e))ad(e.t,-v,e.k);else ad(e.t,-v,'xrc')});
@@ -3333,7 +3335,7 @@ function ksRng(t0){const v=$('ksP').value,n=new Date(),d0=dayAt(n,0);$('ksRF').h
   return[new Date(n.getFullYear(),n.getMonth(),1).getTime(),new Date(n.getFullYear(),n.getMonth()+1,1).getTime()]}
 function ksUI(){const c=X.cfg&&X.cfg.kassa;
   if(c&&!$('ksSF').contains(document.activeElement))$('ksA').value=+c.a||'';
-  if(!c){$('ksNow').hidden=true;$('ksInf').textContent='Kassada olan pulu yazıb "Yadda saxla" basın. Kassa həmin gündən başlayacaq. Bundan sonrakı bütün satışlar, servislər, nisyə ödənişləri, təchizatçılara ödənişlər və xərclər kassaya özü düşəcək.';['ksK','ksIn','ksOut','ksNs','ksG','ksDy'].forEach(i=>$(i).innerHTML='');$('ksLbl').textContent='';return}
+  if(!c){$('ksNow').hidden=true;$('ksInf').textContent='Kassada olan pulu yazıb "Yadda saxla" basın. Kassa həmin gündən başlayacaq. Bundan sonrakı bütün satışlar, satışa vurulan servislər, nisyə ödənişləri, təchizatçılara ödənişlər və xərclər kassaya özü düşəcək.';['ksK','ksIn','ksOut','ksNs','ksG','ksDy'].forEach(i=>$(i).innerHTML='');$('ksLbl').textContent='';return}
   $('ksInf').textContent='Kassa '+fmtD(c.t)+' tarixindən başlayır. O gün kassada '+m(+c.a||0)+' var idi.';
   const t0=c.t;let [a,b]=ksRng(t0);if(b<=t0){$('ksLbl').textContent='Seçilmiş dövr kassanın başlanğıc tarixindən əvvəldir.';['ksK','ksIn','ksOut','ksNs','ksG','ksDy'].forEach(i=>$(i).innerHTML='');return}
   if(a<t0)a=t0;const now=Date.now(),be=Math.min(b,dayAt(now,1));
