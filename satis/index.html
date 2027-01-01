@@ -812,7 +812,7 @@ input.qin{width:34px!important;min-width:0!important;height:28px!important;min-h
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><button type="button" id="ntOut" class="ntr" hidden></button><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 01.01.2027 · 509 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 01.01.2027 · 510 · Firebase</small></div></div></div></div>
 </div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -3349,7 +3349,7 @@ function render(){carAp();if(typeof slMode!=='undefined'&&slMode==='list')setTim
 
 
 /* --- kassa --- */
-const KSI={sale:'Satış',svc:'Servis (usta və göndərən pulu çıxılıb)',lab:'İşçilik',nis:'Nisyə borcların ödənişi',atr:'Atrobotka',hed:'Firmadan hədiyyələr',supr:'Firmadan geri alınan pul',kas:'Kassaya əlavə etdiyim pul'},KSO={sup:'Təchizatçılara ödəniş',xrc:'Xərclər',emek:'Ustalara əmək haqqı',qida:'Qidalanma',diger:'Digər xərc',up:'Ustalara verilən pul (satış və servis)',rf:'Müştəri göndərənlərə verilən pul',tx:'Taksiyə verilən pul'};
+const KSI={sale:'Satış',svc:'Servis (yağ, filtr)',lab:'İşçilik',nis:'Nisyə borcların ödənişi',atr:'Atrobotka',hed:'Firmadan hədiyyələr',supr:'Firmadan geri alınan pul',kas:'Kassaya əlavə etdiyim pul'},KSO={sup:'Təchizatçılara ödəniş',xrc:'Xərclər',emek:'Ustalara əmək haqqı',qida:'Qidalanma',diger:'Digər xərc',up:'Ustalara verilən pul (satış və servis)',rf:'Müştəri göndərənlərə verilən pul',tx:'Taksiyə verilən pul'};
 /* göndərənin pulu: nisyə servisdə yalnız "Verdim" basılan gün kassadan çıxır, qalanlarında servis günü */
 if(EH)for(const k of ['svc','lab','rf']){delete KSI[k];delete KSO[k]}/* ehtiyat hissələrində servis yoxdur */
 /* servis nisyədirmi: servisin özündə və ya ondan yaranan satışda nisyə yazılıbsa */
@@ -3369,10 +3369,10 @@ $('ksPF').addEventListener('submit',async e=>{e.preventDefault();const a=r2(+$('
   await save('cfg','kas_'+uid(),{t:Date.now(),a,n});ksUI();toast(m(a)+' kassaya əlavə olundu')});
 $('ksPI').addEventListener('click',async e=>{const x=e.target.closest('[data-ksx]');if(!x||!sureB(x,'Silinsin?'))return;x.disabled=true;await del('cfg',x.dataset.ksx);ksUI();toast('Silindi, kassadan çıxıldı')});
 function ksEv(){const E=[],ad=(t,v,k)=>{v=+v||0;if(v)E.push({t,v,k})};
-  Object.values(S).forEach(s=>{if(!s||s.adj||s.imp)return;if(+s.tx>0)ad(s.t,-s.tx,'tx');if(s.fromSvc)return;const t=s.svc?svKT(s):s.t;if(!t)return;const up=s.svc?ksUp(s):+s.up||0,rf=s.svc?ksRf(s):+s.rf||0;let x=0;
-    /* servisdə usta və göndərən pulu gələn məbləğin özündən çıxılır: 105 − 10 = 95 */
-    if(s.svc){if(!svNs(s)){const n=ksNet(s);let l=Math.min(n,ksLab(s)),g=n-l;x=up+(s.rfT?0:rf);if(x>n)x=0;if(g>=x)g-=x;else{l-=x-g;g=0}ad(t,r2(g),'svc');ad(t,r2(l),'lab')}}else if(s.pay!=='nisye')ad(t,s.total,'sale');
-    if(up>0&&!x)ad(t,-up,'up');if(rf>0&&rfAt(s)&&(!x||s.rfT))ad(rfAt(s),-rf,'rf')});
+  Object.values(S).forEach(s=>{if(!s||s.adj||s.imp)return;if(+s.tx>0)ad(s.t,-s.tx,'tx');if(s.fromSvc)return;const t=s.svc?svKT(s):s.t;if(!t)return;const up=s.svc?ksUp(s):+s.up||0,rf=s.svc?ksRf(s):+s.rf||0;
+    /* gələn: servisin tam pulu (kənar işçiliksiz); usta və göndərən pulu çıxanda ayrıca və cəmdə */
+    if(s.svc){if(!svNs(s)){const n=ksNet(s),l=Math.min(n,ksLab(s));ad(t,r2(n-l),'svc');ad(t,r2(l),'lab')}}else if(s.pay!=='nisye')ad(t,s.total,'sale');
+    if(up>0)ad(t,-up,'up');if(rf>0&&rfAt(s))ad(rfAt(s),-rf,'rf')});
   Object.values(X.nispay||{}).forEach(p=>ad(p.t,p.amount,'nis'));
   ksPL().forEach(([,o])=>ad(o.t,o.a,'kas'));
   Object.values(X.payments||{}).forEach(p=>{if(!isDz(p))ad(p.t,-p.amount,'sup')});
@@ -3413,10 +3413,7 @@ function ksUI(){const c=X.cfg&&X.cfg.kassa;$('ksSF').hidden=!!c&&!ksEd;$('ksSX')
     const q=r2(g-up-(out?rf:0));return `<div class="ksgr"><span><b>${esc(s.svc.plate)}</b><small>${D}</small></span><b class="${q<0?'dbt':''}">${m(q)}</b></div>`}).join('')||'<p class="empty">Bu dövrdə satışa vurulan servis yoxdur</p>'}
   const rows=(M,L,sg)=>Object.keys(L).map(k=>`<tr><td>${L[k]}</td><td class="num">${M[k]?sg+m(M[k]):'—'}</td></tr>`).join('');
   $('ksIn').innerHTML=rows(I,KSI,'+')+`<tr class="tt"><td>Cəmi gələn</td><td class="num">+${m(tin)}</td></tr>`;
-  /* servisin içindən çıxılan usta və göndərən pulu: sətirdə görünür, cəmə ikinci dəfə qatılmır */
-  const IC={up:0,rf:0};Object.values(S).forEach(s=>{if(!s||!s.svc||s.imp||svNs(s))return;const t=svKT(s);if(!t||t<a||t>=b)return;const up=ksUp(s),rf=s.rfT?0:ksRf(s);if(up+rf>ksNet(s))return;IC.up+=up;IC.rf+=rf});
-  const icR=k=>{const v=r2(IC[k]);return v?`<small style="display:block;color:var(--mut)">servisin içindən çıxılıb: ${m(v)}</small>`:''};
-  $('ksOut').innerHTML=Object.keys(KSO).map(k=>{const v=r2(IC[k]||0);return `<tr><td>${KSO[k]}${icR(k)}</td><td class="num">${O[k]||v?'−'+m(r2((O[k]||0)+v)):'—'}</td></tr>`}).join('')+`<tr class="tt"><td>Cəmi çıxan${r2(IC.up+IC.rf)?`<small style="display:block;font-weight:400;color:var(--mut)">servisin içindən çıxılan ${m(r2(IC.up+IC.rf))} burada yoxdur, o, gələndən çıxılıb</small>`:''}</td><td class="num">${tout?'−':''}${m(tout)}</td></tr>`;
+  $('ksOut').innerHTML=rows(O,KSO,'−')+`<tr class="tt"><td>Cəmi çıxan</td><td class="num">${tout?'−':''}${m(tout)}</td></tr>`;
   /* tarixlər üzrə: günlər, həftələr (bazar ertəsindən), aylar */
   const md=ksMd||($('ksP').value==='year'||be-a>62*864e5?'m':'d');[...$('ksM').children].forEach(x=>{const on=x.dataset.ksm===md;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
   let bal=open;const H=[];let g=null;const put=()=>{if(!g)return;const t=md==='d'||md==='w'&&isoD(g.a)===isoD(g.z)?fmtD(g.a):md==='m'?monName[new Date(g.a).getMonth()]+' '+new Date(g.a).getFullYear():fmtD(g.a).slice(0,5)+' – '+fmtD(g.z);H.push(`<tr><td data-l="Tarix">${t}</td><td class="num" data-l="Gələn">${g.i?'+'+m(r2(g.i)):'—'}</td><td class="num" data-l="Çıxan">${g.o?'−'+m(r2(g.o)):'—'}</td><td class="num${bal<0?' dbt':''}" data-l="Sonda kassada"><b>${m(bal)}</b></td></tr>`)};
