@@ -430,7 +430,7 @@ tr.det td{padding:0 0 12px;background:var(--card)}
 .umw{border:1px solid var(--line,#cfe0da);border-radius:10px;margin-bottom:6px;font-size:14px}.umw summary{padding:9px 12px;cursor:pointer;font-size:15px;min-height:40px}.umw summary b{font-size:16px}.umw[open]{border-color:#7c3aed}.umw[open] summary{border-bottom:1px solid var(--line,#cfe0da)}.umb{padding:8px 12px 10px;display:grid;gap:6px}.um1{color:var(--mut)}.um1.dbt{color:var(--cor)}.um2{list-style:none;margin:0;padding:0}.um2 li{display:flex;justify-content:space-between;gap:10px}.um2 b{white-space:nowrap;font-weight:600}.um3{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mut)}.um3 b{color:var(--ink)}.um3 b.dbt{color:var(--cor)}.um4{display:flex;gap:6px}#v-umk .um4 input{width:120px}#v-umk .um4 input,#v-umk .um4 button{min-height:36px;height:36px;padding:0 10px;font-size:14px;margin:0;white-space:nowrap}
 @media(max-width:640px){#v-umk .um4 input{flex:1 1 60px;min-width:0}}
 #moreM{min-width:270px}#moreM [data-v=umk]{white-space:nowrap}#v-umk .kpi b{font-size:22px}#v-umk .nsp .dan{margin-left:auto}.umn{background:#7c3aed;color:#fff;border-radius:20px;padding:1px 8px;margin-left:8px;font-size:13px;font-weight:700}
-#v-ks{padding-top:10px}.ksgr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.ksgr>span:first-child{flex:1 1 180px;min-width:0}.ksgr small{display:block;color:var(--mut);font-size:13px}.ksgr button{min-height:42px}.ksgv{color:var(--g);font-weight:700}
+#v-ks{padding-top:10px}.ksm{display:flex;gap:6px;margin:8px 0}.ksm button{min-height:40px}.ksm button.on{background:var(--g);color:#fff;border-color:var(--g)}.ksgr{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}.ksgr>span:first-child{flex:1 1 180px;min-width:0}.ksgr small{display:block;color:var(--mut);font-size:13px}.ksgr button{min-height:42px}.ksgv{color:var(--g);font-weight:700}
 .knl{display:flex!important;align-items:center;gap:10px;min-height:44px;margin:8px 0 0;cursor:pointer;font-weight:600}.knl input{width:22px!important;height:22px!important;min-height:0!important;flex:none;margin:0}.knl small{font-weight:400}
 .spb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0 10px}.spb button{min-height:56px;font-size:18px;font-weight:700;color:#fff;border:0}.spb [data-sp=cash]{background:#22a861}.spb [data-sp=card]{background:#2f6fdb}.spb [data-sp=nisye]{background:#d8322b}
 #umD .umr{display:grid;grid-template-columns:minmax(0,1fr) minmax(150px,210px);gap:4px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line,#ddd);margin:0}#umD .umr small{display:block;color:var(--mut)}#umD #umI{max-height:46vh;overflow-y:auto;margin-top:10px}#umD .umr input{width:100%;font-size:16px}#umD .umdt{display:block;margin:12px 0}#umD .umdt input{display:block;margin-top:4px;font-size:16px}@media(max-width:520px){#umD .umr{grid-template-columns:1fr}}
@@ -812,7 +812,7 @@ input.qin{width:34px!important;min-width:0!important;height:28px!important;min-h
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><button type="button" id="ntOut" class="ntr" hidden></button><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 01.01.2027 · 507 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 01.01.2027 · 508 · Firebase</small></div></div></div></div>
 </div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -1068,30 +1068,32 @@ input.qin{width:34px!important;min-width:0!important;height:28px!important;min-h
   </section>
 
   <section id="v-ks" hidden>
+    <form class="card bar" id="ksSF" style="align-items:end;flex-wrap:wrap;margin-bottom:6px" autocomplete="off">
+      <label style="flex:0 1 220px">Kassada başlanğıc məbləğ (₼)<input id="ksA" type="number" step="0.01" min="0" inputmode="decimal" required></label>
+      <label style="flex:0 1 180px">Hansı gündən<input type="date" id="ksD"></label>
+      <button class="pri">Yadda saxla</button><button type="button" id="ksSX" hidden>Ləğv et</button>
+      <p class="note" id="ksInf" style="flex:1 1 100%;margin:4px 0 0"></p>
+    </form>
     <div class="kpi" id="ksNow" hidden></div>
+    <div class="card bar" id="ksPr" style="align-items:end;flex-wrap:wrap;margin:6px 0">
+      <label style="flex:0 1 200px">Dövr<select id="ksP"><option value="today">Bu gün</option><option value="week">Bu həftə</option><option value="mon">Bu ay</option><option value="year">Bu il</option><option value="rng">Tarix aralığı</option></select></label>
+      <label id="ksRF" style="flex:0 1 180px" hidden>Başlanğıc<input type="date" id="ksF"></label>
+      <label id="ksRT" style="flex:0 1 180px" hidden>Son<input type="date" id="ksT"></label>
+      <b id="ksLbl" style="align-self:center"></b>
+    </div>
+    <div class="kpi" id="ksK" style="margin-bottom:6px"></div>
     <div class="card" id="ksPW" style="margin-bottom:6px" hidden><button type="button" id="ksPB" class="pri" aria-expanded="false" style="min-height:44px">+ Kassaya pul əlavə et</button>
       <form id="ksPF" class="sg" style="margin-top:10px" autocomplete="off" hidden><label>Məbləğ (₼)<input id="ksPA" type="number" min="0" step="0.01" inputmode="decimal" required></label><label>Haradan<select id="ksPK"><option>Öz pulum</option><option>Köhnə nisyə</option><option>Başqa</option></select></label><label>Qeyd <small>(istəyə görə)</small><input id="ksPN"></label><button class="pri" style="align-self:end">Əlavə et</button></form>
       <div id="ksPI"></div></div>
     <div class="card" id="ksGW" style="margin-bottom:6px" hidden><h3>Müştəri göndərənlərə veriləcək pul</h3><div id="ksG"></div></div>
-    <form class="card bar" id="ksSF" style="align-items:end;flex-wrap:wrap" autocomplete="off">
-      <label style="flex:0 1 220px">Kassadakı pul (₼)<input id="ksA" type="number" step="0.01" min="0" inputmode="decimal" required></label>
-      <button class="pri">Yadda saxla</button>
-      <p class="note" id="ksInf" style="flex:1 1 100%;margin:4px 0 0"></p>
-    </form>
-    <div class="card bar" style="align-items:end;flex-wrap:wrap;margin-top:6px">
-      <label style="flex:0 1 200px">Dövr<select id="ksP"><option value="today">Bu gün</option><option value="mon">Bu ay</option><option value="rng">Tarix aralığı</option></select></label>
-      <label id="ksRF" style="flex:0 1 180px" hidden>Başlanğıc<input type="date" id="ksF"></label>
-      <label id="ksRT" style="flex:0 1 180px" hidden>Son<input type="date" id="ksT"></label>
-      <p class="note" id="ksLbl" style="flex:1 1 100%;margin:4px 0 0"></p>
-    </div>
-    <div class="kpi" id="ksK" style="margin-top:8px"></div>
     <div class="ksg">
       <div class="card"><h3>Gələn pul</h3><table><tbody id="ksIn"></tbody></table></div>
       <div class="card"><h3>Çıxan pul</h3><table><tbody id="ksOut"></tbody></table></div>
     </div>
     <div class="card noeh" style="margin-top:8px"><h3>Servislər üzrə</h3><div id="ksSv"></div></div>
     <div class="card" style="margin-top:8px"><h3>Nisyə</h3><table><tbody id="ksNs"></tbody></table></div>
-    <div class="card" style="margin-top:8px"><h3>Günlər üzrə</h3><table class="stack"><thead><tr><th>Tarix</th><th class="num">Gələn</th><th class="num">Çıxan</th><th class="num">Gün sonu kassada</th></tr></thead><tbody id="ksDy"></tbody></table></div>
+    <div class="card" style="margin-top:8px"><h3>Tarixlər üzrə</h3><div class="ksm" id="ksM"><button type="button" data-ksm="d">Günlər</button><button type="button" data-ksm="w">Həftələr</button><button type="button" data-ksm="m">Aylar</button></div><table class="stack"><thead><tr><th>Tarix</th><th class="num">Gələn</th><th class="num">Çıxan</th><th class="num">Sonda kassada</th></tr></thead><tbody id="ksDy"></tbody></table></div>
+    <button type="button" id="ksSE" style="margin:10px 0 4px" hidden>Başlanğıc məbləği düzəlt</button>
   </section>
 
   <section id="v-ct" hidden>
@@ -3381,26 +3383,29 @@ function ksEv(){const E=[],ad=(t,v,k)=>{v=+v||0;if(v)E.push({t,v,k})};
   return E}
 function ksRng(t0){const v=$('ksP').value,n=new Date(),d0=dayAt(n,0);$('ksRF').hidden=$('ksRT').hidden=v!=='rng';
   if(v==='today')return[d0,dayAt(d0,1)];
+  if(v==='week'){const w=dayAt(d0,-((n.getDay()+6)%7));return[w,dayAt(w,7)]}
+  if(v==='year')return[new Date(n.getFullYear(),0,1).getTime(),new Date(n.getFullYear()+1,0,1).getTime()];
   if(v==='pmon')return[new Date(n.getFullYear(),n.getMonth()-1,1).getTime(),new Date(n.getFullYear(),n.getMonth(),1).getTime()];
   if(v==='all')return[t0,dayAt(d0,1)];
   if(v==='rng'){let f=$('ksF').value||isoD(Math.max(t0,new Date(n.getFullYear(),n.getMonth(),1).getTime())),t=$('ksT').value||isoD(Date.now());if(!$('ksF').value)$('ksF').value=f;if(!$('ksT').value)$('ksT').value=t;if(t<f){const x=f;f=t;t=x}return[dIn(f),dIn(t)+86400000]}
   return[new Date(n.getFullYear(),n.getMonth(),1).getTime(),new Date(n.getFullYear(),n.getMonth()+1,1).getTime()]}
-function ksUI(){const c=X.cfg&&X.cfg.kassa;
-  if(c&&!$('ksSF').contains(document.activeElement))$('ksA').value=+c.a||'';
-  if(!c){$('ksNow').hidden=true;$('ksInf').textContent='Kassada olan pulu yazıb "Yadda saxla" basın. Kassa həmin gündən başlayacaq. Bundan sonrakı bütün satışlar, satışa vurulan servislər, nisyə ödənişləri, təchizatçılara ödənişlər və xərclər kassaya özü düşəcək.';['ksK','ksIn','ksOut','ksNs','ksG','ksSv','ksDy'].forEach(i=>$(i).innerHTML='');$('ksLbl').textContent='';return}
-  $('ksInf').textContent='Kassa '+fmtD(c.t)+' səhərindən hesablanır: səhər '+m(+c.a||0)+' var idi. Yeni məbləğ yazsanız, hesab bu günün səhərindən başlayar: bu gün gələn və çıxan pul özü əlavə olunur.';
+let ksEd=false,ksMd='';
+function ksUI(){const c=X.cfg&&X.cfg.kassa;$('ksSF').hidden=!!c&&!ksEd;$('ksSX').hidden=!c;$('ksSE').hidden=!c||ksEd;$('ksPr').hidden=!c;
+  if(!$('ksSF').contains(document.activeElement)&&!ksEd){$('ksA').value=c?c.a:'';$('ksD').value=isoD(c?c.t:Date.now())}
+  if(!c){$('ksNow').hidden=true;$('ksInf').textContent='Kassada olan pulu bir dəfə yazıb "Yadda saxla" basın. Kassa həmin gündən başlayacaq. Bundan sonrakı bütün satışlar, satışa vurulan servislər, nisyə ödənişləri, təchizatçılara ödənişlər və xərclər kassaya özü düşəcək.';['ksK','ksIn','ksOut','ksNs','ksG','ksSv','ksDy'].forEach(i=>$(i).innerHTML='');$('ksLbl').textContent='';return}
+  $('ksInf').textContent='Bu məbləğ bir dəfə yazılır. Həmin gündən sonra gələn və çıxan bütün pullar özü hesablanır.';
   const t0=c.t;let [a,b]=ksRng(t0);if(b<=t0){$('ksLbl').textContent='Seçilmiş dövr kassanın başlanğıc tarixindən əvvəldir.';['ksK','ksIn','ksOut','ksNs','ksG','ksSv','ksDy'].forEach(i=>$(i).innerHTML='');return}
   if(a<t0)a=t0;const now=Date.now(),be=Math.min(b,dayAt(now,1));
   $('ksLbl').textContent=fmtD(a)+' – '+fmtD(b-1);
   const E=ksEv().filter(e=>e.t>=t0);
   const nb=r2(nisData().reduce((x,o)=>x+Math.max(0,o.debt),0));ksGUI(a,b);ksPUI(a,b);
-  {const d0=dayAt(now,0);let bal=+c.a||0,ti=0,to=0,ob=+c.a||0;E.forEach(e=>{if(e.t>now)return;bal+=e.v;if(e.t<d0)ob+=e.v;if(e.t>=d0){if(e.v>0)ti+=e.v;else to-=e.v}});ti=r2(ti);to=r2(to);bal=r2(bal);
-   $('ksNow').hidden=false;$('ksNow').innerHTML=kpiH([['Günün əvvəlində kassada',m(r2(ob)),ob<0],['Bu gün gələn pul','+'+m(ti)],['Bu gün çıxan pul',(to?'−':'')+m(to)],['Kassada indi olan pul',m(bal),bal<0],['Nisyədə olan pul',m(nb)]])}
-  $('ksK').hidden=$('ksP').value==='today';
+  {const bal=r2(E.reduce((x,e)=>e.t>now?x:x+e.v,+c.a||0));
+   $('ksNow').hidden=false;$('ksNow').innerHTML=kpiH([['Kassada başlanğıc məbləğ · '+fmtD(c.t),m(+c.a||0)],['Kassada indi olan pul',m(bal),bal<0],['Nisyədə olan pul',m(nb)]])}
   let open=+c.a||0;const I={},O={},dy={};let tin=0,tout=0;
   E.forEach(e=>{if(e.t<a){open+=e.v;return}if(e.t>=b)return;const k=isoD(e.t),d=dy[k]=dy[k]||{i:0,o:0};if(e.v>0){I[e.k]=(I[e.k]||0)+e.v;tin+=e.v;d.i+=e.v}else{O[e.k]=(O[e.k]||0)-e.v;tout-=e.v;d.o-=e.v}});
   open=r2(open);tin=r2(tin);tout=r2(tout);const close=r2(open+tin-tout);
-  $('ksK').innerHTML=kpiH([['Dövrün əvvəlində kassada',m(open),open<0],['Gələn pul','+'+m(tin)],['Çıxan pul',(tout?'−':'')+m(tout)],[(b>now?'İndi kassada olmalıdır':'Dövrün sonunda kassada olmalıdır'),m(close),close<0]]);
+  {const P0={today:'Bu gün',week:'Bu həftə',mon:'Bu ay',year:'Bu il',rng:'Seçilmiş tarixdə'}[$('ksP').value]||'';
+   $('ksK').innerHTML=kpiH([[P0+' gələn pul','+'+m(tin)],[P0+' çıxan pul',(tout?'−':'')+m(tout)],['Fərq (gələn − çıxan)',m(r2(tin-tout)),tin-tout<-0.004],...(b<=now?[['Dövrün sonunda kassada',m(close),close<0]]:[])])}
   {const nv=r2(Object.values(S).filter(s=>s.pay==='nisye'&&s.nis&&!s.nisx&&s.t>=a&&s.t<b).reduce((x,s)=>x+svNet(s),0));
    $('ksNs').innerHTML=`<tr><td>Nisyə verilib</td><td class="num">${nv?m(nv):'—'}</td></tr><tr><td>Nisyədən gələn pul</td><td class="num">${I.nis?'+'+m(r2(I.nis)):'—'}</td></tr><tr class="tt"><td>Hələ alınmayan nisyə (cəmi)</td><td class="num">${m(nb)}</td></tr>`}
   {const L=Object.values(S).filter(s=>s&&s.svc&&!s.imp&&svKT(s)>=a&&svKT(s)<b).sort((x,y)=>svKT(y)-svKT(x));
@@ -3413,11 +3418,17 @@ function ksUI(){const c=X.cfg&&X.cfg.kassa;
   const IC={up:0,rf:0};Object.values(S).forEach(s=>{if(!s||!s.svc||s.imp||svNs(s))return;const t=svKT(s);if(!t||t<a||t>=b)return;const up=ksUp(s),rf=s.rfT?0:ksRf(s);if(up+rf>ksNet(s))return;IC.up+=up;IC.rf+=rf});
   const icR=k=>{const v=r2(IC[k]);return v?`<small style="display:block;color:var(--mut)">servisin içindən çıxılıb: ${m(v)}</small>`:''};
   $('ksOut').innerHTML=Object.keys(KSO).map(k=>{const v=r2(IC[k]||0);return `<tr><td>${KSO[k]}${icR(k)}</td><td class="num">${O[k]||v?'−'+m(r2((O[k]||0)+v)):'—'}</td></tr>`}).join('')+`<tr class="tt"><td>Cəmi çıxan${r2(IC.up+IC.rf)?`<small style="display:block;font-weight:400;color:var(--mut)">servisin içindən çıxılan ${m(r2(IC.up+IC.rf))} burada yoxdur, o, gələndən çıxılıb</small>`:''}</td><td class="num">${tout?'−':''}${m(tout)}</td></tr>`;
-  let bal=open;const H=[];for(let d=a;d<be;d=dayAt(d,1)){const k=isoD(d),x=dy[k]||{i:0,o:0};bal=r2(bal+x.i-x.o);H.push(`<tr><td data-l="Tarix">${fmtD(d)}</td><td class="num" data-l="Gələn">${x.i?'+'+m(x.i):'—'}</td><td class="num" data-l="Çıxan">${x.o?'−'+m(x.o):'—'}</td><td class="num${bal<0?' dbt':''}" data-l="Gün sonu kassada"><b>${m(bal)}</b></td></tr>`)}
+  /* tarixlər üzrə: günlər, həftələr (bazar ertəsindən), aylar */
+  const md=ksMd||($('ksP').value==='year'||be-a>62*864e5?'m':'d');[...$('ksM').children].forEach(x=>{const on=x.dataset.ksm===md;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+  let bal=open;const H=[];let g=null;const put=()=>{if(!g)return;const t=md==='d'||md==='w'&&isoD(g.a)===isoD(g.z)?fmtD(g.a):md==='m'?monName[new Date(g.a).getMonth()]+' '+new Date(g.a).getFullYear():fmtD(g.a).slice(0,5)+' – '+fmtD(g.z);H.push(`<tr><td data-l="Tarix">${t}</td><td class="num" data-l="Gələn">${g.i?'+'+m(r2(g.i)):'—'}</td><td class="num" data-l="Çıxan">${g.o?'−'+m(r2(g.o)):'—'}</td><td class="num${bal<0?' dbt':''}" data-l="Sonda kassada"><b>${m(bal)}</b></td></tr>`)};
+  for(let d=a;d<be;d=dayAt(d,1)){const D=new Date(d),x=dy[isoD(d)]||{i:0,o:0};if(!g||md==='d'||md==='w'&&D.getDay()===1||md==='m'&&D.getDate()===1){put();g={a:d,z:d,i:0,o:0}}g.z=d;g.i+=x.i;g.o+=x.o;bal=r2(bal+x.i-x.o)}put();
   $('ksDy').innerHTML=H.reverse().join('')||'<tr><td colspan="4" class="note">Bu dövrdə hələ gün yoxdur.</td></tr>'}
+$('ksM').addEventListener('click',e=>{const x=e.target.closest('[data-ksm]');if(x){ksMd=x.dataset.ksm;ksUI()}});
+$('ksSE').onclick=()=>{const c=X.cfg.kassa;ksEd=true;$('ksA').value=c.a;$('ksD').value=isoD(c.t);ksUI();$('ksSF').scrollIntoView({block:'center'});$('ksA').focus()};
+$('ksSX').onclick=()=>{ksEd=false;document.activeElement&&document.activeElement.blur();ksUI()};
 $('ksSF').addEventListener('submit',async e=>{e.preventDefault();const c0=X.cfg&&X.cfg.kassa,a=r2(+$('ksA').value);if(!(a>=0)||$('ksA').value===''){$('ksA').focus();return toast('Kassadakı pulu yazın')}
-  await save('cfg','kassa',{t:dayAt(Date.now(),0),a});$('ksA').blur();ksUI();toast('Kassa yadda saxlandı')});
-['ksP','ksF','ksT'].forEach(i=>$(i).addEventListener('change',ksUI));
+  const dv=$('ksD').value,t=dv?dIn(dv):c0&&c0.t?c0.t:dayAt(Date.now(),0);if(t>Date.now())return toast('Tarix gələcəkdə ola bilməz');await save('cfg','kassa',{t,a});ksEd=false;document.activeElement&&document.activeElement.blur();ksUI();toast('Kassa yadda saxlandı')});
+['ksP','ksF','ksT'].forEach(i=>$(i).addEventListener('change',()=>{if(i==='ksP')ksMd='';ksUI()}));
 
 /* --- hadisələr --- */
 const VN={nis:'Nisyə borclular',umk:'Gözləyənlər · Umiko',ms:'Ustalar',ct:'Kateqoriyalar',ks:'Kassa'};
