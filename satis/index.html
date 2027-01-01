@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex,nofollow">
 <script>document.documentElement.className="boot"</script><style>.boot,.boot body{background:#00463c!important}.boot header,.boot main{visibility:hidden}</style>
 <script>/* iki bölmə: 'yd' = Yağ dəyişmə (əsas baza), 'eh' = Ehtiyat hissələri (ayrıca baza: eh_*). BOLME=false edilsə, seçim yox olur, proqram əvvəlki kimi işləyir; eh_* məlumatı bazada qalır */
-const BOLME=true,BARKOD=true,QAIME=true,CAP=true,ETIKET=false;/* ETIKET=true: məhsul kartında mal etiketi düyməsi; CAP=false: printer (cap/cap.js) söndürülür; QAIME=false: qaimə oxuma (qaime/) söndürülür; BARKOD=false: barkod skaneri (bar/bar.js) söndürülür */window.lzBol='';try{window.lzBol=BOLME?sessionStorage.getItem('lzBol')||'':'yd'}catch(e){}if(BOLME&&!window.lzBol&&/^#(yazilma|musteri)$/.test(location.hash))window.lzBol='yd';window.EH=window.lzBol==='eh';if(window.EH)document.documentElement.classList.add('eh');if(!BOLME)document.documentElement.classList.add('nobl')</script><script src="fb.js?v=90"></script>
+const BOLME=true,BARKOD=true,QAIME=true,CAP=true,ETIKET=false;/* ETIKET=true: məhsul kartında mal etiketi düyməsi; CAP=false: printer (cap/cap.js) söndürülür; QAIME=false: qaimə oxuma (qaime/) söndürülür; BARKOD=false: barkod skaneri (bar/bar.js) söndürülür */window.lzBol='';try{window.lzBol=BOLME?sessionStorage.getItem('lzBol')||'':'yd'}catch(e){}if(BOLME&&!window.lzBol&&/^#(yazilma|musteri)$/.test(location.hash))window.lzBol='yd';window.EH=window.lzBol==='eh';if(window.EH)document.documentElement.classList.add('eh');if(!BOLME)document.documentElement.classList.add('nobl')</script><script src="fb.js?v=91"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Lubezone satış proqramı</title>
 <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/inter-latin-ext-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -807,7 +807,7 @@ input.qin{width:34px!important;min-width:0!important;height:28px!important;min-h
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><button type="button" id="ntOut" class="ntr" hidden></button><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 31.12.2026 · 493 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 01.01.2027 · 494 · Firebase</small></div></div></div></div>
 </div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -1115,6 +1115,10 @@ input.qin{width:34px!important;min-width:0!important;height:28px!important;min-h
         </div>
         <p class="note" id="fAdjI" style="margin:6px 0 0">Qalığı azaltsanız, məhsul satılmış kimi hesablanır: maya dəyəri onu aldığınız firmaya satış borcu kimi yazılır. Satış gəlirinə düşmür.</p>
       </fieldset>
+      <fieldset class="fadj" id="fPic" hidden><legend>Şəkil (tətbiq və sayt)</legend>
+        <div class="row" style="justify-content:flex-start;gap:14px;flex-wrap:wrap;align-items:center"><img id="fPicI" alt="" style="width:130px;height:130px;object-fit:contain;background:#fff;border:1px solid #cfe0da;border-radius:10px">
+          <div style="display:grid;gap:8px"><button type="button" class="pri" id="fPicB">Şəkil seç</button><button type="button" id="fPicX" hidden>Öz şəklimi sil</button><small id="fPicT"></small></div></div>
+        <input type="file" id="fPicF" accept="image/*" hidden></fieldset>
       <label>Barkod<input id="fb" inputmode="numeric"></label>
       <label class="eho">Rəf <small>(məs. 12 və ya 22/1)</small><input id="frf" autocomplete="off" maxlength="20"></label>
       <label class="eho">Minimum qalıq<input id="fmn" type="number" min="0" step="1" inputmode="numeric"></label>
@@ -1618,7 +1622,7 @@ function prodUI(){
       <div class="pdo"><span>Haradan alınıb</span><div>${sups.length?sups.map(nm=>`<i>${esc(nm)} · son alış ${fmtD(o.sups[nm])}</i>`).join(''):'<em>Məhsul qəbulu ilə alınmayıb</em>'}</div></div>
     </div></td></tr>`}).join('')||($('pq').value.trim()||pAn?'<tr><td colspan="10" class="empty">Məhsul tapılmadı</td></tr>':'');
 }
-function resetForm(){editId=null;$('anAddB').hidden=true;$('pf').reset();document.querySelectorAll('.oxs').forEach(x=>x.textContent='');$('fs').value=0;$('fAdj').hidden=true;$('fsave').textContent='Əlavə et';$('fcancel').hidden=true;if($('pq').value.trim()||pAn)$('pAdd').open=false}
+function resetForm(){editId=null;$('fPic').hidden=true;$('anAddB').hidden=true;$('pf').reset();document.querySelectorAll('.oxs').forEach(x=>x.textContent='');$('fs').value=0;$('fAdj').hidden=true;$('fsave').textContent='Əlavə et';$('fcancel').hidden=true;if($('pq').value.trim()||pAn)$('pAdd').open=false}
 
 /* --- hesabat --- */
 const icost=i=>i.ext?(+i.c||0):i.id?(i.c!=null?+i.c:(P[i.id]&&P[i.id].cost!=null?+P[i.id].cost:null)):0;
@@ -3419,7 +3423,15 @@ $('fAdjN').addEventListener('input',adjInfo);
 let pqT=0;$('pq').addEventListener('input',()=>{pAn=null;if(!editId&&$('pq').value.trim())$('pAdd').open=false;pN=100;clearTimeout(pqT);pqT=setTimeout(prodUI,120)});$('pCats').addEventListener('change',e=>{pAn=null;pN=100;$('pq').value=e.target.value;prodUI()});
 $('pMore').onclick=()=>{pN+=100;prodUI()};
 $('pqN').addEventListener('click',e=>{if(e.target.closest('#pAnX')){pAn=null;pN=100;prodUI()}});
-function pEdOpen(id){$('pAdd').hidden=false;$('pAdd').open=true;const p=P[editId=id];$('fAdj').hidden=false;$('fAdjCur').textContent=p.s;$('fAdjN').value=p.s;$('fAdjW').selectedIndex=0;$('fAdjT').value='';adjInfo();$('fn').value=p.n;$('fc').value=p.c||'';$('fp').value=p.p;$('fs').value=p.s;$('fb').value=p.b||'';$('fbr').value=p.br||'';$('fam').value=p.am||'';$('fk').value=p.k||'';$('fo').value=p.oem||'';$('frf').value=p.rf||'';$('fqd').value=p.qd||'';$('fmn').value=p.mn!=null?p.mn:'';$('fcost').value=p.cost!=null?p.cost:'';$('fsave').textContent='Yadda saxla';$('fcancel').hidden=false;$('fn').focus();window.scrollTo({top:0})}
+/* malın şəkli: öz yüklədiyi şəkil hər yerdə birinci göstərilir; silinsə, əvvəlki hazır şəkil qayıdır */
+let fpM=null;async function fpHaz(id){if(!fpM){const g=u=>fetch(u,{cache:'no-cache'}).then(r=>r.json()).catch(()=>({}));fpM=await Promise.all([g('../app/img/ys/l.json'),g('../app/img/f/l.json'),g('../app/img/eh/l.json')])}
+  const [y,f,e]=fpM;return y[id]?'../app/img/ys/'+id+'.webp':f[id]?'../app/img/f/'+f[id]+'.webp':e.i&&(e.i[id]||e.t&&e.t[id]||EH&&e.c[(P[id]||{}).c])?'../app/img/eh/'+(e.i[id]||e.t&&e.t[id]||e.c[P[id].c])+'.webp':''}
+function fpSet(src,own,t){const i=$('fPicI');i.style.visibility=src?'':'hidden';if(src)i.src=src;else i.removeAttribute('src');$('fPicX').hidden=!own;$('fPicB').textContent=src?'Şəkli dəyiş':'Şəkil seç';$('fPicT').textContent=t}
+async function fpShow(id,msg){if(!window.lzPic){$('fPic').hidden=true;return}$('fPic').hidden=false;if(!msg)fpSet('',false,'Yüklənir…');let d='';try{d=await lzPic.get(id)}catch(e){}const h=d?'':await fpHaz(id);if(editId===id)fpSet(d||h,!!d,msg||(d?'Öz şəkliniz':h?'Hazır şəkil':'Şəkil yoxdur'))}
+$('fPicB').onclick=()=>$('fPicF').click();
+$('fPicF').onchange=async()=>{const id=editId,f=$('fPicF').files[0];$('fPicF').value='';if(!id||!f)return;$('fPicB').disabled=true;$('fPicT').textContent='Saxlanılır…';try{const d=await lzPic.save(id,f);if(editId===id)fpSet(d,true,'Saxlandı')}catch(e){$('fPicT').textContent='Saxlanmadı. İnterneti yoxlayıb yenidən cəhd edin.'}$('fPicB').disabled=false};
+$('fPicX').onclick=async()=>{const id=editId;if(!id||!confirm('Öz şəkliniz silinsin?'))return;try{await lzPic.del(id);fpShow(id,'Silindi')}catch(e){$('fPicT').textContent='Silinmədi. Yenidən cəhd edin.'}};
+function pEdOpen(id){fpShow(id);$('pAdd').hidden=false;$('pAdd').open=true;const p=P[editId=id];$('fAdj').hidden=false;$('fAdjCur').textContent=p.s;$('fAdjN').value=p.s;$('fAdjW').selectedIndex=0;$('fAdjT').value='';adjInfo();$('fn').value=p.n;$('fc').value=p.c||'';$('fp').value=p.p;$('fs').value=p.s;$('fb').value=p.b||'';$('fbr').value=p.br||'';$('fam').value=p.am||'';$('fk').value=p.k||'';$('fo').value=p.oem||'';$('frf').value=p.rf||'';$('fqd').value=p.qd||'';$('fmn').value=p.mn!=null?p.mn:'';$('fcost').value=p.cost!=null?p.cost:'';$('fsave').textContent='Yadda saxla';$('fcancel').hidden=false;$('fn').focus();window.scrollTo({top:0})}
 $('ptb').addEventListener('click',async e=>{const ax=e.target.closest('[data-adx]');if(ax){if(!sureB(ax,'Geri alınsın?'))return;const s=S[ax.dataset.adx];if(!s)return;
     for(const i of s.items){const p=i.id&&P[i.id];if(p)await save('products',i.id,{...p,s:Math.max(0,r3((+p.s||0)+iq(i)))})}await del('sales',ax.dataset.adx);render();toast('Düzəliş geri alındı');return}
   const b=e.target.closest('[data-an]');if(b){pAn=b.dataset.an;selP=null;pN=100;prodUI();$('pqN').scrollIntoView({block:'start',behavior:'smooth'});return}
