@@ -812,7 +812,7 @@ input.qin{width:34px!important;min-width:0!important;height:28px!important;min-h
     <span class="cur" id="curV" hidden></span>
   </nav>
   <div class="hbtn"><button type="button" id="ntOut" class="ntr" hidden></button><div class="ntw"><button type="button" id="ntB" class="ntb" aria-label="Bildirişlər" title="Bildirişlər: bitən məhsullar" aria-expanded="false">🔔<span id="ntN" hidden></span></button><div class="ntp" id="ntP" hidden></div></div><div class="more"><button id="moreB" aria-haspopup="menu" aria-expanded="false" aria-label="Digər bölmələr">⋯</button>
-        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 01.01.2027 · 510 · Firebase</small></div></div></div></div>
+        <div class="menu" id="moreM" role="menu" hidden><button role="menuitem" data-v="nis"><span class="mi" aria-hidden="true">📒</span>Nisyə borclular</button><button role="menuitem" data-v="umk"><span class="mi" aria-hidden="true">⏳</span>Gözləyənlər · Umiko<span class="umn" id="umN" hidden></span></button><button role="menuitem" data-v="ms"><span class="mi" aria-hidden="true">🔧</span>Ustalar</button><button role="menuitem" data-v="ct"><span class="mi" aria-hidden="true">🗂️</span>Kateqoriyalar</button><button role="menuitem" data-v="ks"><span class="mi" aria-hidden="true">💰</span>Kassa</button><button role="menuitem" id="secB" type="button"><span class="mi" aria-hidden="true">🛡️</span>Təhlükəsizlik</button><small class="ver">Versiya: 01.01.2027 · 511 · Firebase</small></div></div></div></div>
 </div></header>
 
 <div class="bls" id="blS" role="dialog" aria-modal="true" aria-labelledby="blH" hidden><div class="blb"><h2 id="blH">Hansı bölmə açılsın?</h2><div class="blg"><button type="button" data-bl="yd"><span aria-hidden="true">🛢️</span>Yağ dəyişmə</button><button type="button" data-bl="eh"><span aria-hidden="true">⚙️</span>Ehtiyat hissələri</button></div></div></div>
@@ -3140,8 +3140,10 @@ function catOpts(){
 const payL=s=>s.pay==='cash'?'Nağd':s.pay==='nisye'?'Nisyə':'Kart';
 const nisK=(n,ph)=>{const d=String(ph||'').replace(/\D/g,'').slice(-9);return d.length>=7?'t'+d:'n'+sN(n).trim()};
 let nsOpen=null;
+/* nisyə məbləği: servisdən yaranan satışda borc servisin tam məbləğidir (mal + öz işçiliyimiz) */
+const nsAmt=s=>{const v=s.fromSvc&&S[s.fromSvc];return v&&v.svc?svNet(v):svNet(s)},nsDup=s=>{const v=s.fromSvc&&S[s.fromSvc];return !!(v&&v.pay==='nisye'&&v.nis)};
 function nisData(){const G={};const g=(k,n,ph)=>G[k]=G[k]||{k,n,ph,sales:[],pays:[],tot:0,paid:0,last:0};
-  Object.entries(S).forEach(([id,s])=>{if(s.pay!=='nisye'||!s.nis||s.nisx)return;const o=g(nisK(s.nis.n,s.nis.ph),s.nis.n,s.nis.ph);o.sales.push([id,s]);o.tot+=svNet(s);if(!o.ft||s.t<o.ft){o.ft=s.t;o.n=s.nis.n}if(s.t>=o.last){o.last=s.t;o.ph=s.nis.ph||o.ph}});
+  Object.entries(S).forEach(([id,s])=>{if(s.pay!=='nisye'||!s.nis||s.nisx||nsDup(s))return;const o=g(nisK(s.nis.n,s.nis.ph),s.nis.n,s.nis.ph);o.sales.push([id,s]);o.tot+=nsAmt(s);if(!o.ft||s.t<o.ft){o.ft=s.t;o.n=s.nis.n}if(s.t>=o.last){o.last=s.t;o.ph=s.nis.ph||o.ph}});
   Object.entries(X.nispay||{}).forEach(([id,p])=>{if(p.x)return;const o=g(p.k,p.n,p.ph);o.pays.push([id,p]);o.paid+=+p.amount||0;if(!o.sales.length&&p.t>=o.last)o.last=p.t});
   return Object.values(G).map(o=>(o.debt=r2(o.tot-o.paid),o))}
 function nisUI(){if($('v-nis').hidden)return;const D=nisData(),q=sN($('nsQ').value).trim(),qd=$('nsQ').value.replace(/\D/g,'');
@@ -3149,7 +3151,7 @@ function nisUI(){if($('v-nis').hidden)return;const D=nisData(),q=sN($('nsQ').val
   $('nsK').innerHTML=`<div><span>Ümumi nisyə borc</span><b class="${tot-paid>0.004?'dbt':''}">${m(r2(tot-paid))}</b></div><div><span>Borclu sayı</span><b>${deb.length}</b></div><div><span>Nisyə satılıb</span><b>${m(tot)}</b></div><div><span>Geri alınıb</span><b>${m(paid)}</b></div>`;
   const L=D.filter(o=>!q||sN(o.n).includes(q)||(qd.length>=3&&String(o.ph||'').replace(/\D/g,'').includes(qd))).sort((a,b)=>((b.debt>0.004)-(a.debt>0.004))||b.last-a.last);
   $('nsL').innerHTML=L.map(o=>{const op=o.k===nsOpen;
-    const rows=[...o.sales.map(([id,s])=>({t:s.t,h:`<tr><td>${fmtD(s.t)}</td><td>${s.svc?'Servis '+esc(s.svc.plate):'Qaimə № '+esc(s.no||qNo(id))}: ${esc(s.items.filter(i=>!(svKn(s)&&isLab(i))).map(i=>i.n+(i.q!=1?' ×'+i.q:'')).join(', '))}</td><td class="num">${m(svNet(s))}</td><td class="num"><button type="button" class="dan" data-nsqx="${esc(id)}">Sil</button></td></tr>`})),
+    const rows=[...o.sales.map(([id,s])=>({t:s.t,h:`<tr><td>${fmtD(s.t)}</td><td>${s.svc?'Servis '+esc(s.svc.plate):'Qaimə № '+esc(s.no||qNo(id))}: ${esc(s.items.filter(i=>!(svKn(s)&&isLab(i))).map(i=>i.n+(i.q!=1?' ×'+i.q:'')).join(', '))}${s.fromSvc&&nsAmt(s)>svNet(s)+0.004?' + işçilik '+m(r2(nsAmt(s)-svNet(s))):''}</td><td class="num">${m(nsAmt(s))}</td><td class="num"><button type="button" class="dan" data-nsqx="${esc(id)}">Sil</button></td></tr>`})),
       ...o.pays.map(([id,p])=>({t:p.t,h:`<tr><td>${fmtD(p.t)}</td><td>Ödəniş alındı${p.note?' · '+esc(p.note):''}</td><td class="num" style="color:#0b7a4b">− ${m(p.amount)}</td><td class="num"><button type="button" class="dan" data-nspx="${esc(id)}">Sil</button></td></tr>`}))].sort((a,b)=>a.t-b.t).map(x=>x.h).join('');
     return `<div class="nsi"><div class="nsh" data-nso="${esc(o.k)}"><b class="nn">${esc(o.n)}</b>${o.ph?`<a href="tel:${esc(String(o.ph).replace(/[^\d+]/g,''))}">${esc(o.ph)}</a>`:''}<span class="nd ${o.debt>0.004?'dbt':''}">${m(o.debt)}</span><button type="button">${op?'Bağla':'Aç'}</button></div>
     ${op?`<div class="nsb"><div class="scroll"><table><thead><tr><th>Tarix</th><th>Nə</th><th class="num">Məbləğ</th><th></th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td></td><td><b>Qalan borc</b></td><td class="num"><b>${m(o.debt)}</b></td><td></td></tr></tfoot></table></div>
@@ -3162,7 +3164,7 @@ $('nsL').addEventListener('click',async e=>{const pk=e.target.closest('[data-nsp
   const px=e.target.closest('[data-nspx]');if(px){if(!sureB(px,'Silinsin?'))return;await del('nispay',px.dataset.nspx);render();nisUI();return toast('Ödəniş silindi')}
   /* borc siyahıdan çıxır; satışın özü, stok və kassaya düşmüş ödənişlər dəyişmir */
   const qx=e.target.closest('[data-nsqx]');if(qx){const id=qx.dataset.nsqx,s=S[id],o=nisData().find(x=>x.sales.some(([k])=>k===id));if(!s||!o)return;
-    if(o.paid>0.004&&o.sales.length>1&&o.debt<svNet(s)-0.004)return toast('Bu borcun bir hissəsi ödənilib. Əvvəl ödənişi silin və ya borclunu bütöv silin');
+    if(o.paid>0.004&&o.sales.length>1&&o.debt<nsAmt(s)-0.004)return toast('Bu borcun bir hissəsi ödənilib. Əvvəl ödənişi silin və ya borclunu bütöv silin');
     if(!sureB(qx,'Silinsin?'))return;qx.disabled=true;const L=o.sales.length>1?[]:o.pays;await save('sales',id,{...s,nisx:true});for(const [k,p] of L)await save('nispay',k,{...p,x:true});render();nisUI();return toast('Borc siyahıdan silindi')}
   const dx=e.target.closest('[data-nsdx]');if(dx){const o=nisData().find(x=>x.k===dx.dataset.nsdx);if(!o||!sureB(dx,o.debt>0.004?m(o.debt)+' borc silinsin? Bir də basın':''))return;dx.disabled=true;
     for(const [k,s] of o.sales)await save('sales',k,{...s,nisx:true});for(const [k,p] of o.pays)await save('nispay',k,{...p,x:true});nsOpen=null;render();nisUI();return toast(o.n+' borclular siyahısından silindi')}
@@ -3405,7 +3407,7 @@ function ksUI(){const c=X.cfg&&X.cfg.kassa;$('ksSF').hidden=!!c&&!ksEd;$('ksSX')
   open=r2(open);tin=r2(tin);tout=r2(tout);const close=r2(open+tin-tout);
   {const P0={today:'Bu gün',week:'Bu həftə',mon:'Bu ay',year:'Bu il',rng:'Seçilmiş tarixdə'}[$('ksP').value]||'';
    $('ksK').innerHTML=kpiH([[P0+' gələn pul','+'+m(tin)],[P0+' çıxan pul',(tout?'−':'')+m(tout)],['Fərq (gələn − çıxan)',m(r2(tin-tout)),tin-tout<-0.004],...(b<=now?[['Dövrün sonunda kassada',m(close),close<0]]:[])])}
-  {const nv=r2(Object.values(S).filter(s=>s.pay==='nisye'&&s.nis&&!s.nisx&&s.t>=a&&s.t<b).reduce((x,s)=>x+svNet(s),0));
+  {const nv=r2(Object.values(S).filter(s=>s.pay==='nisye'&&s.nis&&!s.nisx&&!nsDup(s)&&s.t>=a&&s.t<b).reduce((x,s)=>x+nsAmt(s),0));
    $('ksNs').innerHTML=`<tr><td>Nisyə verilib</td><td class="num">${nv?m(nv):'—'}</td></tr><tr><td>Nisyədən gələn pul</td><td class="num">${I.nis?'+'+m(r2(I.nis)):'—'}</td></tr><tr class="tt"><td>Hələ alınmayan nisyə (cəmi)</td><td class="num">${m(nb)}</td></tr>`}
   {const L=Object.values(S).filter(s=>s&&s.svc&&!s.imp&&svKT(s)>=a&&svKT(s)<b).sort((x,y)=>svKT(y)-svKT(x));
    $('ksSv').innerHTML=L.map(s=>{const ns=svNs(s),g=ns?0:ksNet(s),up=ksUp(s),rf=ksRf(s),out=rf>0&&rfAt(s),l=svSold(s)||{},un=(l.edited?l.upN:s.upN||l.upN)||'';
